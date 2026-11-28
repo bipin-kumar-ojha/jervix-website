@@ -569,13 +569,13 @@ export default function BrochurePage() {
                 </a>
 
                 <a
-                  href="https://wa.me/918920278132"
+                  href="https://wa.me/919507693321"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="brochure-btn brochure-btn--outline"
                 >
                   <Icon name="phone" />
-                  +91 8920278132
+                  +91 9507693321
                 </a>
               </div>
 
@@ -935,7 +935,7 @@ export default function BrochurePage() {
                   </span>
                   <div>
                     <label>Phone</label>
-                    <a href="tel:+918920278132">+91 89202 78132</a>
+                    <a href="tel:+919507693321">+91 89202 78132</a>
                   </div>
                 </li>
                 <li>
