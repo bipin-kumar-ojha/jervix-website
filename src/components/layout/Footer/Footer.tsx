@@ -38,8 +38,8 @@ const contactDetails = [
   {
     icon: "phone",
     label: "Call Us",
-    value: "+91 89202 78132",
-    href: "tel:+919507693321",
+    value: "+91 9507693321",
+    href: "tel:+91 9507693321",
   },
   {
     icon: "mail",

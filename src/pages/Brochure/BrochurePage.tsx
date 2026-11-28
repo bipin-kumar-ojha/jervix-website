@@ -935,7 +935,7 @@ export default function BrochurePage() {
                   </span>
                   <div>
                     <label>Phone</label>
-                    <a href="tel:+919507693321">+91 89202 78132</a>
+                    <a href="tel:+919507693321">+91 9507693321</a>
                   </div>
                 </li>
                 <li>
