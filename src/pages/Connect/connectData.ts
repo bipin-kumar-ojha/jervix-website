@@ -485,41 +485,157 @@ export const contactTopics = [
 ] as const;
 
 export const connectPageSeo = {
-  title: "Jervix Technologies | Software, SaaS and AI Automation Company",
+  title:
+    "Jervix Technologies | Web Apps, AI Automation & Startup MVP Development Across India",
   description:
-    "Jervix Technologies builds websites, apps, SaaS products and AI automation. Explore JervixOne, partner with us, and get a free quote.",
+    "Partner with Jervix Technologies across India (Bengaluru, Delhi NCR, Mumbai, Hyderabad, Pune, Chennai, Kolkata, New Delhi, Patna & pan-India) for custom React/Next.js web apps, Applied AI & RAG solutions, UI/UX, and rapid MVP development. Book a free 15-min tech audit.",
+  robots: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
   canonicalUrl: `${siteUrl}/connect`,
-  ogImage: `${siteUrl}/assets/jervix-logo.png`,
+  ogImage: `${siteUrl}/assets/logo.png`,
 };
+
+const indiaTargetCities = [
+  "New Delhi",
+  "Delhi",
+  "Patna",
+  "Bengaluru",
+  "Mumbai",
+  "Gurugram",
+  "Noida",
+  "Hyderabad",
+  "Pune",
+  "Chennai",
+  "Kolkata",
+  "Ahmedabad",
+  "Jaipur",
+  "Chandigarh",
+  "Indore",
+  "Lucknow",
+  "Ranchi",
+  "Kochi",
+  "Bhubaneswar",
+  "Surat",
+];
 
 export const connectSchemas = [
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["Organization", "ProfessionalService"],
+    "@id": `${siteUrl}/#organization`,
     name: "Jervix Technologies",
-    url: "https://www.jervix.com",
-    logo: `${siteUrl}/assets/jervix-logo.png`,
-    telephone: "+91 9507693321",
+    legalName: "Jervix Technologies (MSME Registered)",
+    url: `${siteUrl}/connect`,
+    logo: `${siteUrl}/assets/logo.png`,
+    image: `${siteUrl}/assets/logo.png`,
+    description:
+      "MSME-registered Indian technology company founded by Bipin Kumar, delivering custom React & Next.js web and SaaS applications, Applied AI & RAG solutions, workflow automation, UI/UX design, and rapid startup MVP development across India.",
+    founder: {
+      "@type": "Person",
+      name: "Bipin Kumar",
+    },
+    telephone: "+91-9507693321",
     email: "info@jervix.com",
     sameAs: [
       "https://www.youtube.com/@JervixTechnologies",
       "https://www.instagram.com/jervix_technologies",
       "https://www.linkedin.com/company/jervix/",
     ],
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "B-44, GD Colony, Mayur Vihar Phase 3",
+      addressLocality: "New Delhi",
+      addressRegion: "Delhi",
+      postalCode: "110096",
+      addressCountry: "IN",
+    },
+    department: {
+      "@type": "LocalBusiness",
+      name: "Jervix Technologies — Patna Branch Office",
+      telephone: "+91-9507693321",
+      email: "info@jervix.com",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Road no-12, Kurji Vikash Nagar",
+        addressLocality: "Patna",
+        addressRegion: "Bihar",
+        addressCountry: "IN",
+      },
+    },
     contactPoint: [
       {
         "@type": "ContactPoint",
-        telephone: "+91 9507693321",
-        email: "sales@jervix.com",
-        contactType: "sales",
+        telephone: "+91-9507693321",
+        email: "info@jervix.com",
+        contactType: "customer support",
+        areaServed: "IN",
         availableLanguage: ["English", "Hindi"],
       },
       {
         "@type": "ContactPoint",
-        email: "info@jervix.com",
-        contactType: "customer support",
+        telephone: "+91-9507693321",
+        email: "sales@jervix.com",
+        contactType: "sales",
+        areaServed: "IN",
+        availableLanguage: ["English", "Hindi"],
       },
     ],
+    areaServed: [
+      { "@type": "Country", name: "India" },
+      ...indiaTargetCities.map((city) => ({
+        "@type": "City",
+        name: city,
+      })),
+    ],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Jervix Technologies Core Services Across India",
+      itemListElement: [
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "Web & SaaS Application Development",
+            description:
+              "Custom React, Next.js, Angular, Node.js, Express, and MongoDB web applications and scalable multi-tenant SaaS platforms.",
+            url: `${siteUrl}/services/web-development`,
+            areaServed: "India",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "Applied AI, RAG Chatbots & Workflow Automation",
+            description:
+              "Custom RAG assistants, LLM fine-tuning, WhatsApp AI bots, and business workflow automation built around real company data.",
+            url: `${siteUrl}/services/ai-development`,
+            areaServed: "India",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "Startup MVP Development & Architecture Consulting",
+            description:
+              "Rapid MVP engineering, milestone-driven SDLC delivery, and scalable cloud technical architecture consulting for startups.",
+            url: `${siteUrl}/services/saas-development`,
+            areaServed: "India",
+          },
+        },
+        {
+          "@type": "Offer",
+          itemOffered: {
+            "@type": "Service",
+            name: "UI/UX Design & Digital Product Prototyping",
+            description:
+              "Modern UI/UX interfaces, interactive digital prototyping, and cohesive brand media assets built for high conversion.",
+            url: `${siteUrl}/services`,
+            areaServed: "India",
+          },
+        },
+      ],
+    },
   },
   {
     "@context": "https://schema.org",
@@ -533,30 +649,45 @@ export const connectSchemas = [
     publisher: {
       "@type": "Organization",
       name: "Jervix Technologies",
-      url: "https://www.jervix.com",
+      url: siteUrl,
     },
   },
   {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: "Jervix Technologies",
-    url: `${siteUrl}/connect`,
-    telephone: "+91 9507693321",
-    email: "sales@jervix.com",
-    description:
-      "Startup software partner for websites, mobile apps, SaaS development, AI automation, digital marketing, and UI/UX design.",
-    hasOfferCatalog: {
-      "@type": "OfferCatalog",
-      name: "Jervix Technologies Services",
-      itemListElement: connectServices.map((service) => ({
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: service.title,
-          description: service.benefit,
-          url: `${siteUrl}${service.href}`,
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Does Jervix Technologies work with startups across all cities in India?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. With headquarters in New Delhi and a branch office in Patna, Bihar, Jervix Technologies partners remotely with founders and businesses across Bengaluru, Delhi NCR, Gurugram, Noida, Mumbai, Hyderabad, Pune, Chennai, Kolkata, Ahmedabad, Jaipur, Chandigarh, Indore, Lucknow, Kochi, Bhubaneswar, Surat, Ranchi, and pan-India.",
         },
-      })),
-    },
+      },
+      {
+        "@type": "Question",
+        name: "How fast do you build and launch a startup MVP or website?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Every engagement follows a clear 6-step Software Development Lifecycle with weekly milestone demos. After a free 15-minute tech audit and consultation, you receive a clear scope, delivery plan, and quote within 24 hours, enabling rapid launch without sacrificing quality.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "What AI, SaaS, and web technologies do you specialize in?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "We specialize in custom React, Next.js, Angular, Node.js, Express, and MongoDB engineering for web apps and SaaS platforms, as well as Applied AI solutions including custom RAG chatbots, LLM fine-tuning, WhatsApp automation, and UI/UX prototyping.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Do you offer ongoing technical partnership or revenue-sharing models?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. Alongside startup-friendly milestone pricing, Jervix Technologies collaborates with companies on long-term technology and revenue-sharing partnerships where we build and operate the software while you focus on market growth.",
+        },
+      },
+    ],
   },
 ];

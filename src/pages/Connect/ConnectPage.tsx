@@ -178,6 +178,7 @@ export default function ConnectPage() {
         description={connectPageSeo.description}
         canonicalUrl={connectPageSeo.canonicalUrl}
         ogImage={connectPageSeo.ogImage}
+        robots={connectPageSeo.robots}
         schema={connectSchemas}
       />
 

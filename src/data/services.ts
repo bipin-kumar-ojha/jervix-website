@@ -35,8 +35,8 @@ export type ServicePageData = ServiceSummary & {
   relatedServices: string[];
 };
 
-export const siteUrl = "https://jervix.com";
-export const serviceOgImage = "/assets/jervix-logo.png";
+export const siteUrl = "https://www.jervix.com";
+export const serviceOgImage = "/assets/logo.png";
 
 export const serviceSummaries: ServiceSummary[] = [
   {

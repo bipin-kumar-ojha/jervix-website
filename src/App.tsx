@@ -1,6 +1,8 @@
 import './App.css';
+import { useEffect } from 'react';
 import Header from './components/layout/Header';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import Home from './pages/Home/Home';
 import Footer from './components/layout/Footer/Footer';
 import BlogDetail from './pages/BlogDetail/BlogDetail';
@@ -16,8 +18,50 @@ import SolutionsPage from './pages/Solutions/SolutionsPage';
 import ConnectPage from './pages/Connect/ConnectPage';
 
 function App() {
+  useEffect(() => {
+    document.head
+      .querySelectorAll('[data-static-seo="true"]')
+      .forEach((element) => element.remove());
+  }, []);
+
   return (
     <>
+      <Helmet
+        defaultTitle="Jervix Technologies | Web Apps, AI Automation & Startup MVP Development Across India"
+        prioritizeSeoTags
+      >
+        <meta
+          name="description"
+          content="Jervix Technologies builds custom React and Next.js web applications, SaaS platforms, Applied AI & RAG automation, UI/UX design, and startup MVPs across India."
+        />
+        <meta
+          name="robots"
+          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+        />
+        <link rel="canonical" href="https://www.jervix.com" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Jervix Technologies" />
+        <meta property="og:url" content="https://www.jervix.com" />
+        <meta
+          property="og:title"
+          content="Jervix Technologies | Web Apps, AI Automation & Startup MVP Development Across India"
+        />
+        <meta
+          property="og:description"
+          content="Jervix Technologies builds custom React and Next.js web applications, SaaS platforms, Applied AI & RAG automation, UI/UX design, and startup MVPs across India."
+        />
+        <meta property="og:image" content="https://www.jervix.com/assets/logo.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content="Jervix Technologies | Web Apps, AI Automation & Startup MVP Development Across India"
+        />
+        <meta
+          name="twitter:description"
+          content="Jervix Technologies builds custom React and Next.js web applications, SaaS platforms, Applied AI & RAG automation, UI/UX design, and startup MVPs across India."
+        />
+        <meta name="twitter:image" content="https://www.jervix.com/assets/logo.png" />
+      </Helmet>
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />

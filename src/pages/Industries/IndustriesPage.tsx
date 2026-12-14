@@ -14,7 +14,7 @@ export default function IndustriesPage() {
       <SeoHead
         title="Industries We Serve | Jervix Technologies"
         description="Explore digital solutions built by Jervix Technologies for startups, ecommerce, finance, healthcare, education, real estate, logistics and professional services."
-        canonicalUrl="https://jervix.com/industries"
+        canonicalUrl="https://www.jervix.com/industries"
         ogImage="/assets/jervix-home-culture-trust-hero.png"
       />
 

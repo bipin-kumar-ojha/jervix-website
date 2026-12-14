@@ -1,51 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://jervix.com/</loc>
+    <loc>https://www.jervix.com/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services</loc>
+    <loc>https://www.jervix.com/connect</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://jervix.com/solutions</loc>
+    <loc>https://www.jervix.com/services</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://jervix.com/about</loc>
+    <loc>https://www.jervix.com/solutions</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jervix.com/brochure</loc>
+    <loc>https://www.jervix.com/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://jervix.com/connect</loc>
+    <loc>https://www.jervix.com/industries</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://jervix.com/careers</loc>
+    <loc>https://www.jervix.com/brochure</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://jervix.com/contact</loc>
+    <loc>https://www.jervix.com/careers</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services/saas-development</loc>
+    <loc>https://www.jervix.com/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services/ai-development</loc>
+    <loc>https://www.jervix.com/services/saas-development</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services/web-development</loc>
+    <loc>https://www.jervix.com/services/ai-development</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services/wordpress-development</loc>
+    <loc>https://www.jervix.com/services/web-development</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services/mobile-app-development</loc>
+    <loc>https://www.jervix.com/services/wordpress-development</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services/whatsapp-marketing</loc>
+    <loc>https://www.jervix.com/services/mobile-app-development</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services/bulk-sms-marketing</loc>
+    <loc>https://www.jervix.com/services/whatsapp-marketing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://jervix.com/services/digital-marketing</loc>
+    <loc>https://www.jervix.com/services/bulk-sms-marketing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.jervix.com/services/digital-marketing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

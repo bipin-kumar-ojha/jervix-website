@@ -24,7 +24,7 @@ export default function AboutPage() {
       <SeoHead
         title="About Jervix Technologies | From Idea to Impact"
         description="Jervix Technologies turns client ideas into meaningful digital impact through thoughtful analysis, transparent execution, daily reporting and on-time delivery."
-        canonicalUrl="https://jervix.com/about"
+        canonicalUrl="https://www.jervix.com/about"
         ogImage="/assets/jervix-who-we-are.png"
       />
 
