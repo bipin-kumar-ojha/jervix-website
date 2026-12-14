@@ -1,5 +1,5 @@
 import '../layout/Header.scss';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const services = [
   {
@@ -44,6 +44,28 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <header className="header">
@@ -137,55 +159,57 @@ const Header = () => {
           </a>
         </div>
 
-        <ul className="header__mobile-list">
-          <li>
-            <a href="/" onClick={closeMobileMenu}>Home</a>
-          </li>
-          <li>
-            <details className="header__mobile-services" open>
-              <summary>
-                Services
-                <span className="header__chevron" aria-hidden="true" />
-              </summary>
-              <div>
-                {services.map((service) => (
-                  <a href={service.href} key={service.label} onClick={closeMobileMenu}>
-                    <img src={service.icon} alt="" />
-                    {service.label}
-                  </a>
-                ))}
-              </div>
-            </details>
-          </li>
-          <li>
-            <a href="/solutions" onClick={closeMobileMenu}>Solutions</a>
-          </li>
-          <li>
-            <a href="/industries" onClick={closeMobileMenu}>Industries</a>
-          </li>
-          <li>
-            <a href="/about" onClick={closeMobileMenu}>About</a>
-          </li>
-          <li>
-            <a href="/brochure" onClick={closeMobileMenu}>Prospectus</a>
-          </li>
-          <li>
-            <a href="/careers" onClick={closeMobileMenu}>Careers</a>
-          </li>
-          <li>
-            <a href="/contact" onClick={closeMobileMenu}>Contact</a>
-          </li>
-        </ul>
-
-        <div className="header__mobile-card">
-          <span>AI and software development partner</span>
-          <p>Custom software, web apps, mobile apps, SaaS, cloud solutions, enterprise software, and dedicated teams.</p>
+        <div className="header__mobile-scroll">
+          <ul className="header__mobile-list">
+            <li>
+              <a href="/" onClick={closeMobileMenu}>Home</a>
+            </li>
+            <li>
+              <details className="header__mobile-services">
+                <summary>
+                  Services
+                  <span className="header__chevron" aria-hidden="true" />
+                </summary>
+                <div>
+                  {services.map((service) => (
+                    <a href={service.href} key={service.label} onClick={closeMobileMenu}>
+                      <img src={service.icon} alt="" />
+                      <span>{service.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </details>
+            </li>
+            <li>
+              <a href="/solutions" onClick={closeMobileMenu}>Solutions</a>
+            </li>
+            <li>
+              <a href="/industries" onClick={closeMobileMenu}>Industries</a>
+            </li>
+            <li>
+              <a href="/about" onClick={closeMobileMenu}>About</a>
+            </li>
+            <li>
+              <a href="/brochure" onClick={closeMobileMenu}>Prospectus</a>
+            </li>
+            <li>
+              <a href="/careers" onClick={closeMobileMenu}>Careers</a>
+            </li>
+            <li>
+              <a href="/contact" onClick={closeMobileMenu}>Contact</a>
+            </li>
+          </ul>
         </div>
 
-        <div className="header__mobile-actions">
-          <a href="#demo" className="header__button" onClick={closeMobileMenu} data-request-demo>
-            Get Quote
-          </a>
+        <div className="header__mobile-footer">
+          <p className="header__mobile-note">
+            AI &amp; software engineering partner
+          </p>
+          <div className="header__mobile-actions">
+            <a href="#demo" className="header__button" onClick={closeMobileMenu} data-request-demo>
+              Get Quote
+            </a>
+          </div>
         </div>
       </nav>
     </header>

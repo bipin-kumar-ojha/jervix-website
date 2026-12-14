@@ -13,6 +13,7 @@ import IndustriesPage from './pages/Industries/IndustriesPage';
 
 import BrochurePage from './pages/Brochure/BrochurePage';
 import SolutionsPage from './pages/Solutions/SolutionsPage';
+import ConnectPage from './pages/Connect/ConnectPage';
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/brochure" element={<BrochurePage />} />
+        <Route path="/connect" element={<ConnectPage />} />
         <Route path="/career" element={<CareerPage />} />
         <Route path="/careers" element={<CareerPage />} />
         <Route path="/careers/internship" element={<Navigate to="/careers" replace />} />

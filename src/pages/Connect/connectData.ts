@@ -1,0 +1,562 @@
+import { siteUrl } from "../../data/services";
+
+export const CONNECT_CONTACT = {
+  company: "Jervix Technologies",
+  tagline: "From Idea to Impact",
+  website: "https://www.jervix.com",
+  phoneDisplay: "+91 9507693321",
+  phoneHref: "tel:+919507693321",
+  whatsappNumber: "919507693321",
+  whatsappPrefill:
+    "Hi Jervix Technologies, I found you through your visiting card and would like to discuss a project.",
+  salesEmail: "sales@jervix.com",
+  infoEmail: "info@jervix.com",
+  jervixOneUrl: "https://one.jervix.com",
+} as const;
+
+export function buildWhatsAppUrl(customMessage?: string): string {
+  const text = encodeURIComponent(
+    customMessage && customMessage.trim().length > 0
+      ? customMessage.trim()
+      : CONNECT_CONTACT.whatsappPrefill
+  );
+  return `https://wa.me/${CONNECT_CONTACT.whatsappNumber}?text=${text}`;
+}
+
+export function buildVCardContent(): string {
+  return [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    "FN:Jervix Technologies",
+    "ORG:Jervix Technologies",
+    `TEL;TYPE=WORK,VOICE:${CONNECT_CONTACT.phoneDisplay}`,
+    `EMAIL;TYPE=WORK,PREF:${CONNECT_CONTACT.salesEmail}`,
+    `EMAIL;TYPE=WORK:${CONNECT_CONTACT.infoEmail}`,
+    `URL:${CONNECT_CONTACT.website}`,
+    "ADR;TYPE=WORK:;;B-44, Mayur Vihar Phase 3;New Delhi;;110096;India",
+    "NOTE:Websites, Mobile Apps, SaaS Development, AI Automation & Digital Marketing.",
+    "END:VCARD",
+  ].join("\r\n");
+}
+
+export type WhyItem = {
+  icon: "pricing" | "speed" | "support";
+  title: string;
+  description: string;
+};
+
+export const whyJervixItems: WhyItem[] = [
+  {
+    icon: "pricing",
+    title: "Fair pricing",
+    description:
+      "Startup-friendly pricing with clear scope and milestones, so you know what you pay for from day one.",
+  },
+  {
+    icon: "speed",
+    title: "Fast delivery",
+    description:
+      "Focused weekly sprints and working demos help you launch sooner without cutting corners.",
+  },
+  {
+    icon: "support",
+    title: "Ongoing support",
+    description:
+      "We stay with you after launch for updates, bug fixes, and improvements as your business grows.",
+  },
+];
+
+export type ServiceItem = {
+  icon: "web" | "mobile" | "saas" | "ai" | "marketing" | "design";
+  title: string;
+  benefit: string;
+  href: string;
+  linkLabel: string;
+};
+
+export const connectServices: ServiceItem[] = [
+  {
+    icon: "web",
+    title: "Websites and web apps",
+    benefit: "Fast, mobile-ready websites and portals built to turn visitors into customers.",
+    href: "/services/web-development",
+    linkLabel: "Explore web development",
+  },
+  {
+    icon: "mobile",
+    title: "Mobile apps",
+    benefit: "Smooth Android and iOS apps built for your customers and field teams.",
+    href: "/services/mobile-app-development",
+    linkLabel: "Explore mobile app development",
+  },
+  {
+    icon: "saas",
+    title: "SaaS development",
+    benefit: "Scalable cloud products with user roles, billing, and clean dashboards.",
+    href: "/services/saas-development",
+    linkLabel: "Explore SaaS development",
+  },
+  {
+    icon: "ai",
+    title: "AI automation",
+    benefit: "Smart assistants and workflow automation that save hours of manual work.",
+    href: "/services/ai-development",
+    linkLabel: "Explore AI automation",
+  },
+  {
+    icon: "marketing",
+    title: "Digital marketing",
+    benefit: "Search, content, and ad campaigns focused on bringing qualified leads.",
+    href: "/services/digital-marketing",
+    linkLabel: "Explore digital marketing",
+  },
+  {
+    icon: "design",
+    title: "UI/UX design",
+    benefit: "Clear, modern screens that make your product easy to use from day one.",
+    href: "/services",
+    linkLabel: "View all design and build services",
+  },
+];
+
+export type BuildCategoryId = "saas" | "ai" | "marketing";
+
+export type BuildExampleIconName =
+  | "crm"
+  | "booking"
+  | "invoice"
+  | "dashboard"
+  | "chatbot"
+  | "followup"
+  | "assistant"
+  | "reports"
+  | "funnel"
+  | "seo"
+  | "ads"
+  | "broadcast";
+
+export type BuildCategory = {
+  id: BuildCategoryId;
+  label: string;
+  examples: Array<{
+    icon: BuildExampleIconName;
+    title: string;
+    description: string;
+  }>;
+};
+
+export const buildCategories: BuildCategory[] = [
+  {
+    id: "saas",
+    label: "SaaS products",
+    examples: [
+      {
+        icon: "crm",
+        title: "CRM",
+        description: "Track leads, client calls, pipelines, and follow-ups in one place.",
+      },
+      {
+        icon: "booking",
+        title: "Booking and appointment system",
+        description: "Let customers pick slots, pay online, and receive automatic reminders.",
+      },
+      {
+        icon: "invoice",
+        title: "Invoicing and billing tool",
+        description: "Generate invoices, track due payments, and manage recurring subscriptions.",
+      },
+      {
+        icon: "dashboard",
+        title: "Management dashboards",
+        description: "Monitor sales, team tasks, and daily operations in real time.",
+      },
+    ],
+  },
+  {
+    id: "ai",
+    label: "AI automation",
+    examples: [
+      {
+        icon: "chatbot",
+        title: "WhatsApp chatbot",
+        description: "Answer customer questions and capture qualified leads 24/7 on WhatsApp.",
+      },
+      {
+        icon: "followup",
+        title: "Lead follow-up automation",
+        description: "Reply to new enquiries in seconds and route hot leads to your team.",
+      },
+      {
+        icon: "assistant",
+        title: "Support assistant",
+        description: "Help customers and staff find accurate answers from your business docs.",
+      },
+      {
+        icon: "reports",
+        title: "Automatic reports",
+        description: "Turn daily sales and team updates into clean summaries automatically.",
+      },
+    ],
+  },
+  {
+    id: "marketing",
+    label: "Marketing systems",
+    examples: [
+      {
+        icon: "funnel",
+        title: "Lead generation funnels",
+        description: "Focused landing pages designed to convert ad clicks into real enquiries.",
+      },
+      {
+        icon: "seo",
+        title: "SEO and content",
+        description: "Rank higher on Google for the services your customers search for.",
+      },
+      {
+        icon: "ads",
+        title: "Social media and ad campaigns",
+        description: "Targeted Meta and Google ad campaigns built to bring steady leads.",
+      },
+      {
+        icon: "broadcast",
+        title: "Email and WhatsApp marketing",
+        description: "Automated follow-ups and broadcasts that keep customers engaged.",
+      },
+    ],
+  },
+];
+
+export const jervixOneFeatures = [
+  "Team hierarchy and role-based access control",
+  "Task, milestone, and project execution tracking",
+  "Live activity logs, attendance, and reporting",
+  "Quick onboarding for growing companies",
+];
+
+export const partnershipPoints = [
+  {
+    title: "Shared goals",
+    description:
+      "You bring domain expertise, market access, or customers. We build, host, and run the technology.",
+  },
+  {
+    title: "Shared growth",
+    description:
+      "Open to flexible partnership models, including revenue sharing built for long-term value.",
+  },
+  {
+    title: "Transparent terms",
+    description:
+      "Clear ownership, roadmap, and profit-sharing terms agreed upfront before work begins.",
+  },
+];
+
+export const sdlcSteps = [
+  {
+    step: "01",
+    title: "Requirement analysis",
+    description: "We listen to your goals and turn your idea into a clear list of features.",
+  },
+  {
+    step: "02",
+    title: "Planning and design",
+    description: "You review wireframes, user flows, and a clear delivery timeline before coding starts.",
+  },
+  {
+    step: "03",
+    title: "Development",
+    description: "We build in focused cycles and share working previews so you see steady progress.",
+  },
+  {
+    step: "04",
+    title: "Testing and quality checks",
+    description: "Every screen, form, and workflow is tested across phones and desktops.",
+  },
+  {
+    step: "05",
+    title: "Deployment and launch",
+    description: "We take your product live with domain, SSL, speed checks, and analytics ready.",
+  },
+  {
+    step: "06",
+    title: "Maintenance and support",
+    description: "We support updates, improvements, and new features after launch.",
+  },
+];
+
+export type PackageModeId = "ready" | "reference" | "custom";
+
+export type WebsitePackageTier = {
+  name: string;
+  badge: string;
+  price: string;
+  summary: string;
+  features: string[];
+  featured?: boolean;
+};
+
+export type CustomPageRate = {
+  title: string;
+  tech: string;
+  price: string;
+  tag: string;
+};
+
+export const packageModes: Array<{
+  id: PackageModeId;
+  label: string;
+  tagline: string;
+  description: string;
+  footnote: string;
+  tiers?: WebsitePackageTier[];
+  customRates?: CustomPageRate[];
+}> = [
+  {
+    id: "ready",
+    label: "Ready Theme",
+    tagline: "Quick Launch",
+    description:
+      "Pre-designed Jervix website theme where we replace images and written content with your details. Layout and design stay as provided.",
+    footnote:
+      "Ready Theme covers content and image replacement within the selected theme. Layout redesign and custom sections are not included.",
+    tiers: [
+      {
+        name: "Starter",
+        badge: "Up to 5 pages",
+        price: "Rs. 2,499",
+        summary: "Home, About, Services, Portfolio, and Contact pages.",
+        features: [
+          "5 informational pages",
+          "WhatsApp contact button",
+          "Excel-compatible enquiry sheet",
+          "Post-delivery update: Rs. 499 / page + GST",
+        ],
+      },
+      {
+        name: "Professional",
+        badge: "Up to 10 pages",
+        price: "Rs. 4,499",
+        summary: "Ideal for institutes, clinics, and growing service firms.",
+        featured: true,
+        features: [
+          "Up to 10 informational pages",
+          "WhatsApp contact button",
+          "Excel-compatible enquiry sheet",
+          "Post-delivery update: Rs. 499 / page + GST",
+        ],
+      },
+      {
+        name: "Premium",
+        badge: "Up to 15 pages",
+        price: "Rs. 12,499",
+        summary: "Full multi-section business presence with fast launch.",
+        features: [
+          "Up to 15 informational pages",
+          "WhatsApp contact button",
+          "Excel-compatible enquiry sheet",
+          "Post-delivery update: Rs. 499 / page + GST",
+        ],
+      },
+    ],
+  },
+  {
+    id: "reference",
+    label: "Client Reference Design",
+    tagline: "Made to Your Reference",
+    description:
+      "A website designed around your reference, sample website, brand direction, or approved design brief.",
+    footnote:
+      "Scoped against the approved reference and requirements. Exact similarity depends on supplied assets, content, and technical feasibility.",
+    tiers: [
+      {
+        name: "Starter",
+        badge: "Up to 5 pages",
+        price: "Rs. 9,999",
+        summary: "Custom layout built around your chosen reference.",
+        features: [
+          "5 informational custom pages",
+          "WhatsApp contact button",
+          "Excel-compatible enquiry sheet",
+          "Post-delivery update: Rs. 999 / page + GST",
+        ],
+      },
+      {
+        name: "Professional",
+        badge: "Up to 10 pages",
+        price: "Rs. 14,999",
+        summary: "Custom design plus an admin panel to track incoming leads.",
+        featured: true,
+        features: [
+          "Up to 10 pages with custom design",
+          "WhatsApp contact button",
+          "Excel enquiry data + admin lead panel",
+          "Post-delivery update: Rs. 1,499 / page + GST",
+        ],
+      },
+      {
+        name: "Premium",
+        badge: "Up to 15 pages",
+        price: "Rs. 24,999",
+        summary: "Complete tailored brand site with lead management panel.",
+        features: [
+          "Up to 15 pages with custom design",
+          "WhatsApp contact button",
+          "Excel enquiry data + admin lead panel",
+          "Post-delivery update: Rs. 1,499 / page + GST",
+        ],
+      },
+    ],
+  },
+  {
+    id: "custom",
+    label: "Custom & Dynamic",
+    tagline: "Built Around Your Workflow",
+    description:
+      "For businesses needing editable pages, admin-controlled content, e-commerce, or ERP-style workflows. Priced transparently per page.",
+    footnote:
+      "Dynamic pages are managed via an admin panel; static pages show fixed content. Complex modules, third-party APIs, and payment gateways are estimated separately.",
+    customRates: [
+      {
+        title: "Static Page: WordPress",
+        tech: "Use case: Fixed informational page",
+        price: "Rs. 999 / page",
+        tag: "WordPress",
+      },
+      {
+        title: "Dynamic Page: WordPress",
+        tech: "Use case: Admin-managed content",
+        price: "Rs. 1,999 / page",
+        tag: "WordPress CMS",
+      },
+      {
+        title: "Static Page: React / Angular / HTML",
+        tech: "Use case: Fast fixed frontend page",
+        price: "Rs. 1,499 / page",
+        tag: "Frontend",
+      },
+      {
+        title: "Dynamic Page: Custom Code",
+        tech: "React / Angular, PHP, or Node.js",
+        price: "Rs. 2,999 / page",
+        tag: "Full-Stack",
+      },
+    ],
+  },
+];
+
+export const hostingOptions = [
+  {
+    type: "client",
+    title: "Client-side Hosting",
+    badge: "You pay directly",
+    description:
+      "You arrange and pay your domain and hosting provider directly. Not billed by Jervix.",
+    points: [
+      "Full direct ownership of domain & hosting account",
+      "Cloud file storage managed directly by client",
+    ],
+  },
+  {
+    type: "jervix",
+    title: "Jervix Hosting Option",
+    badge: "From Rs. 1,499 / year",
+    description:
+      "Managed annual hosting on Jervix infrastructure with renewal required to keep the site live.",
+    points: [
+      "Static website: Rs. 1,499 / year (+ 18% GST)",
+      "Dynamic + database: Rs. 2,999 / year (+ 18% GST)",
+    ],
+  },
+];
+
+export const paymentAndScopeTerms = [
+  "18% GST extra on all packages and services; proper GST invoice provided.",
+  "Advance and milestone schedule is clearly stated in your written quotation before work begins.",
+  "Domain registration, third-party hosting, cloud storage, paid themes/plugins, and SMS/WhatsApp API charges are billed separately.",
+  "One-time development pricing covers the delivered website package (hosting and domain are renewed separately).",
+];
+
+export const contactTopics = [
+  "Website",
+  "Mobile App",
+  "SaaS Product",
+  "AI Automation",
+  "Digital Marketing",
+] as const;
+
+export const connectPageSeo = {
+  title: "Jervix Technologies | Software, SaaS and AI Automation Company",
+  description:
+    "Jervix Technologies builds websites, apps, SaaS products and AI automation. Explore JervixOne, partner with us, and get a free quote.",
+  canonicalUrl: `${siteUrl}/connect`,
+  ogImage: `${siteUrl}/assets/jervix-logo.png`,
+};
+
+export const connectSchemas = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Jervix Technologies",
+    url: "https://www.jervix.com",
+    logo: `${siteUrl}/assets/jervix-logo.png`,
+    telephone: "+91 9507693321",
+    email: "info@jervix.com",
+    sameAs: [
+      "https://www.youtube.com/@JervixTechnologies",
+      "https://www.instagram.com/jervix_technologies",
+      "https://www.linkedin.com/company/jervix/",
+    ],
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        telephone: "+91 9507693321",
+        email: "sales@jervix.com",
+        contactType: "sales",
+        availableLanguage: ["English", "Hindi"],
+      },
+      {
+        "@type": "ContactPoint",
+        email: "info@jervix.com",
+        contactType: "customer support",
+      },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "JervixOne",
+    url: "https://one.jervix.com",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    description:
+      "All-in-one workforce, project, and organization management platform built by Jervix Technologies for growing teams.",
+    publisher: {
+      "@type": "Organization",
+      name: "Jervix Technologies",
+      url: "https://www.jervix.com",
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: "Jervix Technologies",
+    url: `${siteUrl}/connect`,
+    telephone: "+91 9507693321",
+    email: "sales@jervix.com",
+    description:
+      "Startup software partner for websites, mobile apps, SaaS development, AI automation, digital marketing, and UI/UX design.",
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Jervix Technologies Services",
+      itemListElement: connectServices.map((service) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: service.title,
+          description: service.benefit,
+          url: `${siteUrl}${service.href}`,
+        },
+      })),
+    },
+  },
+];

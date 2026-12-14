@@ -68,6 +68,11 @@ export default function SeoHead({
       { property: "og:image", content: ogImage },
       { property: "og:url", content: canonicalUrl },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Jervix Technologies" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+      { name: "twitter:image", content: ogImage },
     ].forEach(upsertMeta);
 
     document.head
