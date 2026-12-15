@@ -82,6 +82,13 @@ function buildWhatsAppDigits(phone: string): string {
   return digits;
 }
 
+function getLeadInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "LD";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
+}
+
 export default function LeadsDashboardPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<AdminSession | null>(() => getAdminSession());
@@ -196,6 +203,17 @@ export default function LeadsDashboardPage() {
   useEffect(() => {
     fetchOrganizations();
   }, [fetchOrganizations]);
+
+  useEffect(() => {
+    if (!selectedLead) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSelectedLead(null);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [selectedLead]);
 
   const summaryCounts = useMemo(() => {
     const counts = { new: 0, contacted: 0, converted: 0, closed: 0 };
@@ -338,57 +356,74 @@ export default function LeadsDashboardPage() {
         robots="noindex, nofollow"
       />
 
-      <div className="leads-dash__shell">
-        <header className="leads-dash__top">
-          <div>
-            <span className="leads-dash__kicker">Admin Workspace</span>
-            <h1>{activeSection === "leads" ? "Website Leads" : "Organizations"}</h1>
-            <p>
-              {activeSection === "leads"
-                ? "Review incoming project, product, and career enquiries from "
-                : "Inspect registered client organizations, plans, and platform statuses from "}
-              <strong>https://api.jervix.com</strong>.
-            </p>
-          </div>
+      <section className="leads-hero">
+        <div className="leads-dash__shell">
+          <header className="leads-dash__top">
+            <div className="leads-hero__copy">
+              <span className="leads-hero__pill">
+                <span className="leads-hero__pill-dot" aria-hidden="true" />
+                Admin Workspace
+              </span>
+              <h1>
+                {activeSection === "leads" ? (
+                  <>
+                    Website <span>Leads</span>
+                  </>
+                ) : (
+                  <>
+                    Registered <span>Organizations</span>
+                  </>
+                )}
+              </h1>
+              <p>
+                {activeSection === "leads"
+                  ? "Review incoming project, product, and career enquiries synced from "
+                  : "Inspect client organizations, subscription plans, and platform statuses from "}
+                <strong>https://api.jervix.com</strong>.
+              </p>
+            </div>
 
-          <div className="leads-dash__user-bar">
-            <span className="leads-dash__user-pill">
-              <span className="leads-dash__dot" aria-hidden="true" />
-              {session.user.email}
-            </span>
+            <div className="leads-dash__user-bar">
+              <span className="leads-dash__user-pill">
+                <span className="leads-dash__dot" aria-hidden="true" />
+                {session.user.email}
+              </span>
+              <button
+                type="button"
+                className="leads-btn leads-btn--hero-ghost"
+                onClick={activeSection === "leads" ? fetchLeads : fetchOrganizations}
+                disabled={activeSection === "leads" ? loading : orgsLoading}
+              >
+                {(activeSection === "leads" ? loading : orgsLoading) ? "Refreshing..." : "Refresh"}
+              </button>
+              <button type="button" className="leads-btn leads-btn--hero-primary" onClick={handleLogout}>
+                Log out
+              </button>
+            </div>
+          </header>
+
+          <nav className="leads-workspace-nav" aria-label="Dashboard sections">
             <button
               type="button"
-              className="leads-btn leads-btn--ghost"
-              onClick={activeSection === "leads" ? fetchLeads : fetchOrganizations}
-              disabled={activeSection === "leads" ? loading : orgsLoading}
+              className={`leads-workspace-tab${activeSection === "leads" ? " is-active" : ""}`}
+              onClick={() => setActiveSection("leads")}
             >
-              {(activeSection === "leads" ? loading : orgsLoading) ? "Refreshing..." : "Refresh"}
+              <span>Website Leads</span>
+              <span className="leads-workspace-count">{totalLeads}</span>
             </button>
-            <button type="button" className="leads-btn leads-btn--navy" onClick={handleLogout}>
-              Log out
+            <button
+              type="button"
+              className={`leads-workspace-tab${activeSection === "organizations" ? " is-active" : ""}`}
+              onClick={() => setActiveSection("organizations")}
+            >
+              <span>Organizations</span>
+              <span className="leads-workspace-count">{organizations.length}</span>
             </button>
-          </div>
-        </header>
+          </nav>
+        </div>
+      </section>
 
-        <nav className="leads-workspace-nav" aria-label="Dashboard sections">
-          <button
-            type="button"
-            className={`leads-workspace-tab${activeSection === "leads" ? " is-active" : ""}`}
-            onClick={() => setActiveSection("leads")}
-          >
-            <span>Website Leads</span>
-            <span className="leads-workspace-count">{totalLeads}</span>
-          </button>
-          <button
-            type="button"
-            className={`leads-workspace-tab${activeSection === "organizations" ? " is-active" : ""}`}
-            onClick={() => setActiveSection("organizations")}
-          >
-            <span>Organizations</span>
-            <span className="leads-workspace-count">{organizations.length}</span>
-          </button>
-        </nav>
-
+      <div className="leads-dash__shell leads-dash__body">
         {activeSection === "organizations" ? (
           <OrganizationsSection
             organizations={organizations}
@@ -400,25 +435,54 @@ export default function LeadsDashboardPage() {
           />
         ) : (
           <>
-
         <section className="leads-dash__kpis" aria-label="Leads overview">
           <article className="leads-kpi">
-            <span>Matching Total</span>
+            <div className="leads-kpi__head">
+              <span>Matching Total</span>
+              <span className="leads-kpi__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87m-4-12a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+            </div>
             <strong>{totalLeads}</strong>
             <small>Across current query</small>
           </article>
           <article className="leads-kpi leads-kpi--blue">
-            <span>New (this page)</span>
+            <div className="leads-kpi__head">
+              <span>New (this page)</span>
+              <span className="leads-kpi__icon leads-kpi__icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 5v14m-7-7h14" />
+                </svg>
+              </span>
+            </div>
             <strong>{summaryCounts.new}</strong>
             <small>Awaiting response</small>
           </article>
           <article className="leads-kpi leads-kpi--amber">
-            <span>Contacted (this page)</span>
+            <div className="leads-kpi__head">
+              <span>Contacted (this page)</span>
+              <span className="leads-kpi__icon leads-kpi__icon--amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+                </svg>
+              </span>
+            </div>
             <strong>{summaryCounts.contacted}</strong>
             <small>Follow-up active</small>
           </article>
           <article className="leads-kpi leads-kpi--green">
-            <span>Converted / Closed</span>
+            <div className="leads-kpi__head">
+              <span>Converted / Closed</span>
+              <span className="leads-kpi__icon leads-kpi__icon--green" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+            </div>
             <strong>{summaryCounts.converted + summaryCounts.closed}</strong>
             <small>
               {summaryCounts.converted} converted · {summaryCounts.closed} closed
@@ -427,26 +491,28 @@ export default function LeadsDashboardPage() {
         </section>
 
         <section className="leads-panel" aria-label="Website leads list">
-          <div className="leads-toolbar">
-            <div className="leads-tabs" role="tablist" aria-label="Filter by lead status">
-              {STATUS_OPTIONS.map((opt) => {
-                const isActive = statusFilter === opt.value;
-                return (
-                  <button
-                    key={opt.label}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`leads-tab${isActive ? " is-active" : ""}`}
-                    onClick={() => {
-                      setStatusFilter(opt.value);
-                      setPage(1);
-                    }}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
+          <div className="leads-toolbar leads-toolbar--stacked">
+            <div className="leads-toolbar__tabs-row">
+              <div className="leads-tabs" role="tablist" aria-label="Filter by lead status">
+                {STATUS_OPTIONS.map((opt) => {
+                  const isActive = statusFilter === opt.value;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`leads-tab${isActive ? " is-active" : ""}`}
+                      onClick={() => {
+                        setStatusFilter(opt.value);
+                        setPage(1);
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="leads-toolbar__controls">
@@ -464,19 +530,21 @@ export default function LeadsDashboardPage() {
                 />
               </div>
 
-              <select
-                aria-label="Leads per page"
-                value={limit}
-                onChange={(event) => {
-                  setLimit(Number(event.target.value));
-                  setPage(1);
-                }}
-              >
-                <option value={10}>10 / page</option>
-                <option value={20}>20 / page</option>
-                <option value={50}>50 / page</option>
-                <option value={100}>100 / page</option>
-              </select>
+              <div className="leads-toolbar__selects">
+                <select
+                  aria-label="Leads per page"
+                  value={limit}
+                  onChange={(event) => {
+                    setLimit(Number(event.target.value));
+                    setPage(1);
+                  }}
+                >
+                  <option value={10}>10 / page</option>
+                  <option value={20}>20 / page</option>
+                  <option value={50}>50 / page</option>
+                  <option value={100}>100 / page</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -529,14 +597,27 @@ export default function LeadsDashboardPage() {
                       return (
                         <tr key={lead._id}>
                           <td>
-                            <button
-                              type="button"
-                              className="leads-name-btn"
-                              onClick={() => handleOpenLead(lead)}
-                            >
-                              <strong>{getLeadName(lead)}</strong>
-                              <span>{getLeadOrg(lead)}</span>
-                            </button>
+                            <div className="org-identity">
+                              <span
+                                className="org-avatar"
+                                style={{
+                                  background: "linear-gradient(135deg, #0a2540, #2f80ed)",
+                                }}
+                                aria-hidden="true"
+                              >
+                                {getLeadInitials(getLeadName(lead))}
+                              </span>
+                              <div className="org-identity__text">
+                                <button
+                                  type="button"
+                                  className="leads-name-btn"
+                                  onClick={() => handleOpenLead(lead)}
+                                >
+                                  <strong>{getLeadName(lead)}</strong>
+                                  <span>{getLeadOrg(lead)}</span>
+                                </button>
+                              </div>
+                            </div>
                           </td>
                           <td>
                             <div className="leads-contact-cell">
@@ -618,18 +699,35 @@ export default function LeadsDashboardPage() {
                 {leads.map((lead) => (
                   <article className="leads-mcard" key={lead._id}>
                     <div className="leads-mcard__top">
-                      <div>
-                        <h3>{getLeadName(lead)}</h3>
-                        <p>{getLeadOrg(lead)}</p>
+                      <div className="org-identity">
+                        <span
+                          className="org-avatar"
+                          style={{
+                            background: "linear-gradient(135deg, #0a2540, #2f80ed)",
+                          }}
+                          aria-hidden="true"
+                        >
+                          {getLeadInitials(getLeadName(lead))}
+                        </span>
+                        <div className="org-identity__text">
+                          <h3>{getLeadName(lead)}</h3>
+                          <p>{getLeadOrg(lead)}</p>
+                        </div>
                       </div>
                       <span className={`leads-pill is-${lead.status || "new"}`}>
                         {STATUS_LABELS[lead.status] || "New"}
                       </span>
                     </div>
 
-                    <div className="leads-mcard__meta">
-                      <span>{lead.serviceInterest || lead.role || "General Enquiry"}</span>
-                      <span>{formatDate(lead.createdAt)}</span>
+                    <div className="leads-mcard__specs">
+                      <div>
+                        <span>Interest</span>
+                        <strong>{lead.serviceInterest || lead.role || "General Enquiry"}</strong>
+                      </div>
+                      <div>
+                        <span>Submitted</span>
+                        <strong>{formatDate(lead.createdAt)}</strong>
+                      </div>
                     </div>
 
                     <div className="leads-mcard__links">
@@ -700,21 +798,37 @@ export default function LeadsDashboardPage() {
           aria-labelledby="drawer-lead-title"
           onClick={() => setSelectedLead(null)}
         >
-          <aside className="leads-drawer" onClick={(event) => event.stopPropagation()}>
-            <div className="leads-drawer__head">
-              <div>
-                <span className="leads-type-badge">{selectedLead.leadType || "client"}</span>
-                <h2 id="drawer-lead-title">{getLeadName(selectedLead)}</h2>
-                <p>{getLeadOrg(selectedLead)}</p>
-              </div>
+          <aside className="leads-drawer org-drawer" onClick={(event) => event.stopPropagation()}>
+            <div
+              className="org-drawer__cover"
+              style={{
+                background: "linear-gradient(135deg, #071b30 0%, #1a66cc 100%)",
+              }}
+            >
               <button
                 type="button"
-                className="leads-drawer__close"
+                className="org-drawer__close"
                 aria-label="Close lead details"
                 onClick={() => setSelectedLead(null)}
               >
                 ×
               </button>
+
+              <div className="org-drawer__hero">
+                <div className="org-drawer__logo org-drawer__logo--fallback">
+                  {getLeadInitials(getLeadName(selectedLead))}
+                </div>
+                <div className="org-drawer__title-block">
+                  <div className="org-drawer__badges">
+                    <span className="org-code-chip">{selectedLead.leadType || "client"}</span>
+                    <span className="org-code-chip">
+                      {STATUS_LABELS[selectedLead.status] || "New"}
+                    </span>
+                  </div>
+                  <h2 id="drawer-lead-title">{getLeadName(selectedLead)}</h2>
+                  <p>{getLeadOrg(selectedLead)}</p>
+                </div>
+              </div>
             </div>
 
             <div className="leads-drawer__body">

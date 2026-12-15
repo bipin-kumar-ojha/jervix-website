@@ -84,7 +84,17 @@ function formatRefValue(
 ): string {
   if (!ref) return "—";
   if (typeof ref === "string") return ref;
+  if (ref.name && ref.email) return `${ref.name} (${ref.email})`;
+  if (ref.name && ref.city) return `${ref.name} · ${ref.city}`;
   return ref.name || ref.email || ref.city || ref._id || "—";
+}
+
+function getOrgContactEmail(org: OrganizationRecord): string | null {
+  if (org.businessEmail && org.businessEmail.trim()) return org.businessEmail.trim();
+  if (org.ownerId && typeof org.ownerId === "object" && org.ownerId.email) {
+    return org.ownerId.email;
+  }
+  return null;
 }
 
 function normalizeUrl(url?: string): string | null {
@@ -153,6 +163,11 @@ export default function OrganizationsSection({
       if (subFilter && org.subscriptionStatus !== subFilter) return false;
       if (!q) return true;
 
+      const ownerName =
+        org.ownerId && typeof org.ownerId === "object" ? org.ownerId.name : "";
+      const ownerEmail =
+        org.ownerId && typeof org.ownerId === "object" ? org.ownerId.email : "";
+
       const haystack = [
         org.name,
         org.displayName,
@@ -160,6 +175,8 @@ export default function OrganizationsSection({
         org.orgCode,
         org.industry,
         org.businessEmail,
+        ownerName,
+        ownerEmail,
         org.phone,
         org.gstNumber,
         org.panNumber,
@@ -184,51 +201,84 @@ export default function OrganizationsSection({
     <>
       <section className="leads-dash__kpis" aria-label="Organizations overview">
         <article className="leads-kpi">
-          <span>Total Organizations</span>
+          <div className="leads-kpi__head">
+            <span>Total Organizations</span>
+            <span className="leads-kpi__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <path d="M8 9h3m-3 4h3m5-4h.01M16 13h.01M9 20v-3h6v3" />
+              </svg>
+            </span>
+          </div>
           <strong>{kpis.total}</strong>
-          <small>{endpointUsed ? `Source: ${endpointUsed}` : "Registered workspaces"}</small>
+          <small>{endpointUsed ? `Synced · ${endpointUsed}` : "Registered workspaces"}</small>
         </article>
         <article className="leads-kpi leads-kpi--blue">
-          <span>Active Platform</span>
+          <div className="leads-kpi__head">
+            <span>Active Platform</span>
+            <span className="leads-kpi__icon leads-kpi__icon--blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </span>
+          </div>
           <strong>{kpis.active}</strong>
           <small>Live active tenants</small>
         </article>
         <article className="leads-kpi leads-kpi--amber">
-          <span>Trial &amp; Pending</span>
+          <div className="leads-kpi__head">
+            <span>Trial &amp; Pending</span>
+            <span className="leads-kpi__icon leads-kpi__icon--amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </span>
+          </div>
           <strong>{kpis.trialOrPending}</strong>
           <small>Onboarding or trial</small>
         </article>
         <article className="leads-kpi leads-kpi--green">
-          <span>Verified &amp; Paid</span>
+          <div className="leads-kpi__head">
+            <span>Verified &amp; Paid</span>
+            <span className="leads-kpi__icon leads-kpi__icon--green" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
+          </div>
           <strong>{kpis.verified}</strong>
           <small>{kpis.paid} Pro / Enterprise plan</small>
         </article>
       </section>
 
       <section className="leads-panel" aria-label="Organizations list">
-        <div className="leads-toolbar">
-          <div className="leads-tabs" role="tablist" aria-label="Filter by platform status">
-            {PLATFORM_STATUS_OPTIONS.map((opt) => {
-              const isActive = statusFilter === opt.value;
-              return (
-                <button
-                  key={opt.label}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`leads-tab${isActive ? " is-active" : ""}`}
-                  onClick={() => {
-                    setStatusFilter(opt.value);
-                    setPage(1);
-                  }}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+        <div className="leads-toolbar leads-toolbar--stacked">
+          <div className="leads-toolbar__tabs-row">
+            <div className="leads-tabs" role="tablist" aria-label="Filter by platform status">
+              {PLATFORM_STATUS_OPTIONS.map((opt) => {
+                const isActive = statusFilter === opt.value;
+                return (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`leads-tab${isActive ? " is-active" : ""}`}
+                    onClick={() => {
+                      setStatusFilter(opt.value);
+                      setPage(1);
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="leads-toolbar__controls">
+          <div className="leads-toolbar__controls leads-toolbar__controls--orgs">
             <div className="leads-search">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
@@ -236,7 +286,7 @@ export default function OrganizationsSection({
               </svg>
               <input
                 type="search"
-                placeholder="Search org, code, email, GST..."
+                placeholder="Search org name, code, owner email, GST..."
                 value={searchInput}
                 onChange={(event) => {
                   setSearchInput(event.target.value);
@@ -246,47 +296,49 @@ export default function OrganizationsSection({
               />
             </div>
 
-            <select
-              aria-label="Filter by plan"
-              value={planFilter}
-              onChange={(event) => {
-                setPlanFilter(event.target.value as OrganizationPlan | "");
-                setPage(1);
-              }}
-            >
-              <option value="">All plans</option>
-              <option value="free">Free</option>
-              <option value="pro">Pro</option>
-              <option value="enterprise">Enterprise</option>
-            </select>
+            <div className="leads-toolbar__selects">
+              <select
+                aria-label="Filter by plan"
+                value={planFilter}
+                onChange={(event) => {
+                  setPlanFilter(event.target.value as OrganizationPlan | "");
+                  setPage(1);
+                }}
+              >
+                <option value="">All plans</option>
+                <option value="free">Free</option>
+                <option value="pro">Pro</option>
+                <option value="enterprise">Enterprise</option>
+              </select>
 
-            <select
-              aria-label="Filter by subscription status"
-              value={subFilter}
-              onChange={(event) => {
-                setSubFilter(event.target.value as SubscriptionStatus | "");
-                setPage(1);
-              }}
-            >
-              <option value="">All subscriptions</option>
-              <option value="active">Sub: Active</option>
-              <option value="inactive">Sub: Inactive</option>
-              <option value="expired">Sub: Expired</option>
-            </select>
+              <select
+                aria-label="Filter by subscription status"
+                value={subFilter}
+                onChange={(event) => {
+                  setSubFilter(event.target.value as SubscriptionStatus | "");
+                  setPage(1);
+                }}
+              >
+                <option value="">All subscriptions</option>
+                <option value="active">Sub: Active</option>
+                <option value="inactive">Sub: Inactive</option>
+                <option value="expired">Sub: Expired</option>
+              </select>
 
-            <select
-              aria-label="Organizations per page"
-              value={limit}
-              onChange={(event) => {
-                setLimit(Number(event.target.value));
-                setPage(1);
-              }}
-            >
-              <option value={10}>10 / page</option>
-              <option value={15}>15 / page</option>
-              <option value={30}>30 / page</option>
-              <option value={50}>50 / page</option>
-            </select>
+              <select
+                aria-label="Organizations per page"
+                value={limit}
+                onChange={(event) => {
+                  setLimit(Number(event.target.value));
+                  setPage(1);
+                }}
+              >
+                <option value={10}>10 / page</option>
+                <option value={15}>15 / page</option>
+                <option value={30}>30 / page</option>
+                <option value={50}>50 / page</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -404,8 +456,8 @@ export default function OrganizationsSection({
                         </td>
                         <td>
                           <div className="leads-contact-cell">
-                            {org.businessEmail ? (
-                              <a href={`mailto:${org.businessEmail}`}>{org.businessEmail}</a>
+                            {getOrgContactEmail(org) ? (
+                              <a href={`mailto:${getOrgContactEmail(org)}`}>{getOrgContactEmail(org)}</a>
                             ) : (
                               <span className="org-subtext">No email</span>
                             )}
@@ -503,17 +555,23 @@ export default function OrganizationsSection({
                       </span>
                     </div>
 
-                    <div className="leads-mcard__meta">
-                      <span>{org.industry || "General"}</span>
-                      <span>
-                        {PLAN_LABELS[plan] || plan} · Sub: {SUBSCRIPTION_LABELS[sStatus] || sStatus}
-                      </span>
+                    <div className="leads-mcard__specs">
+                      <div>
+                        <span>Industry</span>
+                        <strong>{org.industry || "General"}</strong>
+                      </div>
+                      <div>
+                        <span>Plan &amp; Sub</span>
+                        <strong>
+                          {PLAN_LABELS[plan] || plan} · {SUBSCRIPTION_LABELS[sStatus] || sStatus}
+                        </strong>
+                      </div>
                     </div>
 
-                    {(org.businessEmail || org.phone) && (
+                    {(getOrgContactEmail(org) || org.phone) && (
                       <div className="leads-mcard__links">
-                        {org.businessEmail && (
-                          <a href={`mailto:${org.businessEmail}`}>{org.businessEmail}</a>
+                        {getOrgContactEmail(org) && (
+                          <a href={`mailto:${getOrgContactEmail(org)}`}>{getOrgContactEmail(org)}</a>
                         )}
                         {org.phone && <a href={`tel:${org.phone}`}>{org.phone}</a>}
                       </div>

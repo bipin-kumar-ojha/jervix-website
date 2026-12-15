@@ -66,18 +66,11 @@ const CUSTOM_ORG_PATH = (import.meta.env.VITE_ORGANIZATIONS_PATH || "").trim();
 
 const CANDIDATE_LIST_PATHS = [
   ...(CUSTOM_ORG_PATH ? [CUSTOM_ORG_PATH] : []),
+  "/api/v1/org/all",
   "/api/v1/organizations",
   "/api/organizations",
-  "/api/v1/admin/organizations",
-  "/api/admin/organizations",
-  "/api/v1/org/all",
   "/api/org/all",
-  "/api/v1/org/list",
-  "/api/org/list",
-  "/api/v1/org",
-  "/api/org",
   "/api/v1/org/me",
-  "/api/org/me",
 ];
 
 let cachedWorkingListPath: string | null = null;
