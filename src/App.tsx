@@ -1,7 +1,7 @@
 import './App.css';
 import { useEffect } from 'react';
 import Header from './components/layout/Header';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import Home from './pages/Home/Home';
 import Footer from './components/layout/Footer/Footer';
@@ -18,6 +18,17 @@ import SolutionsPage from './pages/Solutions/SolutionsPage';
 import ConnectPage from './pages/Connect/ConnectPage';
 import LoginPage from './pages/Auth/LoginPage';
 import LeadsDashboardPage from './pages/Dashboard/LeadsDashboardPage';
+import LegalPage from './pages/Legal/LegalPage';
+import HelpPage from './pages/Legal/HelpPage';
+import { privacyPolicyConfig, termsConfig } from './pages/Legal/legalData';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
 
 function App() {
   useEffect(() => {
@@ -64,6 +75,7 @@ function App() {
         />
         <meta name="twitter:image" content="https://www.jervix.com/assets/logo.png" />
       </Helmet>
+      <ScrollToTop />
       <Header />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -84,6 +96,11 @@ function App() {
         <Route path="/internship/register" element={<Navigate to="/careers" replace />} />
         <Route path="/candidate/dashboard" element={<Navigate to="/careers" replace />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/privacy-policy" element={<LegalPage doc={privacyPolicyConfig} />} />
+        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+        <Route path="/terms-and-conditions" element={<LegalPage doc={termsConfig} />} />
+        <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
+        <Route path="/help" element={<HelpPage />} />
         <Route path="/blog/:slug" element={<BlogDetail />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import "./Footer.scss";
 
 const footerColumns = [
@@ -198,9 +199,9 @@ const Footer = () => (
           reserved.
         </span>
         <nav aria-label="Legal links">
-          <a href="#">Privacy Policy</a>
-          <a href="#">Terms &amp; Conditions</a>
-          <a href="#">Help</a>
+          <Link to="/privacy-policy">Privacy Policy</Link>
+          <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
+          <Link to="/help">Help</Link>
           <a href="/sitemap.xml">Sitemap</a>
         </nav>
         <span className="footer__made">Made with care from India</span>
