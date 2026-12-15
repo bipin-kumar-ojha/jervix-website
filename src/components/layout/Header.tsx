@@ -1,5 +1,5 @@
 import '../layout/Header.scss';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AUTH_CHANGE_EVENT, getAdminSession } from '../../services/leadsApi';
 
@@ -45,11 +45,68 @@ const services = [
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loginMenuOpen, setLoginMenuOpen] = useState(false);
+  const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(() => Boolean(getAdminSession()));
   const loginMenuRef = useRef<HTMLDivElement>(null);
+  const megaMenuRef = useRef<HTMLLIElement>(null);
+  const megaCloseTimerRef = useRef<number | null>(null);
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const closeLoginMenu = () => setLoginMenuOpen(false);
+
+  const clearMegaTimer = useCallback(() => {
+    if (megaCloseTimerRef.current !== null) {
+      window.clearTimeout(megaCloseTimerRef.current);
+      megaCloseTimerRef.current = null;
+    }
+  }, []);
+
+  const openMegaMenu = useCallback(() => {
+    clearMegaTimer();
+    setMegaMenuOpen(true);
+  }, [clearMegaTimer]);
+
+  const scheduleCloseMegaMenu = useCallback(() => {
+    clearMegaTimer();
+    megaCloseTimerRef.current = window.setTimeout(() => {
+      setMegaMenuOpen(false);
+      megaCloseTimerRef.current = null;
+    }, 220);
+  }, [clearMegaTimer]);
+
+  const closeMegaMenuNow = useCallback(() => {
+    clearMegaTimer();
+    setMegaMenuOpen(false);
+  }, [clearMegaTimer]);
+
+  useEffect(() => {
+    return () => clearMegaTimer();
+  }, [clearMegaTimer]);
+
+  useEffect(() => {
+    if (!megaMenuOpen) {
+      return;
+    }
+
+    const onPointerDown = (event: MouseEvent) => {
+      if (megaMenuRef.current && !megaMenuRef.current.contains(event.target as Node)) {
+        closeMegaMenuNow();
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMegaMenuNow();
+      }
+    };
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [closeMegaMenuNow, megaMenuOpen]);
 
   useEffect(() => {
     const syncAuth = () => setIsLoggedIn(Boolean(getAdminSession()));
@@ -117,15 +174,31 @@ const Header = () => {
 
         <nav className="header__nav" aria-label="Primary navigation">
           <ul>
-            <li>
+            <li onMouseEnter={closeMegaMenuNow}>
               <a href="/">Home</a>
             </li>
-            <li className="header__nav-item--mega">
-              <a href="/services" aria-haspopup="true">
+            <li
+              ref={megaMenuRef}
+              className={`header__nav-item--mega${megaMenuOpen ? ' header__nav-item--mega--open' : ''}`}
+              onMouseEnter={openMegaMenu}
+              onMouseLeave={scheduleCloseMegaMenu}
+            >
+              <a
+                href="/services"
+                aria-haspopup="true"
+                aria-expanded={megaMenuOpen}
+                onClick={closeMegaMenuNow}
+              >
                 Services
                 <span className="header__chevron" aria-hidden="true" />
               </a>
-              <div className="header__mega-menu" role="menu" aria-label="Services menu">
+              <div
+                className="header__mega-menu"
+                role="menu"
+                aria-label="Services menu"
+                onMouseEnter={openMegaMenu}
+                onMouseLeave={scheduleCloseMegaMenu}
+              >
                 <div className="header__mega-intro">
                   <div className="header__mega-intro-copy">
                     <span className="header__mega-kicker">Our Capabilities</span>
@@ -135,18 +208,32 @@ const Header = () => {
                     </p>
                   </div>
                   <div className="header__mega-cta">
-                    <Link to="/services" className="header__mega-cta-primary">
+                    <Link
+                      to="/services"
+                      className="header__mega-cta-primary"
+                      onClick={closeMegaMenuNow}
+                    >
                       View all services
                       <span aria-hidden="true">→</span>
                     </Link>
-                    <Link to="/connect" className="header__mega-cta-secondary">
+                    <Link
+                      to="/connect"
+                      className="header__mega-cta-secondary"
+                      onClick={closeMegaMenuNow}
+                    >
                       Quick connect &amp; JervixOne
                     </Link>
                   </div>
                 </div>
                 <div className="header__mega-links">
                   {services.map((service) => (
-                    <Link to={service.href} key={service.label} role="menuitem" className="header__mega-card">
+                    <Link
+                      to={service.href}
+                      key={service.label}
+                      role="menuitem"
+                      className="header__mega-card"
+                      onClick={closeMegaMenuNow}
+                    >
                       <span className="header__mega-icon">
                         <img src={service.icon} alt="" />
                       </span>
@@ -159,22 +246,22 @@ const Header = () => {
                 </div>
               </div>
             </li>
-            <li>
+            <li onMouseEnter={closeMegaMenuNow}>
               <a href="/solutions">Solutions</a>
             </li>
-            <li>
+            <li onMouseEnter={closeMegaMenuNow}>
               <a href="/industries">Industries</a>
             </li>
-            <li>
+            <li onMouseEnter={closeMegaMenuNow}>
               <a href="/about">About</a>
             </li>
-            <li>
+            <li onMouseEnter={closeMegaMenuNow}>
               <a href="/brochure">Prospectus</a>
             </li>
-            <li>
+            <li onMouseEnter={closeMegaMenuNow}>
               <a href="/careers">Careers</a>
             </li>
-            <li>
+            <li onMouseEnter={closeMegaMenuNow}>
               <a href="/contact">Contact</a>
             </li>
           </ul>

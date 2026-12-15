@@ -100,7 +100,8 @@
   }
 
   &__nav-item--mega:hover .header__chevron,
-  &__nav-item--mega:focus-within .header__chevron {
+  &__nav-item--mega:focus-within .header__chevron,
+  &__nav-item--mega--open .header__chevron {
     transform: rotate(225deg);
   }
 
@@ -117,7 +118,7 @@
     padding: 1.1rem;
     pointer-events: none;
     position: absolute;
-    top: calc(100% + 0.55rem);
+    top: calc(100% + 2px);
     transform: translate(-50%, 6px);
     transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
     visibility: hidden;
@@ -126,14 +127,15 @@
 
     &::before {
       content: "";
-      height: 1.15rem;
+      height: 28px;
       inset: auto 0 100%;
       position: absolute;
     }
   }
 
   &__nav-item--mega:hover .header__mega-menu,
-  &__nav-item--mega:focus-within .header__mega-menu {
+  &__nav-item--mega:focus-within .header__mega-menu,
+  &__nav-item--mega--open .header__mega-menu {
     opacity: 1;
     pointer-events: auto;
     transform: translate(-50%, 0);
