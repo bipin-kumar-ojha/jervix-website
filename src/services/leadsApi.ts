@@ -166,7 +166,7 @@ function extractApiError(payload: unknown, fallback: string): string {
   return fallback;
 }
 
-async function authorizedFetch(path: string, init: RequestInit = {}) {
+export async function authorizedRequest(path: string, init: RequestInit = {}) {
   const session = getAdminSession();
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) {
@@ -194,11 +194,22 @@ async function authorizedFetch(path: string, init: RequestInit = {}) {
     throw new Error("Session expired or unauthorized. Please sign in again.");
   }
 
-  if (!response.ok) {
-    throw new Error(extractApiError(data, "Request failed. Please try again."));
-  }
+  return {
+    ok: response.ok,
+    status: response.status,
+    data: data || {},
+    errorMessage: response.ok
+      ? null
+      : extractApiError(data, "Request failed. Please try again."),
+  };
+}
 
-  return data || {};
+async function authorizedFetch(path: string, init: RequestInit = {}) {
+  const res = await authorizedRequest(path, init);
+  if (!res.ok) {
+    throw new Error(res.errorMessage || "Request failed. Please try again.");
+  }
+  return res.data;
 }
 
 export async function loginAdmin(emailInput: string, password: string): Promise<AdminSession> {

@@ -1,5 +1,5 @@
 import '../layout/Header.scss';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AUTH_CHANGE_EVENT, getAdminSession } from '../../services/leadsApi';
 
@@ -44,9 +44,12 @@ const services = [
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [loginMenuOpen, setLoginMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(() => Boolean(getAdminSession()));
+  const loginMenuRef = useRef<HTMLDivElement>(null);
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
+  const closeLoginMenu = () => setLoginMenuOpen(false);
 
   useEffect(() => {
     const syncAuth = () => setIsLoggedIn(Boolean(getAdminSession()));
@@ -57,6 +60,31 @@ const Header = () => {
       window.removeEventListener('storage', syncAuth);
     };
   }, []);
+
+  useEffect(() => {
+    if (!loginMenuOpen) {
+      return;
+    }
+
+    const onPointerDown = (event: MouseEvent) => {
+      if (loginMenuRef.current && !loginMenuRef.current.contains(event.target as Node)) {
+        setLoginMenuOpen(false);
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLoginMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [loginMenuOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) {
@@ -97,22 +125,36 @@ const Header = () => {
                 Services
                 <span className="header__chevron" aria-hidden="true" />
               </a>
-              <div className="header__mega-menu" role="menu">
+              <div className="header__mega-menu" role="menu" aria-label="Services menu">
                 <div className="header__mega-intro">
-                  <span>Services</span>
-                  <p>AI and software engineering services for business systems.</p>
+                  <div className="header__mega-intro-copy">
+                    <span className="header__mega-kicker">Our Capabilities</span>
+                    <strong>Software &amp; AI built to scale.</strong>
+                    <p>
+                      From custom SaaS and AI workflows to high-converting business websites, delivered through a clear SDLC.
+                    </p>
+                  </div>
+                  <div className="header__mega-cta">
+                    <Link to="/services" className="header__mega-cta-primary">
+                      View all services
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                    <Link to="/connect" className="header__mega-cta-secondary">
+                      Quick connect &amp; JervixOne
+                    </Link>
+                  </div>
                 </div>
                 <div className="header__mega-links">
                   {services.map((service) => (
-                    <a href={service.href} key={service.label} role="menuitem">
+                    <Link to={service.href} key={service.label} role="menuitem" className="header__mega-card">
                       <span className="header__mega-icon">
                         <img src={service.icon} alt="" />
                       </span>
-                      <span>
+                      <span className="header__mega-text">
                         <strong>{service.label}</strong>
                         <small>{service.description}</small>
                       </span>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -139,12 +181,65 @@ const Header = () => {
         </nav>
 
         <div className="header__actions">
-          <Link
-            to={isLoggedIn ? '/dashboard' : '/login'}
-            className="header__link-button"
+          <div
+            className={`header__login-menu${loginMenuOpen ? ' header__login-menu--open' : ''}`}
+            ref={loginMenuRef}
           >
-            {isLoggedIn ? 'Dashboard' : 'Login'}
-          </Link>
+            <button
+              type="button"
+              className="header__link-button header__login-trigger"
+              aria-expanded={loginMenuOpen}
+              aria-haspopup="menu"
+              onClick={() => setLoginMenuOpen((value) => !value)}
+            >
+              <span>{isLoggedIn ? 'Account' : 'Login'}</span>
+              <span className="header__chevron" aria-hidden="true" />
+            </button>
+
+            <div className="header__login-dropdown" role="menu" aria-label="Login options">
+              <a
+                href="https://one.jervix.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="header__login-option header__login-option--product"
+                role="menuitem"
+                onClick={closeLoginMenu}
+              >
+                <span className="header__login-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="8" height="8" rx="2" />
+                    <rect x="13" y="3" width="8" height="8" rx="2" />
+                    <rect x="3" y="13" width="8" height="8" rx="2" />
+                    <path d="M13 17h8m-4-4v8" />
+                  </svg>
+                </span>
+                <span className="header__login-copy">
+                  <strong>JervixOne Login</strong>
+                  <small>one.jervix.com</small>
+                </span>
+                <span className="header__login-arrow" aria-hidden="true">↗</span>
+              </a>
+
+              <Link
+                to={isLoggedIn ? '/dashboard' : '/login'}
+                className="header__login-option"
+                role="menuitem"
+                onClick={closeLoginMenu}
+              >
+                <span className="header__login-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3Z" />
+                    <path d="M9.5 12 11 13.5 14.5 10" />
+                  </svg>
+                </span>
+                <span className="header__login-copy">
+                  <strong>{isLoggedIn ? 'Dashboard' : 'Admin Login'}</strong>
+                  <small>{isLoggedIn ? 'Open portal dashboard' : 'Sign in to portal'}</small>
+                </span>
+              </Link>
+            </div>
+          </div>
+
           <a href="#demo" className="header__button" data-request-demo>
             Get Quote
           </a>
@@ -225,13 +320,24 @@ const Header = () => {
             AI &amp; software engineering partner
           </p>
           <div className="header__mobile-actions">
-            <Link
-              to={isLoggedIn ? '/dashboard' : '/login'}
-              className="header__link-button"
-              onClick={closeMobileMenu}
-            >
-              {isLoggedIn ? 'Dashboard' : 'Login'}
-            </Link>
+            <div className="header__mobile-auth-row">
+              <a
+                href="https://one.jervix.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="header__link-button header__link-button--product"
+                onClick={closeMobileMenu}
+              >
+                JervixOne Login
+              </a>
+              <Link
+                to={isLoggedIn ? '/dashboard' : '/login'}
+                className="header__link-button"
+                onClick={closeMobileMenu}
+              >
+                {isLoggedIn ? 'Dashboard' : 'Login'}
+              </Link>
+            </div>
             <a href="#demo" className="header__button" onClick={closeMobileMenu} data-request-demo>
               Get Quote
             </a>

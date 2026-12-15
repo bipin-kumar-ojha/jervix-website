@@ -16,6 +16,11 @@ import {
   type LeadStatus,
   type WebsiteLead,
 } from "../../services/leadsApi";
+import {
+  getOrganizations,
+  type OrganizationRecord,
+} from "../../services/organizationsApi";
+import OrganizationsSection from "./OrganizationsSection";
 import "./LeadsDashboardPage.scss";
 
 const STATUS_OPTIONS: Array<{ value: LeadStatus | ""; label: string }> = [
@@ -80,6 +85,7 @@ function buildWhatsAppDigits(phone: string): string {
 export default function LeadsDashboardPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<AdminSession | null>(() => getAdminSession());
+  const [activeSection, setActiveSection] = useState<"leads" | "organizations">("leads");
 
   const [leads, setLeads] = useState<WebsiteLead[]>([]);
   const [totalLeads, setTotalLeads] = useState(0);
@@ -89,6 +95,12 @@ export default function LeadsDashboardPage() {
   const [statusFilter, setStatusFilter] = useState<LeadStatus | "">("");
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  const [organizations, setOrganizations] = useState<OrganizationRecord[]>([]);
+  const [orgsLoading, setOrgsLoading] = useState(true);
+  const [orgsError, setOrgsError] = useState<string | null>(null);
+  const [orgsEndpointUsed, setOrgsEndpointUsed] = useState<string | null>(null);
+  const [orgsSingleFallback, setOrgsSingleFallback] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -157,6 +169,33 @@ export default function LeadsDashboardPage() {
   useEffect(() => {
     fetchLeads();
   }, [fetchLeads]);
+
+  const fetchOrganizations = useCallback(async () => {
+    if (!getAdminSession()) return;
+    setOrgsLoading(true);
+    setOrgsError(null);
+
+    try {
+      const result = await getOrganizations();
+      setOrganizations(result.organizations);
+      setOrgsEndpointUsed(result.endpointUsed);
+      setOrgsSingleFallback(result.isSingleScopeFallback);
+    } catch (err) {
+      const nextSession = getAdminSession();
+      if (!nextSession) {
+        setSession(null);
+        navigate("/login", { replace: true });
+        return;
+      }
+      setOrgsError(err instanceof Error ? err.message : "Failed to load organizations.");
+    } finally {
+      setOrgsLoading(false);
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+    fetchOrganizations();
+  }, [fetchOrganizations]);
 
   const summaryCounts = useMemo(() => {
     const counts = { new: 0, contacted: 0, converted: 0, closed: 0 };
@@ -292,8 +331,8 @@ export default function LeadsDashboardPage() {
   return (
     <main className="leads-dash">
       <SeoHead
-        title="Website Leads Dashboard | Jervix Technologies"
-        description="Private administrator dashboard for reviewing Jervix website leads."
+        title="Admin Dashboard | Jervix Technologies"
+        description="Private administrator dashboard for reviewing Jervix website leads and organizations."
         canonicalUrl={`${siteUrl}/dashboard`}
         ogImage={`${siteUrl}/assets/logo.png`}
         robots="noindex, nofollow"
@@ -303,9 +342,11 @@ export default function LeadsDashboardPage() {
         <header className="leads-dash__top">
           <div>
             <span className="leads-dash__kicker">Admin Workspace</span>
-            <h1>Website Leads</h1>
+            <h1>{activeSection === "leads" ? "Website Leads" : "Organizations"}</h1>
             <p>
-              Review incoming project, product, and career enquiries from{" "}
+              {activeSection === "leads"
+                ? "Review incoming project, product, and career enquiries from "
+                : "Inspect registered client organizations, plans, and platform statuses from "}
               <strong>https://api.jervix.com</strong>.
             </p>
           </div>
@@ -318,16 +359,47 @@ export default function LeadsDashboardPage() {
             <button
               type="button"
               className="leads-btn leads-btn--ghost"
-              onClick={fetchLeads}
-              disabled={loading}
+              onClick={activeSection === "leads" ? fetchLeads : fetchOrganizations}
+              disabled={activeSection === "leads" ? loading : orgsLoading}
             >
-              {loading ? "Refreshing..." : "Refresh"}
+              {(activeSection === "leads" ? loading : orgsLoading) ? "Refreshing..." : "Refresh"}
             </button>
             <button type="button" className="leads-btn leads-btn--navy" onClick={handleLogout}>
               Log out
             </button>
           </div>
         </header>
+
+        <nav className="leads-workspace-nav" aria-label="Dashboard sections">
+          <button
+            type="button"
+            className={`leads-workspace-tab${activeSection === "leads" ? " is-active" : ""}`}
+            onClick={() => setActiveSection("leads")}
+          >
+            <span>Website Leads</span>
+            <span className="leads-workspace-count">{totalLeads}</span>
+          </button>
+          <button
+            type="button"
+            className={`leads-workspace-tab${activeSection === "organizations" ? " is-active" : ""}`}
+            onClick={() => setActiveSection("organizations")}
+          >
+            <span>Organizations</span>
+            <span className="leads-workspace-count">{organizations.length}</span>
+          </button>
+        </nav>
+
+        {activeSection === "organizations" ? (
+          <OrganizationsSection
+            organizations={organizations}
+            loading={orgsLoading}
+            error={orgsError}
+            endpointUsed={orgsEndpointUsed}
+            isSingleScopeFallback={orgsSingleFallback}
+            onRetry={fetchOrganizations}
+          />
+        ) : (
+          <>
 
         <section className="leads-dash__kpis" aria-label="Leads overview">
           <article className="leads-kpi">
@@ -616,6 +688,8 @@ export default function LeadsDashboardPage() {
             </>
           )}
         </section>
+          </>
+        )}
       </div>
 
       {selectedLead && (
