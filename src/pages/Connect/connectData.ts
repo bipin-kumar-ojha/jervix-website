@@ -316,9 +316,9 @@ export const packageModes: Array<{
     label: "Ready Theme",
     tagline: "Quick Launch",
     description:
-      "Pre-designed Jervix website theme where we replace images and written content with your details. Layout and design stay as provided.",
+      "Launch quickly with a curated Jervix website framework tailored to your brand copy, visuals, and business details on a proven layout.",
     footnote:
-      "Ready Theme covers content and image replacement within the selected theme. Layout redesign and custom sections are not included.",
+      "Includes copy, branding, and visual integration within the selected framework; structural layout changes and custom sections are scoped separately.",
     tiers: [
       {
         name: "Starter",
