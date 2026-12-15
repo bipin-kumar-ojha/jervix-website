@@ -1,5 +1,7 @@
 import '../layout/Header.scss';
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AUTH_CHANGE_EVENT, getAdminSession } from '../../services/leadsApi';
 
 const services = [
   {
@@ -42,8 +44,19 @@ const services = [
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => Boolean(getAdminSession()));
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  useEffect(() => {
+    const syncAuth = () => setIsLoggedIn(Boolean(getAdminSession()));
+    window.addEventListener(AUTH_CHANGE_EVENT, syncAuth);
+    window.addEventListener('storage', syncAuth);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, syncAuth);
+      window.removeEventListener('storage', syncAuth);
+    };
+  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) {
@@ -126,6 +139,12 @@ const Header = () => {
         </nav>
 
         <div className="header__actions">
+          <Link
+            to={isLoggedIn ? '/dashboard' : '/login'}
+            className="header__link-button"
+          >
+            {isLoggedIn ? 'Dashboard' : 'Login'}
+          </Link>
           <a href="#demo" className="header__button" data-request-demo>
             Get Quote
           </a>
@@ -206,6 +225,13 @@ const Header = () => {
             AI &amp; software engineering partner
           </p>
           <div className="header__mobile-actions">
+            <Link
+              to={isLoggedIn ? '/dashboard' : '/login'}
+              className="header__link-button"
+              onClick={closeMobileMenu}
+            >
+              {isLoggedIn ? 'Dashboard' : 'Login'}
+            </Link>
             <a href="#demo" className="header__button" onClick={closeMobileMenu} data-request-demo>
               Get Quote
             </a>

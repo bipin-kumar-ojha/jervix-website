@@ -50,7 +50,7 @@ export const productEnquirySuccessMessage =
   'Thank you for your Jervix One enquiry. Our product team will review your requirement and contact you with the next step.';
 
 const defaultWebsiteLeadEndpoint =
-  'https://jervixone-api.onrender.com/api/website-leads';
+  'https://api.jervix.com/api/website-leads';
 
 const websiteLeadEndpoint =
   import.meta.env.VITE_WEBSITE_LEAD_ENDPOINT || defaultWebsiteLeadEndpoint;

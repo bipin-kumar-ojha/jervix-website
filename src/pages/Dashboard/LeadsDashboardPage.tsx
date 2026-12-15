@@ -1,0 +1,791 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
+import SeoHead from "../../components/SEO/SeoHead";
+import { siteUrl } from "../../data/services";
+import {
+  ALLOWED_ADMIN_EMAIL,
+  AUTH_CHANGE_EVENT,
+  deleteWebsiteLead,
+  getAdminSession,
+  getWebsiteLeadById,
+  getWebsiteLeads,
+  logoutAdmin,
+  updateWebsiteLead,
+  type AdminSession,
+  type LeadStatus,
+  type WebsiteLead,
+} from "../../services/leadsApi";
+import "./LeadsDashboardPage.scss";
+
+const STATUS_OPTIONS: Array<{ value: LeadStatus | ""; label: string }> = [
+  { value: "", label: "All leads" },
+  { value: "new", label: "New" },
+  { value: "contacted", label: "Contacted" },
+  { value: "converted", label: "Converted" },
+  { value: "closed", label: "Closed" },
+];
+
+const STATUS_LABELS: Record<LeadStatus, string> = {
+  new: "New",
+  contacted: "Contacted",
+  converted: "Converted",
+  closed: "Closed",
+};
+
+function getLeadName(lead: WebsiteLead): string {
+  return lead.name || lead.yourName || "Unnamed Lead";
+}
+
+function getLeadOrg(lead: WebsiteLead): string {
+  return (
+    lead.organizationName ||
+    lead.organisationName ||
+    lead.companyName ||
+    lead.productName ||
+    "—"
+  );
+}
+
+function formatDate(iso?: string): string {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+function formatDateTime(iso?: string): string {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function buildWhatsAppDigits(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+}
+
+export default function LeadsDashboardPage() {
+  const navigate = useNavigate();
+  const [session, setSession] = useState<AdminSession | null>(() => getAdminSession());
+
+  const [leads, setLeads] = useState<WebsiteLead[]>([]);
+  const [totalLeads, setTotalLeads] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [statusFilter, setStatusFilter] = useState<LeadStatus | "">("");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [bannerMessage, setBannerMessage] = useState<string | null>(null);
+
+  const [selectedLead, setSelectedLead] = useState<WebsiteLead | null>(null);
+  const [drawerLoading, setDrawerLoading] = useState(false);
+  const [savingLead, setSavingLead] = useState(false);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const [editStatus, setEditStatus] = useState<LeadStatus>("new");
+  const [editService, setEditService] = useState("");
+  const [editSize, setEditSize] = useState("");
+  const [editBrief, setEditBrief] = useState("");
+
+  useEffect(() => {
+    const syncSession = () => {
+      setSession(getAdminSession());
+    };
+    window.addEventListener(AUTH_CHANGE_EVENT, syncSession);
+    window.addEventListener("storage", syncSession);
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, syncSession);
+      window.removeEventListener("storage", syncSession);
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchInput.trim());
+      setPage(1);
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
+
+  const fetchLeads = useCallback(async () => {
+    if (!getAdminSession()) return;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const result = await getWebsiteLeads({
+        status: statusFilter,
+        search: debouncedSearch,
+        page,
+        limit,
+      });
+      setLeads(result.leads);
+      setTotalLeads(result.pagination.total);
+      setTotalPages(result.pagination.totalPages);
+    } catch (err) {
+      const nextSession = getAdminSession();
+      if (!nextSession) {
+        setSession(null);
+        navigate("/login", { replace: true });
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Failed to load website leads.");
+    } finally {
+      setLoading(false);
+    }
+  }, [debouncedSearch, limit, navigate, page, statusFilter]);
+
+  useEffect(() => {
+    fetchLeads();
+  }, [fetchLeads]);
+
+  const summaryCounts = useMemo(() => {
+    const counts = { new: 0, contacted: 0, converted: 0, closed: 0 };
+    leads.forEach((lead) => {
+      if (lead.status in counts) {
+        counts[lead.status] += 1;
+      }
+    });
+    return counts;
+  }, [leads]);
+
+  if (!session || session.user.email !== ALLOWED_ADMIN_EMAIL) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const syncDrawerFields = (lead: WebsiteLead) => {
+    setEditStatus(lead.status || "new");
+    setEditService(lead.serviceInterest || "");
+    setEditSize(lead.employeeSize || "");
+    setEditBrief(lead.projectBrief || lead.message || "");
+  };
+
+  const handleOpenLead = async (lead: WebsiteLead) => {
+    setSelectedLead(lead);
+    syncDrawerFields(lead);
+    setConfirmDeleteId(null);
+    setDrawerLoading(true);
+
+    try {
+      const fresh = await getWebsiteLeadById(lead._id);
+      setSelectedLead(fresh);
+      syncDrawerFields(fresh);
+    } catch (err) {
+      if (!getAdminSession()) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Unable to load full lead details.");
+    } finally {
+      setDrawerLoading(false);
+    }
+  };
+
+  const handleInlineStatusChange = async (lead: WebsiteLead, nextStatus: LeadStatus) => {
+    setUpdatingId(lead._id);
+    setError(null);
+    try {
+      const updated = await updateWebsiteLead(lead._id, { status: nextStatus });
+      setLeads((prev) =>
+        prev.map((item) => (item._id === lead._id ? { ...item, ...updated, status: nextStatus } : item))
+      );
+      if (selectedLead?._id === lead._id) {
+        setSelectedLead((prev) => (prev ? { ...prev, ...updated, status: nextStatus } : prev));
+        setEditStatus(nextStatus);
+      }
+      setBannerMessage(`Lead marked as ${STATUS_LABELS[nextStatus]}.`);
+      window.setTimeout(() => setBannerMessage(null), 2600);
+    } catch (err) {
+      if (!getAdminSession()) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Could not update lead status.");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleDrawerSave = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedLead) return;
+
+    setSavingLead(true);
+    setError(null);
+    try {
+      const updates: {
+        status: LeadStatus;
+        serviceInterest?: string;
+        employeeSize?: string;
+        projectBrief?: string;
+      } = { status: editStatus };
+
+      if (editService.trim()) updates.serviceInterest = editService.trim();
+      if (editSize.trim()) updates.employeeSize = editSize.trim();
+      if (editBrief.trim()) updates.projectBrief = editBrief.trim();
+
+      const updated = await updateWebsiteLead(selectedLead._id, updates);
+      const merged = { ...selectedLead, ...updated, ...updates };
+      setSelectedLead(merged);
+      setLeads((prev) => prev.map((item) => (item._id === merged._id ? merged : item)));
+      setBannerMessage("Lead updated successfully.");
+      window.setTimeout(() => setBannerMessage(null), 2600);
+    } catch (err) {
+      if (!getAdminSession()) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Could not save lead updates.");
+    } finally {
+      setSavingLead(false);
+    }
+  };
+
+  const handleDeleteLead = async (id: string) => {
+    setDeletingId(id);
+    setError(null);
+    try {
+      await deleteWebsiteLead(id);
+      setLeads((prev) => prev.filter((item) => item._id !== id));
+      setTotalLeads((prev) => Math.max(0, prev - 1));
+      if (selectedLead?._id === id) {
+        setSelectedLead(null);
+      }
+      setConfirmDeleteId(null);
+      setBannerMessage("Lead deleted.");
+      window.setTimeout(() => setBannerMessage(null), 2600);
+    } catch (err) {
+      if (!getAdminSession()) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Failed to delete lead.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleLogout = async () => {
+    await logoutAdmin();
+    navigate("/login", { replace: true });
+  };
+
+  return (
+    <main className="leads-dash">
+      <SeoHead
+        title="Website Leads Dashboard | Jervix Technologies"
+        description="Private administrator dashboard for reviewing Jervix website leads."
+        canonicalUrl={`${siteUrl}/dashboard`}
+        ogImage={`${siteUrl}/assets/logo.png`}
+        robots="noindex, nofollow"
+      />
+
+      <div className="leads-dash__shell">
+        <header className="leads-dash__top">
+          <div>
+            <span className="leads-dash__kicker">Admin Workspace</span>
+            <h1>Website Leads</h1>
+            <p>
+              Review incoming project, product, and career enquiries from{" "}
+              <strong>https://api.jervix.com</strong>.
+            </p>
+          </div>
+
+          <div className="leads-dash__user-bar">
+            <span className="leads-dash__user-pill">
+              <span className="leads-dash__dot" aria-hidden="true" />
+              {session.user.email}
+            </span>
+            <button
+              type="button"
+              className="leads-btn leads-btn--ghost"
+              onClick={fetchLeads}
+              disabled={loading}
+            >
+              {loading ? "Refreshing..." : "Refresh"}
+            </button>
+            <button type="button" className="leads-btn leads-btn--navy" onClick={handleLogout}>
+              Log out
+            </button>
+          </div>
+        </header>
+
+        <section className="leads-dash__kpis" aria-label="Leads overview">
+          <article className="leads-kpi">
+            <span>Matching Total</span>
+            <strong>{totalLeads}</strong>
+            <small>Across current query</small>
+          </article>
+          <article className="leads-kpi leads-kpi--blue">
+            <span>New (this page)</span>
+            <strong>{summaryCounts.new}</strong>
+            <small>Awaiting response</small>
+          </article>
+          <article className="leads-kpi leads-kpi--amber">
+            <span>Contacted (this page)</span>
+            <strong>{summaryCounts.contacted}</strong>
+            <small>Follow-up active</small>
+          </article>
+          <article className="leads-kpi leads-kpi--green">
+            <span>Converted / Closed</span>
+            <strong>{summaryCounts.converted + summaryCounts.closed}</strong>
+            <small>
+              {summaryCounts.converted} converted · {summaryCounts.closed} closed
+            </small>
+          </article>
+        </section>
+
+        <section className="leads-panel" aria-label="Website leads list">
+          <div className="leads-toolbar">
+            <div className="leads-tabs" role="tablist" aria-label="Filter by lead status">
+              {STATUS_OPTIONS.map((opt) => {
+                const isActive = statusFilter === opt.value;
+                return (
+                  <button
+                    key={opt.label}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`leads-tab${isActive ? " is-active" : ""}`}
+                    onClick={() => {
+                      setStatusFilter(opt.value);
+                      setPage(1);
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="leads-toolbar__controls">
+              <div className="leads-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  type="search"
+                  placeholder="Search name, email, organization..."
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                  aria-label="Search leads"
+                />
+              </div>
+
+              <select
+                aria-label="Leads per page"
+                value={limit}
+                onChange={(event) => {
+                  setLimit(Number(event.target.value));
+                  setPage(1);
+                }}
+              >
+                <option value={10}>10 / page</option>
+                <option value={20}>20 / page</option>
+                <option value={50}>50 / page</option>
+                <option value={100}>100 / page</option>
+              </select>
+            </div>
+          </div>
+
+          {bannerMessage && (
+            <div className="leads-notice leads-notice--success" role="status">
+              {bannerMessage}
+            </div>
+          )}
+
+          {error && (
+            <div className="leads-notice leads-notice--error" role="alert">
+              <span>{error}</span>
+              <button type="button" onClick={fetchLeads}>
+                Retry
+              </button>
+            </div>
+          )}
+
+          {loading ? (
+            <div className="leads-empty">
+              <div className="leads-spinner" aria-hidden="true" />
+              <p>Loading website leads...</p>
+            </div>
+          ) : leads.length === 0 ? (
+            <div className="leads-empty">
+              <h3>No leads found</h3>
+              <p>
+                {statusFilter || debouncedSearch
+                  ? "Try clearing your search or switching the status filter."
+                  : "Submitted website enquiries will appear here automatically."}
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="leads-table-wrap">
+                <table className="leads-table">
+                  <thead>
+                    <tr>
+                      <th>Contact</th>
+                      <th>Phone &amp; Email</th>
+                      <th>Interest / Type</th>
+                      <th>Status</th>
+                      <th>Date</th>
+                      <th className="is-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leads.map((lead) => {
+                      const isDeletingThis = confirmDeleteId === lead._id;
+                      return (
+                        <tr key={lead._id}>
+                          <td>
+                            <button
+                              type="button"
+                              className="leads-name-btn"
+                              onClick={() => handleOpenLead(lead)}
+                            >
+                              <strong>{getLeadName(lead)}</strong>
+                              <span>{getLeadOrg(lead)}</span>
+                            </button>
+                          </td>
+                          <td>
+                            <div className="leads-contact-cell">
+                              <a href={`mailto:${lead.email}`}>{lead.email}</a>
+                              <a href={`tel:${lead.phone}`}>{lead.phone}</a>
+                            </div>
+                          </td>
+                          <td>
+                            <div className="leads-interest-cell">
+                              <strong>{lead.serviceInterest || lead.role || "General Enquiry"}</strong>
+                              <span className="leads-type-badge">
+                                {lead.leadType || "client"}
+                              </span>
+                            </div>
+                          </td>
+                          <td>
+                            <select
+                              aria-label={`Change status for ${getLeadName(lead)}`}
+                              className={`leads-status-select is-${lead.status || "new"}`}
+                              value={lead.status || "new"}
+                              disabled={updatingId === lead._id}
+                              onChange={(event) =>
+                                handleInlineStatusChange(lead, event.target.value as LeadStatus)
+                              }
+                            >
+                              <option value="new">New</option>
+                              <option value="contacted">Contacted</option>
+                              <option value="converted">Converted</option>
+                              <option value="closed">Closed</option>
+                            </select>
+                          </td>
+                          <td className="leads-date-cell">{formatDate(lead.createdAt)}</td>
+                          <td className="leads-actions-cell">
+                            {isDeletingThis ? (
+                              <div className="leads-confirm-group">
+                                <button
+                                  type="button"
+                                  className="leads-mini-btn leads-mini-btn--danger"
+                                  disabled={deletingId === lead._id}
+                                  onClick={() => handleDeleteLead(lead._id)}
+                                >
+                                  {deletingId === lead._id ? "..." : "Confirm"}
+                                </button>
+                                <button
+                                  type="button"
+                                  className="leads-mini-btn"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <div className="leads-confirm-group">
+                                <button
+                                  type="button"
+                                  className="leads-mini-btn leads-mini-btn--view"
+                                  onClick={() => handleOpenLead(lead)}
+                                >
+                                  View
+                                </button>
+                                <button
+                                  type="button"
+                                  className="leads-mini-btn"
+                                  onClick={() => setConfirmDeleteId(lead._id)}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="leads-mobile-cards">
+                {leads.map((lead) => (
+                  <article className="leads-mcard" key={lead._id}>
+                    <div className="leads-mcard__top">
+                      <div>
+                        <h3>{getLeadName(lead)}</h3>
+                        <p>{getLeadOrg(lead)}</p>
+                      </div>
+                      <span className={`leads-pill is-${lead.status || "new"}`}>
+                        {STATUS_LABELS[lead.status] || "New"}
+                      </span>
+                    </div>
+
+                    <div className="leads-mcard__meta">
+                      <span>{lead.serviceInterest || lead.role || "General Enquiry"}</span>
+                      <span>{formatDate(lead.createdAt)}</span>
+                    </div>
+
+                    <div className="leads-mcard__links">
+                      <a href={`tel:${lead.phone}`}>{lead.phone}</a>
+                      <a href={`mailto:${lead.email}`}>{lead.email}</a>
+                    </div>
+
+                    <div className="leads-mcard__actions">
+                      <select
+                        aria-label={`Change status for ${getLeadName(lead)}`}
+                        value={lead.status || "new"}
+                        disabled={updatingId === lead._id}
+                        onChange={(event) =>
+                          handleInlineStatusChange(lead, event.target.value as LeadStatus)
+                        }
+                      >
+                        <option value="new">New</option>
+                        <option value="contacted">Contacted</option>
+                        <option value="converted">Converted</option>
+                        <option value="closed">Closed</option>
+                      </select>
+                      <button
+                        type="button"
+                        className="leads-mini-btn leads-mini-btn--view"
+                        onClick={() => handleOpenLead(lead)}
+                      >
+                        Details
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <footer className="leads-pagination">
+                <span>
+                  Page <strong>{page}</strong> of <strong>{totalPages}</strong> ·{" "}
+                  <strong>{totalLeads}</strong> total
+                </span>
+                <div className="leads-pagination__btns">
+                  <button
+                    type="button"
+                    disabled={page <= 1 || loading}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    Previous
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages || loading}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  >
+                    Next
+                  </button>
+                </div>
+              </footer>
+            </>
+          )}
+        </section>
+      </div>
+
+      {selectedLead && (
+        <div
+          className="leads-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="drawer-lead-title"
+          onClick={() => setSelectedLead(null)}
+        >
+          <aside className="leads-drawer" onClick={(event) => event.stopPropagation()}>
+            <div className="leads-drawer__head">
+              <div>
+                <span className="leads-type-badge">{selectedLead.leadType || "client"}</span>
+                <h2 id="drawer-lead-title">{getLeadName(selectedLead)}</h2>
+                <p>{getLeadOrg(selectedLead)}</p>
+              </div>
+              <button
+                type="button"
+                className="leads-drawer__close"
+                aria-label="Close lead details"
+                onClick={() => setSelectedLead(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="leads-drawer__body">
+              {drawerLoading && <p className="leads-drawer__loading">Syncing latest lead details...</p>}
+
+              <div className="leads-drawer__quick">
+                <a href={`tel:${selectedLead.phone}`}>Call</a>
+                <a
+                  href={`https://wa.me/${buildWhatsAppDigits(selectedLead.phone)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  WhatsApp
+                </a>
+                <a href={`mailto:${selectedLead.email}`}>Email</a>
+              </div>
+
+              <dl className="leads-drawer__dl">
+                <div>
+                  <dt>Email</dt>
+                  <dd>{selectedLead.email}</dd>
+                </div>
+                <div>
+                  <dt>Phone</dt>
+                  <dd>{selectedLead.phone}</dd>
+                </div>
+                {selectedLead.productName && (
+                  <div>
+                    <dt>Product</dt>
+                    <dd>{selectedLead.productName}</dd>
+                  </div>
+                )}
+                {selectedLead.role && (
+                  <div>
+                    <dt>Role</dt>
+                    <dd>{selectedLead.role}</dd>
+                  </div>
+                )}
+                {selectedLead.currentStatus && (
+                  <div>
+                    <dt>Current Status</dt>
+                    <dd>{selectedLead.currentStatus}</dd>
+                  </div>
+                )}
+                {selectedLead.skills && (
+                  <div>
+                    <dt>Skills</dt>
+                    <dd>{selectedLead.skills}</dd>
+                  </div>
+                )}
+                {selectedLead.portfolio && (
+                  <div>
+                    <dt>Portfolio</dt>
+                    <dd>{selectedLead.portfolio}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Submitted</dt>
+                  <dd>{formatDateTime(selectedLead.createdAt)}</dd>
+                </div>
+                <div>
+                  <dt>Last Updated</dt>
+                  <dd>{formatDateTime(selectedLead.updatedAt)}</dd>
+                </div>
+              </dl>
+
+              <form className="leads-drawer__form" onSubmit={handleDrawerSave}>
+                <h3>Manage Lead</h3>
+
+                <label>
+                  <span>Status</span>
+                  <select
+                    value={editStatus}
+                    onChange={(event) => setEditStatus(event.target.value as LeadStatus)}
+                  >
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="converted">Converted</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Service Interest</span>
+                  <input
+                    type="text"
+                    value={editService}
+                    onChange={(event) => setEditService(event.target.value)}
+                    placeholder="Web Application Development"
+                  />
+                </label>
+
+                <label>
+                  <span>Team / Employee Size</span>
+                  <input
+                    type="text"
+                    value={editSize}
+                    onChange={(event) => setEditSize(event.target.value)}
+                    placeholder="11-50 employees"
+                  />
+                </label>
+
+                <label>
+                  <span>Project Brief / Message</span>
+                  <textarea
+                    rows={4}
+                    value={editBrief}
+                    onChange={(event) => setEditBrief(event.target.value)}
+                    placeholder="Project requirements..."
+                  />
+                </label>
+
+                <div className="leads-drawer__form-actions">
+                  <button
+                    type="submit"
+                    className="leads-btn leads-btn--navy"
+                    disabled={savingLead}
+                  >
+                    {savingLead ? "Saving..." : "Save Changes"}
+                  </button>
+
+                  {confirmDeleteId === selectedLead._id ? (
+                    <button
+                      type="button"
+                      className="leads-btn leads-btn--danger"
+                      disabled={deletingId === selectedLead._id}
+                      onClick={() => handleDeleteLead(selectedLead._id)}
+                    >
+                      {deletingId === selectedLead._id ? "Deleting..." : "Confirm Delete"}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="leads-btn leads-btn--ghost"
+                      onClick={() => setConfirmDeleteId(selectedLead._id)}
+                    >
+                      Delete Lead
+                    </button>
+                  )}
+                </div>
+              </form>
+            </div>
+          </aside>
+        </div>
+      )}
+    </main>
+  );
+}

@@ -16,6 +16,8 @@ import IndustriesPage from './pages/Industries/IndustriesPage';
 import BrochurePage from './pages/Brochure/BrochurePage';
 import SolutionsPage from './pages/Solutions/SolutionsPage';
 import ConnectPage from './pages/Connect/ConnectPage';
+import LoginPage from './pages/Auth/LoginPage';
+import LeadsDashboardPage from './pages/Dashboard/LeadsDashboardPage';
 
 function App() {
   useEffect(() => {
@@ -73,6 +75,8 @@ function App() {
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/brochure" element={<BrochurePage />} />
         <Route path="/connect" element={<ConnectPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/dashboard" element={<LeadsDashboardPage />} />
         <Route path="/career" element={<CareerPage />} />
         <Route path="/careers" element={<CareerPage />} />
         <Route path="/careers/internship" element={<Navigate to="/careers" replace />} />
