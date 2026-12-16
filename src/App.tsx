@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Header from './components/layout/Header';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { DemoPreviewProvider } from './context/DemoPreviewContext';
 import Home from './pages/Home/Home';
 import Footer from './components/layout/Footer/Footer';
 import BlogDetail from './pages/BlogDetail/BlogDetail';
@@ -77,40 +78,42 @@ function App() {
         <meta name="twitter:image" content="https://www.jervix.com/assets/logo.png" />
       </Helmet>
       <ScrollToTop />
-      <Header />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/products" element={<SolutionsPage />} />
-        <Route path="/solutions" element={<SolutionsPage />} />
-        <Route path="/jervixone" element={<SolutionsPage />} />
-        <Route path="/industries" element={<IndustriesPage />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/web-development" element={<Navigate to="/services/web-applications" replace />} />
-        <Route path="/services/mobile-app-development" element={<Navigate to="/services/mobile-applications" replace />} />
-        <Route path="/services/wordpress-development" element={<Navigate to="/services/wordpress-ecommerce" replace />} />
-        <Route path="/services/:slug" element={<ServiceDetailPage />} />
-        <Route path="/brochure" element={<BrochurePage />} />
-        <Route path="/connect" element={<ConnectPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/dashboard" element={<LeadsDashboardPage />} />
-        <Route path="/career" element={<CareerPage />} />
-        <Route path="/careers" element={<CareerPage />} />
-        <Route path="/careers/internship" element={<Navigate to="/careers" replace />} />
-        <Route path="/internship" element={<Navigate to="/careers" replace />} />
-        <Route path="/internship/register" element={<Navigate to="/careers" replace />} />
-        <Route path="/candidate/dashboard" element={<Navigate to="/careers" replace />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/privacy-policy" element={<LegalPage doc={privacyPolicyConfig} />} />
-        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
-        <Route path="/terms-and-conditions" element={<LegalPage doc={termsConfig} />} />
-        <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
-        <Route path="/help" element={<HelpPage />} />
-        <Route path="/blog/:slug" element={<BlogDetail />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <RequestDemo />
-      <Footer />
+      <DemoPreviewProvider>
+        <Header />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/products" element={<SolutionsPage />} />
+          <Route path="/solutions" element={<SolutionsPage />} />
+          <Route path="/jervixone" element={<SolutionsPage />} />
+          <Route path="/industries" element={<IndustriesPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/web-development" element={<Navigate to="/services/web-applications" replace />} />
+          <Route path="/services/mobile-app-development" element={<Navigate to="/services/mobile-applications" replace />} />
+          <Route path="/services/wordpress-development" element={<Navigate to="/services/wordpress-ecommerce" replace />} />
+          <Route path="/services/:slug" element={<ServiceDetailPage />} />
+          <Route path="/brochure" element={<BrochurePage />} />
+          <Route path="/connect" element={<ConnectPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard" element={<LeadsDashboardPage />} />
+          <Route path="/career" element={<CareerPage />} />
+          <Route path="/careers" element={<CareerPage />} />
+          <Route path="/careers/internship" element={<Navigate to="/careers" replace />} />
+          <Route path="/internship" element={<Navigate to="/careers" replace />} />
+          <Route path="/internship/register" element={<Navigate to="/careers" replace />} />
+          <Route path="/candidate/dashboard" element={<Navigate to="/careers" replace />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/privacy-policy" element={<LegalPage doc={privacyPolicyConfig} />} />
+          <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+          <Route path="/terms-and-conditions" element={<LegalPage doc={termsConfig} />} />
+          <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/blog/:slug" element={<BlogDetail />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <RequestDemo />
+        <Footer />
+      </DemoPreviewProvider>
     </>
   );
 }

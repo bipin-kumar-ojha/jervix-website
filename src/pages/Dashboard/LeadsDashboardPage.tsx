@@ -20,7 +20,15 @@ import {
   getOrganizations,
   type OrganizationRecord,
 } from "../../services/organizationsApi";
+import {
+  getDemoRequests,
+  updateDemoRequestStatus,
+  type DemoRequestPagination,
+  type DemoRequestRecord,
+  type DemoRequestStatus,
+} from "../../services/demoRequestsApi";
 import OrganizationsSection from "./OrganizationsSection";
+import DemoRequestsSection from "./DemoRequestsSection";
 import "./LeadsDashboardPage.scss";
 
 const STATUS_OPTIONS: Array<{ value: LeadStatus | ""; label: string }> = [
@@ -92,7 +100,9 @@ function getLeadInitials(name: string): string {
 export default function LeadsDashboardPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<AdminSession | null>(() => getAdminSession());
-  const [activeSection, setActiveSection] = useState<"leads" | "organizations">("leads");
+  const [activeSection, setActiveSection] = useState<"leads" | "demoRequests" | "organizations">(
+    "leads"
+  );
 
   const [leads, setLeads] = useState<WebsiteLead[]>([]);
   const [totalLeads, setTotalLeads] = useState(0);
@@ -108,6 +118,24 @@ export default function LeadsDashboardPage() {
   const [orgsError, setOrgsError] = useState<string | null>(null);
   const [orgsEndpointUsed, setOrgsEndpointUsed] = useState<string | null>(null);
   const [orgsSingleFallback, setOrgsSingleFallback] = useState(false);
+
+  const [demoRequests, setDemoRequests] = useState<DemoRequestRecord[]>([]);
+  const [demoPagination, setDemoPagination] = useState<DemoRequestPagination>({
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 1,
+  });
+  const [demoPage, setDemoPage] = useState(1);
+  const [demoLimit, setDemoLimit] = useState(20);
+  const [demoStatusFilter, setDemoStatusFilter] = useState<DemoRequestStatus | "">("");
+  const [demoSourceFilter, setDemoSourceFilter] = useState("");
+  const [demoSearchInput, setDemoSearchInput] = useState("");
+  const [debouncedDemoSearch, setDebouncedDemoSearch] = useState("");
+  const [demoLoading, setDemoLoading] = useState(true);
+  const [demoError, setDemoError] = useState<string | null>(null);
+  const [demoBanner, setDemoBanner] = useState<string | null>(null);
+  const [demoUpdatingId, setDemoUpdatingId] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -144,6 +172,14 @@ export default function LeadsDashboardPage() {
     }, 320);
     return () => window.clearTimeout(timer);
   }, [searchInput]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedDemoSearch(demoSearchInput.trim());
+      setDemoPage(1);
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [demoSearchInput]);
 
   const fetchLeads = useCallback(async () => {
     if (!getAdminSession()) return;
@@ -203,6 +239,66 @@ export default function LeadsDashboardPage() {
   useEffect(() => {
     fetchOrganizations();
   }, [fetchOrganizations]);
+
+  const fetchDemoRequests = useCallback(async () => {
+    if (!getAdminSession()) return;
+    setDemoLoading(true);
+    setDemoError(null);
+
+    try {
+      const result = await getDemoRequests({
+        status: demoStatusFilter,
+        source: demoSourceFilter,
+        search: debouncedDemoSearch,
+        page: demoPage,
+        limit: demoLimit,
+      });
+      setDemoRequests(result.demoRequests);
+      setDemoPagination(result.pagination);
+    } catch (err) {
+      const nextSession = getAdminSession();
+      if (!nextSession) {
+        setSession(null);
+        navigate("/login", { replace: true });
+        return;
+      }
+      setDemoError(
+        err instanceof Error ? err.message : "Failed to load website demo requests."
+      );
+    } finally {
+      setDemoLoading(false);
+    }
+  }, [debouncedDemoSearch, demoLimit, demoPage, demoSourceFilter, demoStatusFilter, navigate]);
+
+  useEffect(() => {
+    fetchDemoRequests();
+  }, [fetchDemoRequests]);
+
+  const handleDemoStatusUpdate = async (
+    request: DemoRequestRecord,
+    nextStatus: DemoRequestStatus
+  ) => {
+    setDemoUpdatingId(request._id);
+    setDemoError(null);
+    try {
+      const updated = await updateDemoRequestStatus(request._id, nextStatus);
+      setDemoRequests((prev) =>
+        prev.map((item) =>
+          item._id === request._id ? { ...item, ...updated, status: nextStatus } : item
+        )
+      );
+      setDemoBanner("Demo request status updated.");
+      window.setTimeout(() => setDemoBanner(null), 2600);
+    } catch (err) {
+      if (!getAdminSession()) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      setDemoError(err instanceof Error ? err.message : "Could not update demo request status.");
+    } finally {
+      setDemoUpdatingId(null);
+    }
+  };
 
   useEffect(() => {
     if (!selectedLead) return;
@@ -369,6 +465,10 @@ export default function LeadsDashboardPage() {
                   <>
                     Website <span>Leads</span>
                   </>
+                ) : activeSection === "demoRequests" ? (
+                  <>
+                    Website Demo <span>Requests</span>
+                  </>
                 ) : (
                   <>
                     Registered <span>Organizations</span>
@@ -378,7 +478,9 @@ export default function LeadsDashboardPage() {
               <p>
                 {activeSection === "leads"
                   ? "Review incoming project, product, and career enquiries synced from "
-                  : "Inspect client organizations, subscription plans, and platform statuses from "}
+                  : activeSection === "demoRequests"
+                    ? "Track free business homepage bookings and UTM sources synced from "
+                    : "Inspect client organizations, subscription plans, and platform statuses from "}
                 <strong>https://api.jervix.com</strong>.
               </p>
             </div>
@@ -391,10 +493,28 @@ export default function LeadsDashboardPage() {
               <button
                 type="button"
                 className="leads-btn leads-btn--hero-ghost"
-                onClick={activeSection === "leads" ? fetchLeads : fetchOrganizations}
-                disabled={activeSection === "leads" ? loading : orgsLoading}
+                onClick={
+                  activeSection === "leads"
+                    ? fetchLeads
+                    : activeSection === "demoRequests"
+                      ? fetchDemoRequests
+                      : fetchOrganizations
+                }
+                disabled={
+                  activeSection === "leads"
+                    ? loading
+                    : activeSection === "demoRequests"
+                      ? demoLoading
+                      : orgsLoading
+                }
               >
-                {(activeSection === "leads" ? loading : orgsLoading) ? "Refreshing..." : "Refresh"}
+                {(activeSection === "leads"
+                  ? loading
+                  : activeSection === "demoRequests"
+                    ? demoLoading
+                    : orgsLoading)
+                  ? "Refreshing..."
+                  : "Refresh"}
               </button>
               <button type="button" className="leads-btn leads-btn--hero-primary" onClick={handleLogout}>
                 Log out
@@ -410,6 +530,14 @@ export default function LeadsDashboardPage() {
             >
               <span>Website Leads</span>
               <span className="leads-workspace-count">{totalLeads}</span>
+            </button>
+            <button
+              type="button"
+              className={`leads-workspace-tab${activeSection === "demoRequests" ? " is-active" : ""}`}
+              onClick={() => setActiveSection("demoRequests")}
+            >
+              <span>Website Demo Requests</span>
+              <span className="leads-workspace-count">{demoPagination.total}</span>
             </button>
             <button
               type="button"
@@ -432,6 +560,34 @@ export default function LeadsDashboardPage() {
             endpointUsed={orgsEndpointUsed}
             isSingleScopeFallback={orgsSingleFallback}
             onRetry={fetchOrganizations}
+          />
+        ) : activeSection === "demoRequests" ? (
+          <DemoRequestsSection
+            requests={demoRequests}
+            pagination={demoPagination}
+            loading={demoLoading}
+            error={demoError}
+            bannerMessage={demoBanner}
+            statusFilter={demoStatusFilter}
+            sourceFilter={demoSourceFilter}
+            searchInput={demoSearchInput}
+            updatingId={demoUpdatingId}
+            onStatusFilterChange={(next) => {
+              setDemoStatusFilter(next);
+              setDemoPage(1);
+            }}
+            onSourceFilterChange={(next) => {
+              setDemoSourceFilter(next);
+              setDemoPage(1);
+            }}
+            onSearchChange={setDemoSearchInput}
+            onLimitChange={(next) => {
+              setDemoLimit(next);
+              setDemoPage(1);
+            }}
+            onPageChange={setDemoPage}
+            onStatusUpdate={handleDemoStatusUpdate}
+            onRetry={fetchDemoRequests}
           />
         ) : (
           <>

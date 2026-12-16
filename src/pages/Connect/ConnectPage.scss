@@ -1721,6 +1721,73 @@
   }
 }
 
+/* ---------- 7b. Inline Free Homepage Offer CTA ---------- */
+.connect-preview {
+  background: #ffffff;
+  border-top: 1px solid var(--cn-line);
+
+  &__card {
+    align-items: center;
+    background:
+      radial-gradient(60% 80% at 100% 0%, rgba(47, 128, 237, 0.08), transparent 65%),
+      linear-gradient(135deg, #f8f6f0 0%, #ffffff 100%);
+    border: 1px solid rgba(180, 141, 60, 0.28);
+    border-radius: 20px;
+    box-shadow: 0 18px 38px -26px rgba(12, 35, 64, 0.18);
+    display: grid;
+    gap: 1.5rem 2.25rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: clamp(1.5rem, 3.2vw, 2.35rem);
+  }
+
+  &__copy {
+    max-width: 680px;
+
+    h2 {
+      color: var(--cn-navy);
+      font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+      font-weight: 780;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin: 0.35rem 0 0;
+
+      span {
+        color: #b48d3c;
+        font-family: 'Lora', Georgia, serif;
+        font-style: italic;
+        font-weight: 500;
+      }
+    }
+
+    p {
+      color: var(--cn-muted);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      margin: 0.7rem 0 0;
+    }
+  }
+
+  &__actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 960px) {
+  .connect-preview {
+    &__card {
+      grid-template-columns: 1fr;
+    }
+
+    &__actions {
+      justify-content: flex-start;
+    }
+  }
+}
+
 /* ---------- 8. Startup Offer Banner ---------- */
 .connect-offer {
   background:

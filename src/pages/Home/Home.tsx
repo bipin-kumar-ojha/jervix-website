@@ -8,6 +8,7 @@ import ServicesSection from "../../components/HomeSections/ServicesSection";
 import StatsBand from "../../components/HomeSections/StatsBand";
 import TechStackSection from "../../components/HomeSections/TechStackSection";
 import ValuePillarsSection from "../../components/HomeSections/ValuePillarsSection";
+import PreviewOfferSection from "../../components/HomeSections/PreviewOfferSection";
 import SeoHead from "../../components/SEO/SeoHead";
 import TrustAndResults from "../../components/TrustAndResults/TrustAndResults";
 import {
@@ -87,6 +88,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <PreviewOfferSection />
 
       <TrustAndResults ctaHref="#demo" useRequestDemo />
 

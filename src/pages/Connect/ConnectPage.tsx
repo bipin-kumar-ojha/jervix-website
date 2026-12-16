@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent, KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
 import TrustAndResults from "../../components/TrustAndResults/TrustAndResults";
+import { useDemoPreview } from "../../context/DemoPreviewContext";
 import {
   ActionIcon,
   BuildExampleIcon,
@@ -32,6 +33,7 @@ import {
 import "./ConnectPage.scss";
 
 export default function ConnectPage() {
+  const { openModal } = useDemoPreview();
   const [activeTab, setActiveTab] = useState<BuildCategoryId>("saas");
   const [activePackageMode, setActivePackageMode] = useState<PackageModeId>("ready");
   const [selectedTopic, setSelectedTopic] = useState<string>("Website");
@@ -815,6 +817,44 @@ export default function ConnectPage() {
       </section>
 
       <TrustAndResults ctaHref="tel:+919507693321" useRequestDemo={false} />
+
+      {/* 8. FREE BUSINESS HOMEPAGE BOOKING CTA + STARTUP OFFER */}
+      <section className="connect-section connect-preview" id="connect-homepage-offer" aria-labelledby="connect-preview-heading">
+        <div className="connect-shell">
+          <div className="connect-preview__card" data-reveal="up">
+            <div className="connect-preview__copy">
+              <span className="connect-kicker">Complimentary Business Offer</span>
+              <h2 id="connect-preview-heading">
+                Book your custom business homepage <span>for free.</span>
+              </h2>
+              <p>
+                Share your startup or business details with Jervix Technologies to receive a
+                custom, mobile-ready website homepage crafted in 24 hours—with ₹0 upfront cost
+                and zero obligation.
+              </p>
+            </div>
+            <div className="connect-preview__actions">
+              <button
+                type="button"
+                className="connect-btn connect-btn--hero-primary"
+                onClick={() => openModal()}
+              >
+                Book Free Homepage
+                <ActionIcon name="arrow" />
+              </button>
+              <a
+                href={buildWhatsAppUrl("Hi Jervix Technologies, I would like to book a Free Business Homepage.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="connect-btn connect-btn--outline"
+              >
+                <ActionIcon name="whatsapp" />
+                Chat on WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 8. STARTUP OFFER BANNER (Full-Width Dark Navy Strip) */}
       <section className="connect-offer" aria-labelledby="connect-offer-heading">
