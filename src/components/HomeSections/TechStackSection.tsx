@@ -8,7 +8,9 @@ export default function TechStackSection() {
     <section className="section page-container tech-stack-section" id="tech-stack">
       <div className="section__intro tech-stack-section__intro">
         <p className="eyebrow">Technology Stack</p>
-        <h2>Tools and platforms we use to build, market, and scale digital products.</h2>
+        <h2>
+          Tools and platforms we use to <span>build, market, and scale digital products.</span>
+        </h2>
         <p>
           We choose technology based on your product goals, performance needs, integrations, and
           long-term maintainability.

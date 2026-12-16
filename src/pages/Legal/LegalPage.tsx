@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import EditorialText from "../../components/EditorialHeading/EditorialText";
 import SeoHead from "../../components/SEO/SeoHead";
 import { siteUrl } from "../../data/services";
 import type { LegalDocumentConfig } from "./legalData";
@@ -26,7 +27,9 @@ export default function LegalPage({ doc }: { doc: LegalDocumentConfig }) {
       <section className="legal-hero">
         <div className="legal-shell">
           <span className="legal-hero__kicker">{doc.kicker}</span>
-          <h1>{doc.title}</h1>
+          <h1>
+            <EditorialText text={doc.title} tailWords={1} />
+          </h1>
           <p>{doc.subtitle}</p>
           <span className="legal-hero__updated">Last updated: {doc.lastUpdated}</span>
         </div>

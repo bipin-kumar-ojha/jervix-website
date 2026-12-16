@@ -37,7 +37,7 @@
 .brochure-shell {
   margin-inline: auto;
   position: relative;
-  width: min(calc(100% - clamp(2rem, 6vw, 7rem)), 1240px);
+  width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 1320px);
   z-index: 1;
 }
 
@@ -46,7 +46,7 @@
    ========================================================= */
 .brochure-section {
   overflow: hidden;
-  padding: clamp(3.5rem, 7vw, 6.5rem) 0;
+  padding: clamp(2.25rem, 3.8vw, 3rem) 0;
   position: relative;
 
   &--tint {
@@ -94,7 +94,7 @@
 }
 
 .brochure-section-head {
-  margin-bottom: clamp(2.25rem, 4.5vw, 3.5rem);
+  margin-bottom: clamp(1.4rem, 2.5vw, 2rem);
   max-width: 760px;
 
   h2 {
@@ -279,7 +279,7 @@
   display: flex;
   min-height: clamp(460px, 56vh, 560px);
   overflow: hidden;
-  padding: clamp(2.8rem, 5vw, 4.4rem) clamp(1rem, 4vw, 4.5rem);
+  padding: clamp(2.8rem, 5vw, 4.4rem) 0;
   position: relative;
 
   &__backdrop {
@@ -311,9 +311,8 @@
 
   &__inner {
     margin: 0 auto;
-    max-width: 1240px;
     position: relative;
-    width: 100%;
+    width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 1320px);
     z-index: 1;
   }
 
@@ -779,7 +778,7 @@
 .brochure-contact-center {
   background: linear-gradient(180deg, var(--bro-mist) 0%, var(--bro-mist-2) 100%);
   border-top: 1px solid var(--bro-line);
-  padding: clamp(3.5rem, 6vw, 6rem) 0;
+  padding: clamp(2.25rem, 3.8vw, 3rem) 0;
 }
 
 .brochure-contact-card {

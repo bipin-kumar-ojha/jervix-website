@@ -1,0 +1,266 @@
+/* ============================================================================
+   Sitewide Editorial Heading, Kicker & Subtitle Typography
+   Aligned with the "Trust and results / Built on trust, proven by delivery" system.
+   ============================================================================ */
+
+/* ---------- Kickers / Eyebrows ---------- */
+.home-redesign .eyebrow,
+.client-strip__intro > span,
+.services-page__eyebrow,
+.service-detail__eyebrow,
+.sol-eyebrow,
+.industries-eyebrow,
+.about-kicker,
+.brochure-kicker,
+.menu-page__hero-copy > span,
+.menu-page__intro-copy > span,
+.menu-page__section-head > span,
+.menu-page__spotlight-copy > span,
+.menu-page__cta > div > span,
+.connect-kicker,
+.footer__cta-eyebrow,
+.legal-hero__kicker,
+.brochure-contact-badge {
+  color: #b48d3c;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.sol-eyebrow::before,
+.brochure-kicker::before,
+.menu-page--career .menu-page__section-head > span::before {
+  display: none;
+}
+
+.sol-eyebrow--light,
+.industries-heading--light .industries-eyebrow,
+.about-outcome .about-kicker,
+.service-detail__cta .service-detail__eyebrow,
+.connect-kicker--light,
+.footer__cta-eyebrow,
+.legal-hero__kicker {
+  color: #dfc27d;
+}
+
+/* ---------- Top Hero Pills ---------- */
+.home-hero__badge,
+.services-page__pill,
+.sol-pill,
+.industries-pill,
+.about-pill,
+.brochure-pill,
+.menu-page__pill {
+  background: #f8f6f0;
+  border-color: rgba(180, 141, 60, 0.28);
+  color: #8c6a21;
+}
+
+.home-hero__badge-dot,
+.services-page__pill-dot,
+.service-detail__badge-dot,
+.sol-pill__dot,
+.industries-pill__dot,
+.about-pill__dot,
+.brochure-pill__dot,
+.menu-page__pill-dot {
+  background: #b48d3c;
+  box-shadow: 0 0 0 4px rgba(180, 141, 60, 0.16);
+}
+
+.service-detail__badge {
+  background: #f8f6f0;
+  border-color: rgba(180, 141, 60, 0.28);
+  color: #8c6a21;
+}
+
+/* ---------- Hero H1 Headings ---------- */
+.home-hero h1,
+.services-page__hero h1,
+.service-detail__hero h1,
+.sol-hero h1,
+.industries-hero h1,
+.about-hero h1,
+.brochure-hero h1,
+.menu-page__hero-studio h1,
+.menu-page__hero h1,
+.connect-hero h1,
+.legal-hero h1 {
+  color: #0c2340;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: clamp(2rem, 3.25vw, 3.05rem);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+
+  > span {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: #b48d3c;
+    font-family: 'Lora', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+.service-detail__hero h1 {
+  font-size: clamp(1.75rem, 2.7vw, 2.48rem);
+  line-height: 1.18;
+}
+
+.connect-hero h1,
+.legal-hero h1 {
+  color: #ffffff;
+
+  > span {
+    color: #dfc27d;
+  }
+}
+
+/* ---------- Section H2 Headings ---------- */
+.home-redesign .section__intro h2,
+.home-redesign .about-section__content h2,
+.home-redesign .value-pillars__copy h2,
+.home-redesign .careers-band__copy h2,
+.home-redesign .contact-cta h2,
+.services-page__section-head h2,
+.services-page__why-copy h2,
+.service-detail__section h2,
+.service-detail__section-head h2,
+.service-detail__cta h2,
+.sol-intro__head h2,
+.sol-section-head h2,
+.sol-spotlight__copy h2,
+.sol-cta__inner h2,
+.industries-heading h2,
+.industries-cta h2,
+.about-belief h2,
+.about-heading h2,
+.about-visibility__copy h2,
+.about-outcome h2,
+.about-cta h2,
+.brochure-section-head h2,
+.brochure-contact-card__main h2,
+.brochure-cta h2,
+.menu-page__intro-copy h2,
+.menu-page__section-head h2,
+.menu-page__spotlight-copy h2,
+.menu-page__cta h2,
+.connect-section__head h2,
+.connect-why__head h2,
+.connect-why__lead h2,
+.connect-product__info h2,
+.connect-partner__copy h2,
+.connect-partner__intro h2,
+.connect-sdlc__intro h2,
+.connect-offer h2,
+.connect-contact__header h2,
+.help-faq h2,
+.footer__cta-copy h2 {
+  color: #0c2340;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+
+  > span {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: #b48d3c;
+    font-family: 'Lora', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* Dark band H2 overrides */
+.sol-caps .sol-section-head--light h2,
+.industries-heading--light h2,
+.about-outcome h2,
+.brochure-contact-card__main h2,
+.brochure-cta h2,
+.service-detail__cta h2,
+.connect-offer h2,
+.footer__cta-copy h2 {
+  color: #ffffff;
+
+  > span {
+    color: #dfc27d;
+  }
+}
+
+/* Preserve JervixOne brand wordmark treatment inside connect product card */
+#connect-jervixone-heading > span {
+  color: #1a66cc;
+  font-family: inherit;
+  font-style: normal;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+/* ---------- Subtitles ---------- */
+.home-hero__content > p:not(.eyebrow),
+.home-redesign .section__intro > p,
+.home-redesign .about-section__content > p,
+.home-redesign .value-pillars__copy > p,
+.home-redesign .careers-band__copy > p:not(.eyebrow),
+.home-redesign .contact-cta__content > p,
+.services-page__hero-content > p,
+.services-page__section-head > p,
+.services-page__why-copy > p,
+.service-detail__hero-content > p,
+.service-detail__section-head > p,
+.service-detail__section-copy > p,
+.sol-hero__content > p,
+.sol-intro__head > p,
+.sol-section-head > p,
+.sol-spotlight__copy > p,
+.sol-cta__inner p,
+.industries-hero__content > p,
+.industries-heading > p,
+.industries-cta p,
+.about-hero__content > p,
+.about-heading > p,
+.about-visibility__copy > p,
+.about-cta p,
+.brochure-hero__subtitle,
+.brochure-section-head > p,
+.menu-page__hero-content > p,
+.menu-page__hero-copy > p,
+.menu-page__intro-copy > p,
+.menu-page__section-head > p,
+.menu-page__spotlight-copy > p,
+.menu-page__cta p,
+.connect-section__head > p,
+.connect-why__head > p,
+.connect-partner__copy > p,
+.connect-partner__intro > p,
+.connect-sdlc__intro > p,
+.connect-contact__header > p {
+  color: #5d6b7a;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: clamp(0.95rem, 1.06vw, 1.03rem);
+  font-weight: 450;
+  line-height: 1.65;
+}
+
+/* Dark band subtitles */
+.sol-section-head--light > p,
+.about-outcome p,
+.brochure-contact-card__main > p,
+.brochure-cta p,
+.service-detail__cta p,
+.connect-hero p,
+.footer__cta-copy p,
+.legal-hero p {
+  color: rgba(255, 255, 255, 0.8);
+}

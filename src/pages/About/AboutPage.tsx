@@ -122,7 +122,10 @@ export default function AboutPage() {
       <section className="about-belief about-shell">
         <span className="about-kicker">Our motto</span>
         <div className="about-belief__grid">
-          <h2>A good idea creates greater value when execution is thoughtful, visible and aligned.</h2>
+          <h2>
+            A good idea creates greater value when execution is{" "}
+            <span>thoughtful, visible and aligned.</span>
+          </h2>
           <div>
             <p>
               We see every project as a shared responsibility. You bring the vision and knowledge
@@ -140,7 +143,9 @@ export default function AboutPage() {
         <div className="about-shell">
           <header className="about-heading">
             <span className="about-kicker">Our way of working</span>
-            <h2>Your journey from idea to impact</h2>
+            <h2>
+              Your journey from <span>idea to impact</span>
+            </h2>
             <p>
               A collaborative delivery process designed to keep decisions clear, progress visible
               and expectations aligned.
@@ -170,7 +175,9 @@ export default function AboutPage() {
           </div>
           <div className="about-visibility__copy">
             <span className="about-kicker">Transparent by design</span>
-            <h2>You should always know where your project stands.</h2>
+            <h2>
+              You should always know where <span>your project stands.</span>
+            </h2>
             <p>
               Trust grows when progress is visible. That is why communication is part of our
               delivery process—not something reserved for when a problem appears.
@@ -198,7 +205,9 @@ export default function AboutPage() {
       <section className="about-promises about-shell">
         <header className="about-heading">
           <span className="about-kicker">The experience we aim to provide</span>
-          <h2>Dependable execution without unnecessary uncertainty</h2>
+          <h2>
+            Dependable execution without <span>unnecessary uncertainty</span>
+          </h2>
         </header>
         <div className="about-promises__grid">
           {promises.map((item) => (
@@ -217,7 +226,9 @@ export default function AboutPage() {
         <div className="about-shell about-outcome__grid">
           <div>
             <span className="about-kicker">Our measure of success</span>
-            <h2>On-time delivery. A solution you trust. An impact you can see.</h2>
+            <h2>
+              On-time delivery. A solution you trust. <span>An impact you can see.</span>
+            </h2>
           </div>
           <p>
             Our goal is not simply to complete a list of features. It is to deliver an outcome that
@@ -230,7 +241,9 @@ export default function AboutPage() {
       <section className="about-cta about-shell">
         <div>
           <span className="about-kicker">Have an idea?</span>
-          <h2>Let&apos;s explore the impact it can create.</h2>
+          <h2>
+            Let&apos;s explore the impact <span>it can create.</span>
+          </h2>
           <p>
             Share your vision with us, and we will help you understand the practical path from
             requirement to execution.

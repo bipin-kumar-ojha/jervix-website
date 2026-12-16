@@ -21,6 +21,7 @@ import LeadsDashboardPage from './pages/Dashboard/LeadsDashboardPage';
 import LegalPage from './pages/Legal/LegalPage';
 import HelpPage from './pages/Legal/HelpPage';
 import { privacyPolicyConfig, termsConfig } from './pages/Legal/legalData';
+import './styles/editorialHeadings.scss';
 
 function ScrollToTop() {
   const { pathname } = useLocation();

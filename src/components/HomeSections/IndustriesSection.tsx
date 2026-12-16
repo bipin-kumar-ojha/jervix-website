@@ -5,7 +5,9 @@ export default function IndustriesSection() {
     <section className="section page-container industries-section" id="industries">
       <div className="section__intro">
         <p className="eyebrow">Industries</p>
-        <h2>Digital solutions for modern, fast-moving teams.</h2>
+        <h2>
+          Digital solutions for <span>modern, fast-moving teams.</span>
+        </h2>
         <p>
           We shape every solution around the workflows, customers, and growth goals of your industry.
         </p>

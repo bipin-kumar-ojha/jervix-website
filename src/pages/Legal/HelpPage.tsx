@@ -40,7 +40,9 @@ export default function HelpPage() {
       <section className="legal-hero">
         <div className="legal-shell">
           <span className="legal-hero__kicker">Support · Help Center</span>
-          <h1>How can we help?</h1>
+          <h1>
+            How can <span>we help?</span>
+          </h1>
           <p>
             Clear answers on scoping, website packages, SDLC delivery, GST invoicing, and direct
             support with Jervix Technologies.

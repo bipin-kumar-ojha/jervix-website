@@ -4,7 +4,9 @@ export default function ContactCta() {
       <div className="contact-cta__inner page-container">
         <div className="contact-cta__content">
           <p className="eyebrow">Let&apos;s Build</p>
-          <h2>Ready to turn your next digital idea into a real product?</h2>
+          <h2>
+            Ready to turn your next digital idea <span>into a real product?</span>
+          </h2>
           <p>
             Share your goals with Jervix. We&apos;ll map the right strategy, technology stack, launch
             plan, and growth path for your AI, custom software, web application, mobile app, SaaS,

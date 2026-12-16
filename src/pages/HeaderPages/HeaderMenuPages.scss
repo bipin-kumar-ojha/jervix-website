@@ -149,7 +149,7 @@
   display: grid;
   gap: clamp(1.5rem, 4vw, 3rem);
   grid-template-columns: minmax(0, 1fr) minmax(360px, 0.72fr);
-  padding-block: clamp(3rem, 6vw, 4.5rem);
+  padding-block: clamp(2.25rem, 3.8vw, 3rem);
 }
 
 .menu-page__intro h2,
@@ -204,7 +204,7 @@
 
 .menu-page__cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding-bottom: clamp(3rem, 6vw, 5rem);
+  padding-bottom: clamp(2.25rem, 3.8vw, 3rem);
 }
 
 .menu-page__card,
@@ -262,12 +262,12 @@
     radial-gradient(circle at 8% 5%, rgba(47, 128, 237, 0.12), transparent 27%),
     radial-gradient(circle at 94% 90%, rgba(10, 37, 64, 0.08), transparent 24%),
     linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
-  padding-block: clamp(5rem, 8vw, 7.5rem);
+  padding-block: clamp(2.25rem, 3.8vw, 3rem);
 }
 
 .menu-page--career .menu-page__section-head {
   margin-inline: auto;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: clamp(1.4rem, 2.5vw, 2rem);
   max-width: 1120px;
   text-align: center;
 }
@@ -317,7 +317,7 @@
 .menu-page--career .menu-page__features,
 .menu-page--career .menu-page__spotlight,
 .menu-page--career .menu-page__cta {
-  width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 1240px);
+  width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 1320px);
 }
 
 .menu-page--career .menu-page__intro h2,
@@ -345,7 +345,7 @@
   display: flex;
   min-height: clamp(460px, 56vh, 560px);
   overflow: hidden;
-  padding: clamp(2.8rem, 5vw, 4.4rem) clamp(1rem, 4vw, 4.5rem);
+  padding: clamp(2.8rem, 5vw, 4.4rem) 0;
   position: relative;
 }
 
@@ -378,9 +378,8 @@
 
 .menu-page__hero-inner {
   margin: 0 auto;
-  max-width: 1240px;
   position: relative;
-  width: 100%;
+  width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 1320px);
   z-index: 1;
 }
 
@@ -617,7 +616,7 @@
     radial-gradient(circle at 88% 0%, rgba(10, 37, 64, 0.08), transparent 28%),
     linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
   border-block: 1px solid rgba(10, 37, 64, 0.08);
-  padding-block: clamp(3.5rem, 7vw, 5.8rem);
+  padding-block: clamp(2.25rem, 3.8vw, 3rem);
   width: 100%;
 }
 
@@ -627,7 +626,7 @@
 }
 
 .menu-page__section-head {
-  margin-bottom: clamp(2rem, 5vw, 3rem);
+  margin-bottom: clamp(1.4rem, 2.5vw, 2rem);
   max-width: 900px;
 }
 
@@ -640,7 +639,7 @@
   display: grid;
   gap: clamp(2rem, 5vw, 4rem);
   grid-template-columns: minmax(360px, 0.95fr) minmax(0, 1.05fr);
-  padding-block: clamp(4rem, 7vw, 6rem);
+  padding-block: clamp(2.25rem, 3.8vw, 3rem);
 }
 
 .menu-page__spotlight-image {
@@ -665,7 +664,7 @@
   display: grid;
   gap: 1.5rem;
   grid-template-columns: minmax(0, 1fr) auto;
-  margin-bottom: clamp(3rem, 6vw, 5rem);
+  margin-bottom: clamp(2.25rem, 3.8vw, 3rem);
   padding: clamp(1.25rem, 4vw, 2rem);
 }
 

@@ -5,7 +5,9 @@ export default function ValuePillarsSection() {
     <section className="value-pillars page-container" id="why-jervix">
       <div className="value-pillars__copy">
         <p className="eyebrow">Why Choose Jervix</p>
-        <h2>Digital solutions shaped around business value, not just technology.</h2>
+        <h2>
+          Digital solutions shaped around business value, <span>not just technology.</span>
+        </h2>
         <p>
           We combine product thinking, engineering depth, and growth strategy to help you build
           platforms that are practical, scalable, and ready for real customers.

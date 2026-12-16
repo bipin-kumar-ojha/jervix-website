@@ -6,7 +6,9 @@ export default function ServicesSection() {
     <section className="section page-container services-section" id="services">
       <div className="section__intro">
         <p className="eyebrow">Services</p>
-        <h2>AI and software development services for serious business systems.</h2>
+        <h2>
+          AI and software development services <span>for serious business systems.</span>
+        </h2>
         <p>
           We plan, design, and engineer custom digital platforms for companies that need reliable
           software, modern user experiences, automation, cloud infrastructure, and dedicated

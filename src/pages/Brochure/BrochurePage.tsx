@@ -578,7 +578,9 @@ export default function BrochurePage() {
         <div className="brochure-shell">
           <header className="brochure-section-head">
             <span className="brochure-kicker">About Jervix</span>
-            <h2>From idea to impact.</h2>
+            <h2>
+              From idea <span>to impact.</span>
+            </h2>
             <p>
               We help clients turn a promising idea into a useful product through careful
               analysis, transparent execution and dependable delivery. Every engagement is a
@@ -616,7 +618,9 @@ export default function BrochurePage() {
         <div className="brochure-shell">
           <header className="brochure-section-head">
             <span className="brochure-kicker">Services</span>
-            <h2>AI and software engineering for serious business systems.</h2>
+            <h2>
+              AI and software engineering for <span>serious business systems.</span>
+            </h2>
             <p>
               We plan, design and engineer custom digital platforms for companies that need
               reliable software, modern user experiences, automation and dependable delivery
@@ -649,7 +653,9 @@ export default function BrochurePage() {
         <div className="brochure-shell">
           <header className="brochure-section-head">
             <span className="brochure-kicker">AI Development &amp; Custom Software</span>
-            <h2>Depth where it matters most.</h2>
+            <h2>
+              Depth where it <span>matters most.</span>
+            </h2>
             <p>
               Two of our most requested capabilities, in more detail — applied AI built around
               your own data, and custom software that fits the way your business actually
@@ -694,7 +700,9 @@ export default function BrochurePage() {
         <div className="brochure-shell">
           <header className="brochure-section-head">
             <span className="brochure-kicker">Technology Stack</span>
-            <h2>The technologies behind every build.</h2>
+            <h2>
+              The technologies behind <span>every build.</span>
+            </h2>
             <p>
               We choose tools for maintainability and fit, not novelty — a consistent,
               production-tested stack that spans design, engineering, data and infrastructure.
@@ -745,7 +753,9 @@ export default function BrochurePage() {
         <div className="brochure-shell">
           <header className="brochure-section-head">
             <span className="brochure-kicker">What We Build</span>
-            <h2>Types of projects we deliver.</h2>
+            <h2>
+              Types of projects <span>we deliver.</span>
+            </h2>
             <p>
               A cross-section of the work clients bring to us most often — each one engineered
               end to end, from first sketch to production support.
@@ -772,7 +782,9 @@ export default function BrochurePage() {
         <div className="brochure-shell">
           <header className="brochure-section-head">
             <span className="brochure-kicker">Cloud, Enterprise &amp; Design</span>
-            <h2>Infrastructure and design that support the product.</h2>
+            <h2>
+              Infrastructure and design that <span>support the product.</span>
+            </h2>
             <p>
               Reliable systems at scale, guidance when you need to plan ahead, and design work
               that carries the engineering through to how it looks and feels.
@@ -804,7 +816,9 @@ export default function BrochurePage() {
         <div className="brochure-shell">
           <header className="brochure-section-head">
             <span className="brochure-kicker">How We Work</span>
-            <h2>Agile delivery, backed by a clear SDLC.</h2>
+            <h2>
+              Agile delivery, backed by <span>a clear SDLC.</span>
+            </h2>
             <p>
               We follow agile methodology paired with a structured software development
               lifecycle, so every project stays predictable — with visible progress, milestone
@@ -851,7 +865,9 @@ export default function BrochurePage() {
             />
             <div className="brochure-contact-card__main">
               <span className="brochure-contact-badge">Have An Idea?</span>
-              <h2>Let&rsquo;s explore the impact it can create.</h2>
+              <h2>
+                Let&rsquo;s explore the impact <span>it can create.</span>
+              </h2>
               <p>
                 Share your vision with us, and we will help you understand the practical path
                 from requirement to execution. You do not need a perfect brief — just your goal,

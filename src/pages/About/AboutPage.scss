@@ -13,7 +13,7 @@
 
 .about-shell {
   margin-inline: auto;
-  width: min(calc(100% - clamp(2rem, 7vw, 7rem)), 1240px);
+  width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 1320px);
 }
 
 .about-kicker {
@@ -99,7 +99,7 @@
   display: flex;
   min-height: clamp(460px, 56vh, 560px);
   overflow: hidden;
-  padding: clamp(2.8rem, 5vw, 4.4rem) clamp(1rem, 4vw, 4.5rem);
+  padding: clamp(2.8rem, 5vw, 4.4rem) 0;
   position: relative;
 
   &__backdrop {
@@ -131,9 +131,8 @@
 
   &__inner {
     margin: 0 auto;
-    max-width: 1240px;
     position: relative;
-    width: 100%;
+    width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 1320px);
     z-index: 1;
   }
 
@@ -176,7 +175,7 @@
 }
 
 .about-belief {
-  padding: clamp(4rem, 7vw, 6.2rem) 0;
+  padding: clamp(2.25rem, 3.8vw, 3rem) 0;
 
   &__grid {
     display: grid;
@@ -209,11 +208,11 @@
 
 .about-journey {
   background: #ffffff;
-  padding: clamp(3.5rem, 6.5vw, 5.5rem) 0;
+  padding: clamp(2.25rem, 3.8vw, 3rem) 0;
 }
 
 .about-heading {
-  margin: 0 auto clamp(2.2rem, 4vw, 3.2rem);
+  margin: 0 auto clamp(1.4rem, 2.5vw, 2rem);
   max-width: 780px;
   text-align: center;
 
@@ -267,7 +266,7 @@
 }
 
 .about-visibility {
-  padding: clamp(4rem, 7vw, 6.2rem) 0;
+  padding: clamp(2.25rem, 3.8vw, 3rem) 0;
 
   &__grid {
     align-items: center;
@@ -322,7 +321,7 @@
 }
 
 .about-promises {
-  padding-bottom: clamp(4rem, 7vw, 6rem);
+  padding-bottom: clamp(2.25rem, 3.8vw, 3rem);
 
   &__grid {
     display: grid;
@@ -361,7 +360,7 @@
 .about-outcome {
   background: #0a2540;
   color: #ffffff;
-  padding: clamp(4rem, 7vw, 6rem) 0;
+  padding: clamp(2.25rem, 3.8vw, 3rem) 0;
 
   &__grid {
     align-items: end;
@@ -393,7 +392,7 @@
   display: grid;
   gap: 2rem;
   grid-template-columns: 1fr auto;
-  margin-block: clamp(3.5rem, 6vw, 5.2rem);
+  margin-block: clamp(2.25rem, 3.8vw, 3rem);
   padding: clamp(1.75rem, 4vw, 3rem);
 
   h2 {

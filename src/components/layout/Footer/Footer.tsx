@@ -28,6 +28,7 @@ const footerColumns = [
     title: "Resources",
     links: [
       ["Brochure & Capability Deck", "/brochure"],
+      ["Jervix Publications (Books)", "https://books.jervix.com"],
       ["Case Study", "/contact"],
       ["Technology Stack", "/services"],
       ["Healthcare", "/industries"],
@@ -164,9 +165,15 @@ const Footer = () => (
               <ul>
                 {column.links.map(([label, href]) => (
                   <li key={label}>
-                    <Link to={href}>
-                      <span>{label}</span>
-                    </Link>
+                    {href.startsWith("http") ? (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        <span>{label}</span>
+                      </a>
+                    ) : (
+                      <Link to={href}>
+                        <span>{label}</span>
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -9,12 +9,9 @@ const titleHighlight = "Workforce & Organization OS";
 const description =
   "An all-in-one business operations platform designed to help teams structure departments, manage tasks, record activity, track attendance, and scale workflows.";
 const heroBackdrop = "/assets/jervix-solutions-hero.jpg";
-const heroImage = "/assets/jervix-one-product-hero.png";
 const primaryAction = "Request Product Demo";
 const secondaryAction = "Explore Product Fit";
 
-const introTitle =
-  "Built for modern organizations that need visibility and control.";
 const introText =
   "Jervix One simplifies daily business operations by bringing team hierarchy, task coordination, performance visibility, and administrative controls into one connected environment.";
 
@@ -46,8 +43,6 @@ const stats = [
 ];
 
 const featureEyebrow = "Platform Capabilities";
-const featureTitle =
-  "Everything growing companies need to manage teams and workflows effectively.";
 const featureDescription =
   "Bring people, responsibilities, activity, and workflow visibility into one clean operating layer for everyday team execution.";
 
@@ -78,14 +73,12 @@ const features = [
   },
 ];
 
-const spotlightTitle = "Transform how your organization works every day.";
 const spotlightText =
   "We currently highlight Jervix One as our product. For product demos, rollout questions, feature fit, or future product enquiries, contact our team and we will respond with the right guidance.";
 const spotlightImage = "/assets/jervix-one-implementation.png";
 const spotlightAlt =
   "Jervix One implementation journey with product modules and dashboard";
 
-const ctaTitle = "Ask for a Jervix One enquiry or product consultation.";
 const ctaText =
   "Our team can help you understand fit, implementation, and product possibilities.";
 
@@ -165,7 +158,9 @@ export function SolutionsPage() {
         <div className="sol-shell">
           <div className="sol-intro__head">
             <span className="sol-eyebrow">{eyebrow}</span>
-            <h2>{introTitle}</h2>
+            <h2>
+              Built for modern organizations that need <span>visibility and control.</span>
+            </h2>
             <p>{introText}</p>
           </div>
           <div className="sol-intro__stats">
@@ -187,7 +182,9 @@ export function SolutionsPage() {
         <div className="sol-shell">
           <div className="sol-section-head">
             <span className="sol-eyebrow">What Jervix One Does</span>
-            <h2>Three operating layers, one platform.</h2>
+            <h2>
+              Three operating layers, <span>one platform.</span>
+            </h2>
           </div>
           <div className="sol-pillars__grid">
             {cards.map((card, i) => (
@@ -213,7 +210,9 @@ export function SolutionsPage() {
             <span className="sol-eyebrow sol-eyebrow--light">
               {featureEyebrow}
             </span>
-            <h2>{featureTitle}</h2>
+            <h2>
+              Everything growing companies need to <span>manage teams and workflows effectively.</span>
+            </h2>
             <p>{featureDescription}</p>
           </div>
           <div className="sol-caps__grid">
@@ -245,7 +244,9 @@ export function SolutionsPage() {
           </div>
           <div className="sol-spotlight__copy">
             <span className="sol-eyebrow">{eyebrow}</span>
-            <h2>{spotlightTitle}</h2>
+            <h2>
+              Transform how your organization <span>works every day.</span>
+            </h2>
             <p>{spotlightText}</p>
             <a
               href="#demo"
@@ -261,31 +262,37 @@ export function SolutionsPage() {
         </div>
       </section>
 
-      {/* CTA */}
+      {/* CTA — light editorial card above dark footer */}
       <section className="sol-cta">
-        <img
-          className="sol-cta__art"
-          src={heroImage}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-        />
-        <div className="sol-shell sol-cta__inner">
-          <div>
-            <span className="sol-eyebrow sol-eyebrow--light">Next Step</span>
-            <h2>{ctaTitle}</h2>
-            <p>{ctaText}</p>
+        <div className="sol-shell">
+          <div className="sol-cta__inner">
+            <div>
+              <span className="sol-eyebrow">Next Step</span>
+              <h2>
+                Ask for a Jervix One enquiry or <span>product consultation.</span>
+              </h2>
+              <p>{ctaText}</p>
+            </div>
+            <div className="sol-cta__actions">
+              <a
+                href="#demo"
+                className="sol-btn sol-btn--primary"
+                data-product-enquiry="true"
+              >
+                Submit Jervix One Enquiry
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+              <a
+                href="#demo"
+                className="sol-btn sol-btn--ghost"
+                data-request-demo
+              >
+                Book a Consultation
+              </a>
+            </div>
           </div>
-          <a
-            href="#demo"
-            className="sol-btn sol-btn--invert"
-            data-product-enquiry="true"
-          >
-            Submit Jervix One Enquiry
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </a>
         </div>
       </section>
     </main>

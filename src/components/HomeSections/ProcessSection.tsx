@@ -5,7 +5,9 @@ export default function ProcessSection() {
     <section className="section page-container process-section" id="process">
       <div className="section__intro process-section__intro">
         <p className="eyebrow">Client-Friendly SDLC</p>
-        <h2>A clear software development lifecycle that keeps your project predictable.</h2>
+        <h2>
+          A clear software development lifecycle that <span>keeps your project predictable.</span>
+        </h2>
         <p>
           We follow every important SDLC phase with simple communication, milestone approvals, and
           quality checks, so you always know what is happening, what comes next, and how your idea is

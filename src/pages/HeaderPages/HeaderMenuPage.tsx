@@ -1,3 +1,4 @@
+import EditorialText from "../../components/EditorialHeading/EditorialText";
 import SeoHead from "../../components/SEO/SeoHead";
 import { siteUrl } from "../../data/services";
 import "./HeaderMenuPages.scss";
@@ -396,7 +397,9 @@ function HeaderMenuPage({ data }: { data: HeaderMenuPageData }) {
         <section className="menu-page__hero">
           <div className="menu-page__hero-copy">
             <span>{data.eyebrow}</span>
-            <h1>{data.title}</h1>
+            <h1>
+              <EditorialText text={data.title} tailWords={3} />
+            </h1>
             <p>{data.description}</p>
             <div className="menu-page__actions">
               <a
@@ -431,7 +434,9 @@ function HeaderMenuPage({ data }: { data: HeaderMenuPageData }) {
       <section className="menu-page__intro">
         <div className="menu-page__intro-copy">
           <span>{data.eyebrow}</span>
-          <h2>{data.introTitle}</h2>
+          <h2>
+            <EditorialText text={data.introTitle} tailWords={2} />
+          </h2>
           <p>{data.introText}</p>
         </div>
         <div className="menu-page__stats">
@@ -461,7 +466,9 @@ function HeaderMenuPage({ data }: { data: HeaderMenuPageData }) {
       <section className="menu-page__features" id={data.slug === "career" ? "open-positions" : undefined}>
         <div className="menu-page__section-head">
           <span>{data.featureEyebrow}</span>
-          <h2>{data.featureTitle}</h2>
+          <h2>
+            <EditorialText text={data.featureTitle} tailWords={3} />
+          </h2>
           {data.featureDescription ? <p>{data.featureDescription}</p> : null}
         </div>
         <div className="menu-page__feature-grid">
@@ -491,7 +498,9 @@ function HeaderMenuPage({ data }: { data: HeaderMenuPageData }) {
         </div>
         <div className="menu-page__spotlight-copy">
           <span>{data.eyebrow}</span>
-          <h2>{data.spotlightTitle}</h2>
+          <h2>
+            <EditorialText text={data.spotlightTitle} tailWords={2} />
+          </h2>
           <p>{data.spotlightText}</p>
           <a
             href={data.slug === "career" ? "#open-positions" : "#demo"}
@@ -507,7 +516,9 @@ function HeaderMenuPage({ data }: { data: HeaderMenuPageData }) {
       <section className="menu-page__cta">
         <div>
           <span>Next Step</span>
-          <h2>{data.ctaTitle}</h2>
+          <h2>
+            <EditorialText text={data.ctaTitle} tailWords={2} />
+          </h2>
           <p>{data.ctaText}</p>
         </div>
         <a

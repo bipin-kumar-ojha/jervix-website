@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
+import TrustAndResults from "../../components/TrustAndResults/TrustAndResults";
 import {
   ActionIcon,
   BuildExampleIcon,
@@ -268,7 +269,9 @@ export default function ConnectPage() {
         <div className="connect-shell connect-why__layout">
           <div className="connect-why__lead" data-reveal="up">
             <span className="connect-kicker">Why Jervix</span>
-            <h2 id="connect-why-heading">Built for better outcomes.</h2>
+            <h2 id="connect-why-heading">
+              Built for <span>better outcomes.</span>
+            </h2>
           </div>
 
           <div className="connect-why__grid">
@@ -297,7 +300,9 @@ export default function ConnectPage() {
         <div className="connect-shell">
           <div className="connect-section__head" data-reveal="up">
             <span className="connect-kicker">Our services</span>
-            <h2 id="connect-services-heading">Everything you need to launch and grow.</h2>
+            <h2 id="connect-services-heading">
+              Everything you need to <span>launch and grow.</span>
+            </h2>
             <p>
               As a software development company for startups and growing businesses, we handle
               design, software, AI automation, and digital marketing.
@@ -332,7 +337,9 @@ export default function ConnectPage() {
         <div className="connect-shell">
           <div className="connect-section__head" data-reveal="up">
             <span className="connect-kicker">What we can build for you</span>
-            <h2 id="connect-build-heading">Real products for real business problems.</h2>
+            <h2 id="connect-build-heading">
+              Real products for <span>real business problems.</span>
+            </h2>
             <p>Choose a category to see examples we can build for your business.</p>
           </div>
 
@@ -415,7 +422,7 @@ export default function ConnectPage() {
             <div className="connect-section__head">
               <span className="connect-kicker">Website packages</span>
               <h2 id="connect-packages-heading">
-                Choose the way you want to build your website.
+                Choose the way you want to <span>build your website.</span>
               </h2>
               <p>
                 Clear pricing for Ready Theme, Client Reference Design, and Custom &amp; Dynamic
@@ -550,7 +557,7 @@ export default function ConnectPage() {
           <div className="connect-section__head" data-reveal="up">
             <span className="connect-kicker">Hosting &amp; terms</span>
             <h2 id="connect-hosting-heading">
-              Transparent costs and clear responsibilities from day one.
+              Transparent costs and clear responsibilities <span>from day one.</span>
             </h2>
           </div>
 
@@ -714,7 +721,9 @@ export default function ConnectPage() {
 
           <div className="connect-partner__intro" data-reveal="right">
             <span className="connect-kicker">Partner with us</span>
-            <h2 id="connect-partner-heading">Let&rsquo;s grow together.</h2>
+            <h2 id="connect-partner-heading">
+              Let&rsquo;s grow <span>together.</span>
+            </h2>
             <p>
               We work with companies and domain leaders on partnerships, including a revenue-sharing
               model, where we build and run the technology and you bring the market, domain
@@ -751,7 +760,9 @@ export default function ConnectPage() {
         <div className="connect-shell connect-sdlc__layout">
           <div className="connect-sdlc__intro" data-reveal="up">
             <span className="connect-kicker">How we deliver</span>
-            <h2 id="connect-sdlc-heading">A clear process from start to finish.</h2>
+            <h2 id="connect-sdlc-heading">
+              A clear process <span>from start to finish.</span>
+            </h2>
             <p>
               Every project follows a structured process, so you always know what is happening.
             </p>
@@ -803,13 +814,15 @@ export default function ConnectPage() {
         </div>
       </section>
 
+      <TrustAndResults ctaHref="tel:+919507693321" useRequestDemo={false} />
+
       {/* 8. STARTUP OFFER BANNER (Full-Width Dark Navy Strip) */}
       <section className="connect-offer" aria-labelledby="connect-offer-heading">
         <div className="connect-shell connect-offer__inner" data-reveal="up">
           <div>
             <span className="connect-kicker connect-kicker--light">Startup offer</span>
             <h2 id="connect-offer-heading">
-              Free consultation. Get a clear plan and quote within 24 hours.
+              Free consultation. Get a clear plan and quote <span>within 24 hours.</span>
             </h2>
           </div>
           <button
@@ -832,7 +845,9 @@ export default function ConnectPage() {
         <div className="connect-shell">
           <div className="connect-contact__header" data-reveal="up">
             <span className="connect-kicker">Contact</span>
-            <h2 id="connect-contact-heading">Have an idea? Let&rsquo;s talk.</h2>
+            <h2 id="connect-contact-heading">
+              Have an idea? <span>Let&rsquo;s talk.</span>
+            </h2>
             <p>
               Reach out directly by call, WhatsApp, or email—or save our contact card to your
               phone for later.

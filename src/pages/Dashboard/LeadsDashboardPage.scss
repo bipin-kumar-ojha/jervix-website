@@ -8,9 +8,8 @@
 
   &__shell {
     margin-inline: auto;
-    max-width: 1240px;
-    padding-inline: 1.125rem;
-    width: 100%;
+    padding-inline: 0;
+    width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 1320px);
   }
 
   &__body {

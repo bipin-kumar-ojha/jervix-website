@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import AboutSection from "../../components/HomeSections/AboutSection";
 import ClientStrip from "../../components/HomeSections/ClientStrip";
 import HomeHero from "../../components/HomeSections/HomeHero";
@@ -8,6 +9,7 @@ import StatsBand from "../../components/HomeSections/StatsBand";
 import TechStackSection from "../../components/HomeSections/TechStackSection";
 import ValuePillarsSection from "../../components/HomeSections/ValuePillarsSection";
 import SeoHead from "../../components/SEO/SeoHead";
+import TrustAndResults from "../../components/TrustAndResults/TrustAndResults";
 import {
   buildOrganizationSchema,
   JERVIX_ONE_SCHEMA,
@@ -67,7 +69,9 @@ export default function Home() {
       <section className="section page-container proof-section" id="case-studies">
         <div className="section__intro">
           <p className="eyebrow">Case Studies</p>
-          <h2>Software outcomes shaped around real business requirements.</h2>
+          <h2>
+            Software outcomes shaped around <span>real business requirements.</span>
+          </h2>
           <p>
             We work across product planning, custom software, AI automation, SaaS platforms,
             enterprise workflows, and cloud-ready systems.
@@ -84,18 +88,90 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="careers-mini page-container" id="careers">
-        <div>
-          <p className="eyebrow">Careers at Jervix</p>
-          <h2>We build software for businesses and empower ambitious engineers.</h2>
-          <p>
-            Alongside our client engineering work, Jervix fosters a high-impact learning culture,
-            mentorship, and career growth for engineering talent.
-          </p>
+      <TrustAndResults ctaHref="#demo" useRequestDemo />
+
+      <section className="careers-band" id="careers" aria-labelledby="careers-band-heading">
+        <div className="page-container careers-band__inner">
+          <div className="careers-band__copy">
+            <p className="eyebrow">Careers at Jervix</p>
+            <h2 id="careers-band-heading">
+              We build software for businesses and <span>empower ambitious engineers.</span>
+            </h2>
+            <p>
+              Alongside our client engineering work, Jervix fosters a high-impact learning culture,
+              mentorship, and career growth for engineering talent.
+            </p>
+
+            <ul className="careers-band__pillars" aria-label="Culture highlights">
+              <li>
+                <span className="careers-band__dot" aria-hidden="true" />
+                <span>Real AI, SaaS &amp; cloud production systems</span>
+              </li>
+              <li>
+                <span className="careers-band__dot" aria-hidden="true" />
+                <span>1:1 engineering mentorship &amp; code reviews</span>
+              </li>
+              <li>
+                <span className="careers-band__dot" aria-hidden="true" />
+                <span>Structured growth across full-stack &amp; AI</span>
+              </li>
+            </ul>
+
+            <div className="careers-band__actions">
+              <Link to="/careers" className="primary-action">
+                Explore Careers
+                <svg
+                  className="home-hero__arrow"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3.5 8h9M8.5 3.5 13 8l-4.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </Link>
+              <a href="#demo" className="secondary-action" data-career-enquiry>
+                Apply as a Candidate
+              </a>
+            </div>
+          </div>
+
+          <div className="careers-band__showcase">
+            <div className="careers-band__media">
+              <img
+                src="/assets/jervix-career-interns-hero.png"
+                alt="Jervix Technologies engineers and designers collaborating"
+                width={1344}
+                height={756}
+                loading="lazy"
+              />
+            </div>
+
+            <div className="careers-band__roles">
+              <span className="careers-band__roles-label">Open Engineering &amp; Product Tracks</span>
+              <div className="careers-band__roles-grid">
+                {[
+                  "Frontend Developer",
+                  "Backend Developer",
+                  "AI Engineer",
+                  "UI/UX Designer",
+                ].map((role) => (
+                  <Link to="/careers#open-positions" className="careers-band__role" key={role}>
+                    <span>{role}</span>
+                    <span className="careers-band__role-arrow" aria-hidden="true">→</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-        <a href="/careers" className="secondary-action">
-          Explore Careers
-        </a>
       </section>
     </main>
   );

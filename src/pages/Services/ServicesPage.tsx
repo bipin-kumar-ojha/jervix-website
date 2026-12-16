@@ -117,24 +117,56 @@ export default function ServicesPage() {
 
       <section className="services-page__grid-section" aria-labelledby="services-grid-title">
         <div className="services-page__section-head">
-          <span className="services-page__badge">What We Do</span>
-          <h2 id="services-grid-title">Services Built Around Your Next Growth Step</h2>
+          <span className="services-page__eyebrow">What We Do</span>
+          <h2 id="services-grid-title">
+            Services Built Around <span>Your Next Growth Step</span>
+          </h2>
           <p>
             Choose a dedicated engineering service or combine AI, web, SaaS, cloud, and marketing
             automation into one milestone-driven execution plan.
           </p>
         </div>
         <div className="services-page__grid-wrap">
-          {serviceSummaries.map((service) => (
-            <ServiceCard service={service} key={service.slug} />
+          {serviceSummaries.map((service, index) => (
+            <ServiceCard service={service} index={index} key={service.slug} />
           ))}
+          <a
+            href="#demo"
+            className="services-page__bundle-card"
+            data-request-demo
+          >
+            <div className="services-page__bundle-copy">
+              <span className="services-page__bundle-kicker">Integrated Delivery</span>
+              <h3>Need AI, Software &amp; Growth Together?</h3>
+              <p>
+                Not sure which service to start with? Get a milestone-based technical roadmap,
+                architecture recommendation, and clear project estimate tailored to your goals.
+              </p>
+            </div>
+            <div className="services-page__bundle-action">
+              <span>Book Free Consultation</span>
+              <span className="services-page__bundle-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path
+                    d="M3.5 8h9M8.5 3.5 13 8l-4.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            </div>
+          </a>
         </div>
       </section>
 
       <section className="services-page__why" aria-labelledby="why-jervix-services">
         <div className="services-page__why-copy">
-          <span className="services-page__badge">Why Jervix</span>
-          <h2 id="why-jervix-services">Why Choose Jervix Technologies for Your Services?</h2>
+          <span className="services-page__eyebrow">Why Jervix</span>
+          <h2 id="why-jervix-services">
+            Why Choose Jervix Technologies <span>for Your Services?</span>
+          </h2>
           <p>
             Jervix Technologies combines software engineering, applied AI, product design, technical
             SEO, and campaign automation into one dependable team—with transparent pricing and full

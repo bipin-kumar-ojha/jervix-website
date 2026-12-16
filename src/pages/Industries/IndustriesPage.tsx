@@ -85,7 +85,9 @@ export default function IndustriesPage() {
         <div className="industries-shell">
           <header className="industries-heading">
             <span className="industries-eyebrow">Where we create value</span>
-            <h2>Digital capabilities for ambitious organizations</h2>
+            <h2>
+              Digital capabilities for <span>ambitious organizations</span>
+            </h2>
             <p>
               Every engagement begins with your operating context—not a one-size-fits-all
               technology package.
@@ -115,7 +117,9 @@ export default function IndustriesPage() {
         <div className="industries-shell">
           <header className="industries-heading industries-heading--light">
             <span className="industries-eyebrow">Our approach</span>
-            <h2>From industry context to working software</h2>
+            <h2>
+              From industry context to <span>working software</span>
+            </h2>
           </header>
           <div className="industries-approach__grid">
             {approach.map((item) => (
@@ -132,7 +136,9 @@ export default function IndustriesPage() {
       <section className="industries-cta industries-shell">
         <div>
           <span className="industries-eyebrow">Your industry, your roadmap</span>
-          <h2>Let&apos;s plan a solution around your business.</h2>
+          <h2>
+            Let&apos;s plan a solution around <span>your business.</span>
+          </h2>
           <p>Tell us what is slowing your team down or where you want to grow next.</p>
         </div>
         <a

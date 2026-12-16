@@ -9,7 +9,9 @@ export default function AboutSection() {
       </div>
       <div className="about-section__content">
         <p className="eyebrow">Who We Are</p>
-        <h2>Engineering Digital Products & Intelligent Systems</h2>
+        <h2>
+          Engineering Digital Products &amp; <span>Intelligent Systems</span>
+        </h2>
         <p>
           Jervix Technologies is an AI and Software Development company delivering scalable digital
           solutions for startups, SMEs and enterprises. We build business software, web

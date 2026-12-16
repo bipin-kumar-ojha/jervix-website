@@ -5,6 +5,8 @@ export type ServiceSummary = {
   description: string;
   icon: string;
   keyword: string;
+  heroImage: string;
+  heroImagePosition?: string;
 };
 
 export type ServiceDeliverable = {
@@ -73,6 +75,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "AI Development",
     keyword: "AI development company India",
     icon: "/assets/mega-icons/ai-color.svg",
+    heroImage: "/assets/jervix-who-we-are.png",
+    heroImagePosition: "75% center",
     description:
       "Custom AI assistants, Retrieval-Augmented Generation (RAG), vector search, LLM fine-tuning, and AI workflow automation grounded in your business data.",
   },
@@ -82,6 +86,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "Custom Software",
     keyword: "custom software development company India",
     icon: "/assets/mega-icons/web-color.svg",
+    heroImage: "/assets/jervix-service-custom-software.jpg",
+    heroImagePosition: "80% center",
     description:
       "Tailored CRM/ERP systems, internal portals, management dashboards, REST/GraphQL APIs, and payment gateway integrations.",
   },
@@ -91,6 +97,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "Web Applications",
     keyword: "web application development company",
     icon: "/assets/generated-icons/web.svg",
+    heroImage: "/assets/jervix-service-web-applications.jpg",
+    heroImagePosition: "78% center",
     description:
       "Fast React, Next.js, Angular, and Node.js full-stack web apps, Figma-to-code interfaces, and Core Web Vitals optimization.",
   },
@@ -100,6 +108,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "Mobile Applications",
     keyword: "mobile app development company India",
     icon: "/assets/mega-icons/mobile-color.svg",
+    heroImage: "/assets/jervix-service-mobile-applications.jpg",
+    heroImagePosition: "82% center",
     description:
       "Cross-platform iOS & Android apps for customers, employees, and field teams backed by scalable APIs, push notifications, and offline sync.",
   },
@@ -109,6 +119,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "SaaS Development",
     keyword: "SaaS development company India",
     icon: "/assets/mega-icons/saas-color.svg",
+    heroImage: "/assets/jervix-one-product-hero.png",
+    heroImagePosition: "90% center",
     description:
       "Subscription SaaS platforms with multi-tenant architecture, RBAC roles, billing workflows, analytics, and MVP-to-scale roadmaps.",
   },
@@ -118,6 +130,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "Cloud & Enterprise",
     keyword: "cloud and enterprise software solutions",
     icon: "/assets/workflow-icons/launch-color.svg",
+    heroImage: "/assets/jervix-execution-delivery.png",
+    heroImagePosition: "center center",
     description:
       "Cloud infrastructure planning, enterprise software modernization, reporting pipelines, IT consulting, and dedicated engineering teams.",
   },
@@ -127,6 +141,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "WordPress & Ecommerce",
     keyword: "WordPress development services India",
     icon: "/assets/jervix-icon/onboarding-icon.png",
+    heroImage: "/assets/jervix-one-implementation.png",
+    heroImagePosition: "center center",
     description:
       "Custom WordPress themes and plugins, ACF, Elementor, WooCommerce stores, and Shopify (Liquid) storefronts engineered for speed and security.",
   },
@@ -136,6 +152,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "Digital Marketing",
     keyword: "digital marketing and SEO services India",
     icon: "/assets/mega-icons/marketing-color.svg",
+    heroImage: "/assets/jervix-home-culture-trust-hero.png",
+    heroImagePosition: "75% center",
     description:
       "Technical SEO, high-intent landing pages, paid search and social campaigns, conversion tracking, and full-funnel lead generation.",
   },
@@ -145,6 +163,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "WhatsApp Marketing",
     keyword: "WhatsApp marketing services India",
     icon: "/assets/jervix-icon/activity-logs-icon.png",
+    heroImage: "/assets/blog3.jpeg",
+    heroImagePosition: "75% 22%",
     description:
       "Compliant WhatsApp Business campaigns, automated lead nurturing flows, CRM webhook integrations, and instant customer alerts.",
   },
@@ -154,6 +174,8 @@ export const serviceSummaries: ServiceSummary[] = [
     shortTitle: "Bulk SMS Marketing",
     keyword: "bulk SMS marketing services India",
     icon: "/assets/jervix-icon/access-control-icon.png",
+    heroImage: "/assets/jervix-contact-email-section.png",
+    heroImagePosition: "70% 25%",
     description:
       "DLT-compliant promotional and transactional SMS campaigns, OTP delivery APIs, audience segmentation, and time-critical alerts.",
   },
