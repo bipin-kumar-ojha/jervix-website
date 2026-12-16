@@ -99,8 +99,6 @@
     width: 0.45rem;
   }
 
-  &__nav-item--mega:hover .header__chevron,
-  &__nav-item--mega:focus-within .header__chevron,
   &__nav-item--mega--open .header__chevron {
     transform: rotate(225deg);
   }
@@ -133,8 +131,6 @@
     }
   }
 
-  &__nav-item--mega:hover .header__mega-menu,
-  &__nav-item--mega:focus-within .header__mega-menu,
   &__nav-item--mega--open .header__mega-menu {
     opacity: 1;
     pointer-events: auto;

@@ -53,7 +53,7 @@ export default function HelpPage() {
           <div className="help-channels" aria-label="Direct support channels">
             <a href="tel:+919507693321" className="help-channel">
               <small>Phone support</small>
-              <strong>+91 9507693321</strong>
+              <strong>+91-9507693321</strong>
               <span>Mon–Sat · 10:00 AM – 7:00 PM IST</span>
             </a>
             <a

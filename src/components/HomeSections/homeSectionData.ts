@@ -3,43 +3,49 @@ export const services = [
     icon: "/assets/mega-icons/ai-color.svg",
     title: "AI Development",
     kicker: "Intelligent business systems",
+    href: "/services/ai-development",
     description:
-      "AI assistants, automation, prediction tools, and workflow intelligence built around your real business data and processes.",
+      "AI assistants, RAG pipelines, automation, prediction tools, and workflow intelligence built around your real business data.",
   },
   {
     icon: "/assets/mega-icons/web-color.svg",
-    title: "Custom Software Development",
+    title: "Custom Software",
     kicker: "Business-specific platforms",
+    href: "/services/custom-software",
     description:
-      "Tailored web applications, portals, dashboards, APIs, and workflow systems designed for your operations.",
+      "Tailored CRM/ERP systems, internal portals, management dashboards, REST/GraphQL APIs, and third-party integrations.",
+  },
+  {
+    icon: "/assets/generated-icons/web.svg",
+    title: "Web Applications",
+    kicker: "Fast full-stack web engineering",
+    href: "/services/web-applications",
+    description:
+      "Modern React, Next.js, Angular, and Node.js web apps with Core Web Vitals optimization and clean responsive UX.",
   },
   {
     icon: "/assets/mega-icons/mobile-color.svg",
-    title: "Web & Mobile App Development",
+    title: "Mobile Applications",
     kicker: "Products people can use anywhere",
+    href: "/services/mobile-applications",
     description:
-      "Responsive web apps and mobile experiences with clean UX, secure integrations, and release-ready engineering.",
+      "Cross-platform mobile experiences for customers, employees, and field teams with reliable backend API integration.",
   },
   {
     icon: "/assets/mega-icons/saas-color.svg",
-    title: "SaaS Product Development",
+    title: "SaaS Development",
     kicker: "Cloud-ready product engineering",
+    href: "/services/saas-development",
     description:
-      "Subscription platforms, admin systems, user roles, dashboards, integrations, billing workflows, and product roadmaps.",
+      "Multi-tenant subscription platforms, RBAC admin systems, invoicing workflows, analytics, and MVP-to-scale roadmaps.",
   },
   {
     icon: "/assets/workflow-icons/launch-color.svg",
-    title: "Cloud & Enterprise Solutions",
+    title: "Cloud & Enterprise",
     kicker: "Reliable systems at scale",
+    href: "/services/cloud-enterprise",
     description:
-      "Cloud deployment, enterprise software, integrations, reporting systems, and scalable infrastructure planning.",
-  },
-  {
-    icon: "/assets/workflow-icons/strategy-color.svg",
-    title: "IT Consulting & Dedicated Teams",
-    kicker: "Engineering capacity for growth",
-    description:
-      "Technology roadmaps, architecture guidance, product planning, and dedicated developers for long-term delivery.",
+      "Cloud infrastructure, enterprise software modernization, reporting systems, IT consulting, and dedicated teams.",
   },
 ];
 

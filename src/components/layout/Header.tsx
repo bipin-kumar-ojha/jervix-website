@@ -1,6 +1,6 @@
 import '../layout/Header.scss';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { type FocusEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { AUTH_CHANGE_EVENT, getAdminSession } from '../../services/leadsApi';
 
 const services = [
@@ -8,41 +8,42 @@ const services = [
     icon: '/assets/mega-icons/ai-color.svg',
     label: 'AI Development',
     href: '/services/ai-development',
-    description: 'AI assistants, automation, workflow intelligence, and data-driven tools.',
+    description: 'AI assistants, RAG pipelines, automation workflows, and domain intelligence.',
   },
   {
     icon: '/assets/mega-icons/web-color.svg',
     label: 'Custom Software',
-    href: '/services/web-development',
-    description: 'Business applications, portals, dashboards, APIs, and integrations.',
+    href: '/services/custom-software',
+    description: 'Business applications, internal portals, dashboards, APIs, and integrations.',
   },
   {
     icon: '/assets/generated-icons/web.svg',
     label: 'Web Applications',
-    href: '/services/web-development',
-    description: 'Modern web apps with clean UX, secure architecture, and scalable code.',
+    href: '/services/web-applications',
+    description: 'Modern React, Next.js, and Node.js web apps engineered for speed and scale.',
   },
   {
     icon: '/assets/mega-icons/mobile-color.svg',
     label: 'Mobile Applications',
-    href: '/services/mobile-app-development',
-    description: 'Mobile experiences for customers, employees, and field teams.',
+    href: '/services/mobile-applications',
+    description: 'Mobile apps and reliable backend APIs for customers, teams, and operations.',
   },
   {
     icon: '/assets/mega-icons/saas-color.svg',
     label: 'SaaS Development',
     href: '/services/saas-development',
-    description: 'Subscription platforms, portals, admin systems, and cloud apps.',
+    description: 'Multi-tenant subscription platforms, RBAC portals, billing, and cloud apps.',
   },
   {
     icon: '/assets/workflow-icons/launch-color.svg',
     label: 'Cloud & Enterprise',
-    href: '/contact',
-    description: 'Cloud solutions, enterprise software, IT consulting, and dedicated teams.',
+    href: '/services/cloud-enterprise',
+    description: 'Cloud infrastructure, enterprise systems, IT consulting, and dedicated teams.',
   },
 ];
 
 const Header = () => {
+  const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loginMenuOpen, setLoginMenuOpen] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
@@ -77,7 +78,28 @@ const Header = () => {
   const closeMegaMenuNow = useCallback(() => {
     clearMegaTimer();
     setMegaMenuOpen(false);
+    if (
+      document.activeElement instanceof HTMLElement &&
+      megaMenuRef.current?.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
   }, [clearMegaTimer]);
+
+  const handleMegaBlur = useCallback(
+    (event: FocusEvent<HTMLLIElement>) => {
+      if (!megaMenuRef.current?.contains(event.relatedTarget as Node | null)) {
+        scheduleCloseMegaMenu();
+      }
+    },
+    [scheduleCloseMegaMenu],
+  );
+
+  useEffect(() => {
+    closeMegaMenuNow();
+    setLoginMenuOpen(false);
+    setMobileMenuOpen(false);
+  }, [pathname, closeMegaMenuNow]);
 
   useEffect(() => {
     return () => clearMegaTimer();
@@ -182,6 +204,8 @@ const Header = () => {
               className={`header__nav-item--mega${megaMenuOpen ? ' header__nav-item--mega--open' : ''}`}
               onMouseEnter={openMegaMenu}
               onMouseLeave={scheduleCloseMegaMenu}
+              onFocus={openMegaMenu}
+              onBlur={handleMegaBlur}
             >
               <a
                 href="/services"

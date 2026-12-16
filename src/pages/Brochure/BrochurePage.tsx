@@ -6,8 +6,6 @@ import "./BrochurePage.scss";
 const prospectusPdfUrl = "/assets/jervix-technologies-prospectus.pdf";
 const prospectusFileName = "Jervix-Technologies-Prospectus.pdf";
 
-const heroTags = ["Business-first thinking", "Scalable engineering", "AI-ready architecture"];
-
 const aboutPillars = [
   {
     icon: "target",
@@ -517,7 +515,7 @@ export default function BrochurePage() {
         title="Company Prospectus | Jervix Technologies"
         description="Jervix Technologies Company Prospectus — AI development, custom software, web & mobile apps, SaaS platforms, technology stack and delivery process for growing businesses."
         canonicalUrl={`${siteUrl}/brochure`}
-        ogImage={`${siteUrl}/assets/jervix-who-we-are.png`}
+        ogImage={`${siteUrl}/assets/jervix-prospectus-hero.jpg`}
         schema={{
           "@context": "https://schema.org",
           "@type": "WebPage",
@@ -530,71 +528,45 @@ export default function BrochurePage() {
 
       {/* HERO / COVER */}
       <section className="brochure-hero">
-        <div className="brochure-shell">
-          <span className="brochure-hero__sub-kicker">Company Prospectus · 2026</span>
+        <div className="brochure-hero__backdrop" aria-hidden="true">
+          <img
+            src="/assets/jervix-prospectus-hero.jpg"
+            alt=""
+            width={1344}
+            height={756}
+            loading="eager"
+            decoding="async"
+          />
+          <span className="brochure-hero__scrim" />
+        </div>
 
-          <div className="brochure-hero__layout">
-            <div className="brochure-hero__content">
-              <h1 className="brochure-hero__title">
-                Future-ready software and AI engineering for growing businesses.
-              </h1>
+        <div className="brochure-hero__inner">
+          <div className="brochure-hero__content">
+            <span className="brochure-pill">
+              <span className="brochure-pill__dot" aria-hidden="true" />
+              Company Prospectus · 2026
+            </span>
+            <h1 className="brochure-hero__title">
+              Future-Ready Software &amp; <span>AI Engineering</span>
+            </h1>
+            <p className="brochure-hero__subtitle">
+              Jervix Technologies designs, builds and scales AI solutions, custom software, web
+              and mobile applications, SaaS platforms and cloud systems — for startups, SMEs and
+              enterprises.
+            </p>
+            <div className="brochure-hero__actions">
+              <a
+                href={prospectusPdfUrl}
+                download={prospectusFileName}
+                className="brochure-btn brochure-btn--primary"
+              >
+                <Icon name="fileCheck" />
+                Download Prospectus
+              </a>
 
-              <p className="brochure-hero__subtitle">
-                Jervix Technologies designs, builds and scales AI solutions, custom software, web
-                and mobile applications, SaaS platforms and cloud systems — for startups, SMEs and
-                enterprises across global markets.
-              </p>
-
-              <div className="brochure-chip-list">
-                {heroTags.map((tag) => (
-                  <span className="brochure-chip" key={tag}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-
-              <div className="brochure-hero__actions">
-                <a
-                  href={prospectusPdfUrl}
-                  download={prospectusFileName}
-                  className="brochure-btn brochure-btn--primary"
-                >
-                  <Icon name="fileCheck" />
-                  Download PDF Prospectus
-                </a>
-
-                <a href="#demo" className="brochure-btn brochure-btn--accent" data-request-demo>
-                  <Icon name="spark" />
-                  Book a Free Technical Scoping Call
-                </a>
-
-                <a
-                  href="https://wa.me/919507693321"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="brochure-btn brochure-btn--outline"
-                >
-                  <Icon name="phone" />
-                  +91 9507693321
-                </a>
-              </div>
-
-              <p className="brochure-hero__tagline">Jervix Technologies · From idea to impact.</p>
-            </div>
-
-            <div className="brochure-hero__visual">
-              <div className="brochure-hero__frame">
-                <img src="/assets/jervix-ai-hero.png" alt="Jervix AI engineering" />
-              </div>
-              <div className="brochure-hero__badge">
-                <span className="brochure-hero__badge-icon">
-                  <Icon name="layers" />
-                </span>
-                <span>
-                  <strong>360°</strong>
-                  Strategy-to-launch support
-                </span>
-              </div>
+              <a href="#demo" className="brochure-btn brochure-btn--outline" data-request-demo>
+                Book a Scoping Call
+              </a>
             </div>
           </div>
         </div>
@@ -935,7 +907,7 @@ export default function BrochurePage() {
                   </span>
                   <div>
                     <label>Phone</label>
-                    <a href="tel:+919507693321">+91 9507693321</a>
+                    <a href="tel:+919507693321">+91-9507693321</a>
                   </div>
                 </li>
                 <li>

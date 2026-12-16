@@ -1,40 +1,44 @@
 import SeoHead from "../../components/SEO/SeoHead";
-import {
-  serviceOgImage,
-  serviceSummaries,
-  siteUrl,
-} from "../../data/services";
+import { buildOrganizationSchema, LOGO_URL, SITE_URL } from "../../data/seoBrand";
+import { serviceOgImage, serviceSummaries, siteUrl } from "../../data/services";
 import ServiceCard from "./ServiceCard";
 import "./Services.scss";
 
-const servicesPageTitle = "Services | Jervix Technologies";
+const servicesPageTitle =
+  "Software, AI, Web, Mobile & SaaS Services | Jervix Technologies";
 const servicesPageDescription =
-  "Explore Jervix Technologies services for SaaS development, AI projects, websites, mobile apps, WordPress, WhatsApp, SMS, and digital marketing.";
+  "Explore Jervix Technologies services across AI & RAG development, custom software, React/Next.js web apps, mobile apps, SaaS platforms, cloud, WordPress/Shopify, and digital marketing.";
 
 const whyJervixItems = [
   {
-    title: "Built on structured delivery",
+    title: "Structured 6-step SDLC delivery",
     description:
-      "We plan services with clear scope, ownership, launch steps, and improvement cycles so work moves from idea to execution.",
+      "Every project moves from Requirement Analysis and written Estimate Approval to Design, Development, QA, and Ongoing Support.",
   },
   {
-    title: "Technology and marketing together",
+    title: "Engineering and growth connected",
     description:
-      "Your website, software, campaigns, landing pages, WhatsApp, SMS, and analytics can work as one connected growth system.",
+      "Your website, SaaS product, AI assistant, SEO architecture, WhatsApp automation, and Bulk SMS alerts work as one unified system.",
   },
   {
-    title: "SEO-friendly service structure",
+    title: "Proven by JervixOne in production",
     description:
-      "We create descriptive pages, clear headings, useful FAQs, internal links, and content that speaks to real customer searches.",
+      "We operate our own workforce and organization SaaS product, JervixOne, bringing real product engineering standards to every client build.",
   },
   {
-    title: "Execution with accountability",
+    title: "Startup-friendly & pan-India delivery",
     description:
-      "We plan the goal, build the asset, connect the workflow, measure the outcome, and improve based on what customers do next.",
+      "Headquartered in New Delhi with a branch in Patna, we partner cleanly with startups and enterprises across India and globally.",
   },
 ];
 
 export default function ServicesPage() {
+  const catalog = serviceSummaries.map((item) => ({
+    name: item.title,
+    description: item.description,
+    url: `${SITE_URL}/services/${item.slug}`,
+  }));
+
   return (
     <main className="services-page">
       <SeoHead
@@ -42,30 +46,72 @@ export default function ServicesPage() {
         description={servicesPageDescription}
         canonicalUrl={`${siteUrl}/services`}
         ogImage={`${siteUrl}${serviceOgImage}`}
-        schema={{
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: "Jervix Technologies Services",
-          description: servicesPageDescription,
-          url: `${siteUrl}/services`,
-          publisher: {
-            "@type": "Organization",
-            name: "Jervix Technologies",
-            url: siteUrl,
-            logo: `${siteUrl}${serviceOgImage}`,
+        schema={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Jervix Technologies Services",
+            description: servicesPageDescription,
+            url: `${siteUrl}/services`,
+            publisher: {
+              "@type": "Organization",
+              name: "Jervix Technologies",
+              url: `${SITE_URL}/`,
+              logo: LOGO_URL,
+            },
           },
-        }}
+          buildOrganizationSchema(catalog, `${SITE_URL}/services`),
+        ]}
       />
 
       <section className="services-page__hero">
+        <div className="services-page__hero-backdrop" aria-hidden="true">
+          <img
+            src="/assets/jervix-services-hero.jpg"
+            alt=""
+            width={1344}
+            height={756}
+            loading="eager"
+            decoding="async"
+          />
+          <span className="services-page__hero-scrim" />
+        </div>
+
         <div className="services-page__hero-inner">
-          <span className="services-page__badge">Services</span>
-          <h1>Technology and Marketing Services for Growing Businesses</h1>
-          <p>
-            Jervix Technologies builds practical software, automation, websites,
-            mobile experiences, and digital growth systems for businesses that
-            need clear execution and reliable technical support.
-          </p>
+          <div className="services-page__hero-content">
+            <span className="services-page__pill">
+              <span className="services-page__pill-dot" aria-hidden="true" />
+              Technology &amp; AI Capabilities
+            </span>
+            <h1>
+              Engineering &amp; Growth Services <span>Built to Scale</span>
+            </h1>
+            <p>
+              Explore 10 specialized engineering and digital growth services designed for startups,
+              MSMEs, and enterprises across New Delhi, Patna, pan-India, and global teams.
+            </p>
+            <div className="services-page__hero-actions">
+              <a href="#services-grid-title" className="service-detail__button service-detail__button--primary">
+                Explore Services
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3.5 8h9M8.5 3.5 13 8l-4.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
+              <a
+                href="#demo"
+                className="service-detail__button service-detail__button--secondary"
+                data-request-demo
+              >
+                Get a Free Quote
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -74,8 +120,8 @@ export default function ServicesPage() {
           <span className="services-page__badge">What We Do</span>
           <h2 id="services-grid-title">Services Built Around Your Next Growth Step</h2>
           <p>
-            Choose a focused service or combine software, web, AI, and marketing
-            support into one execution plan for your business.
+            Choose a dedicated engineering service or combine AI, web, SaaS, cloud, and marketing
+            automation into one milestone-driven execution plan.
           </p>
         </div>
         <div className="services-page__grid-wrap">
@@ -90,13 +136,12 @@ export default function ServicesPage() {
           <span className="services-page__badge">Why Jervix</span>
           <h2 id="why-jervix-services">Why Choose Jervix Technologies for Your Services?</h2>
           <p>
-            Jervix Technologies brings software engineering, design, automation,
-            SEO, and campaign execution into one practical service model. That
-            makes our advice focused and our implementation easier to connect
-            with real business operations.
+            Jervix Technologies combines software engineering, applied AI, product design, technical
+            SEO, and campaign automation into one dependable team—with transparent pricing and full
+            code ownership.
           </p>
           <a href="#demo" data-request-demo>
-            Get a Free Consultation
+            Get a Free Quote
           </a>
         </div>
         <div className="services-page__why-grid">

@@ -17,6 +17,8 @@ type HeaderMenuPageData = {
   slug: string;
   eyebrow: string;
   title: string;
+  heroTitleLead?: string;
+  heroTitleAccent?: string;
   description: string;
   image: string;
   imageAlt: string;
@@ -38,7 +40,7 @@ type HeaderMenuPageData = {
   ctaText: string;
 };
 
-const sharedOgImage = `${siteUrl}/assets/jervix-logo.png`;
+const sharedOgImage = `${siteUrl}/assets/logo.png`;
 
 const pageData: Record<string, HeaderMenuPageData> = {
   about: {
@@ -175,12 +177,14 @@ const pageData: Record<string, HeaderMenuPageData> = {
   },
   career: {
     slug: "career",
-    eyebrow: "Careers",
+    eyebrow: "Careers at Jervix",
     title: "Build Your Career With an AI and Software Engineering Team",
+    heroTitleLead: "Build Your Career With an",
+    heroTitleAccent: "AI & Software Team",
     description:
       "Join Jervix Technologies to work on AI solutions, custom software, web applications, SaaS products, cloud systems, and enterprise workflows.",
-    image: "/assets/jervix-career-interns-hero.png",
-    imageAlt: "Jervix technology team collaborating in a bright software workspace",
+    image: "/assets/jervix-career-hero.jpg",
+    imageAlt: "Jervix engineering team collaborating in a bright daylight software studio",
     primaryAction: "Apply as a Candidate",
     secondaryAction: "Explore Openings",
     introTitle: "Why join Jervix",
@@ -245,8 +249,8 @@ const pageData: Record<string, HeaderMenuPageData> = {
     spotlightTitle: "Life & Growth at Jervix",
     spotlightText:
       "At Jervix Technologies, we foster a collaborative, high-learning engineering culture with modern technology stacks, mentorship, and opportunities to build impactful digital solutions.",
-    spotlightImage: "/assets/jervix-who-we-are.png",
-    spotlightAlt: "Collaborative Jervix work environment",
+    spotlightImage: "/assets/jervix-career-interns-hero.png",
+    spotlightAlt: "Collaborative Jervix engineering and mentorship environment",
     ctaTitle: "Explore career opportunities at Jervix.",
     ctaText: "Share your profile, role interest, portfolio, resume link, and experience. Our team will review your application and connect with you.",
   },
@@ -326,7 +330,7 @@ function HeaderMenuPage({ data }: { data: HeaderMenuPageData }) {
         title={title}
         description={data.description}
         canonicalUrl={pageUrl}
-        ogImage={sharedOgImage}
+        ogImage={data.slug === "career" ? `${siteUrl}${data.image}` : sharedOgImage}
         schema={{
           "@context": "https://schema.org",
           "@type": "WebPage",
@@ -336,42 +340,93 @@ function HeaderMenuPage({ data }: { data: HeaderMenuPageData }) {
         }}
       />
 
-      <section className="menu-page__hero">
-        <div className="menu-page__hero-copy">
-          <span>{data.eyebrow}</span>
-          <h1>{data.title}</h1>
-          <p>{data.description}</p>
-          <div className="menu-page__actions">
-            <a
-              href="#demo"
-              className="menu-page__button menu-page__button--primary"
-              data-request-demo={data.slug === "career" || data.slug === "products" ? undefined : true}
-              data-career-enquiry={data.slug === "career" ? true : undefined}
-              data-product-enquiry={data.slug === "products" ? true : undefined}
-            >
-              {data.primaryAction}
-            </a>
-            <a
-              href={
-                data.slug === "contact"
-                  ? "mailto:info@jervix.com"
-                  : data.slug === "about"
-                    ? "/services"
-                    : data.slug === "career"
-                      ? "#open-positions"
-                      : "#demo"
-              }
-              className="menu-page__button menu-page__button--secondary"
-              data-product-enquiry={data.slug === "products" ? true : undefined}
-            >
-              {data.secondaryAction}
-            </a>
+      {data.slug === "career" ? (
+        <section className="menu-page__hero-studio">
+          <div className="menu-page__hero-backdrop" aria-hidden="true">
+            <img
+              src={data.image}
+              alt=""
+              width={1344}
+              height={756}
+              loading="eager"
+              decoding="async"
+            />
+            <span className="menu-page__hero-scrim" />
           </div>
-        </div>
-        <div className="menu-page__hero-image">
-          <img src={data.image} alt={data.imageAlt} />
-        </div>
-      </section>
+
+          <div className="menu-page__hero-inner">
+            <div className="menu-page__hero-content">
+              <span className="menu-page__pill">
+                <span className="menu-page__pill-dot" aria-hidden="true" />
+                {data.eyebrow}
+              </span>
+              <h1>
+                {data.heroTitleLead ?? data.title}{" "}
+                {data.heroTitleAccent ? <span>{data.heroTitleAccent}</span> : null}
+              </h1>
+              <p>{data.description}</p>
+              <div className="menu-page__hero-actions">
+                <a
+                  href="#demo"
+                  className="menu-page__button menu-page__button--primary"
+                  data-career-enquiry
+                >
+                  {data.primaryAction}
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M3.5 8h9M8.5 3.5 13 8l-4.5 4.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </a>
+                <a
+                  href="#open-positions"
+                  className="menu-page__button menu-page__button--secondary"
+                >
+                  {data.secondaryAction}
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="menu-page__hero">
+          <div className="menu-page__hero-copy">
+            <span>{data.eyebrow}</span>
+            <h1>{data.title}</h1>
+            <p>{data.description}</p>
+            <div className="menu-page__actions">
+              <a
+                href="#demo"
+                className="menu-page__button menu-page__button--primary"
+                data-request-demo={data.slug === "products" ? undefined : true}
+                data-product-enquiry={data.slug === "products" ? true : undefined}
+              >
+                {data.primaryAction}
+              </a>
+              <a
+                href={
+                  data.slug === "contact"
+                    ? "mailto:info@jervix.com"
+                    : data.slug === "about"
+                      ? "/services"
+                      : "#demo"
+                }
+                className="menu-page__button menu-page__button--secondary"
+                data-product-enquiry={data.slug === "products" ? true : undefined}
+              >
+                {data.secondaryAction}
+              </a>
+            </div>
+          </div>
+          <div className="menu-page__hero-image">
+            <img src={data.image} alt={data.imageAlt} />
+          </div>
+        </section>
+      )}
 
       <section className="menu-page__intro">
         <div className="menu-page__intro-copy">

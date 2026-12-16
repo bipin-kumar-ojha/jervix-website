@@ -40,38 +40,38 @@ function App() {
   return (
     <>
       <Helmet
-        defaultTitle="Jervix Technologies | Web Apps, AI Automation & Startup MVP Development Across India"
+        defaultTitle="Jervix Technologies | AI Development, Custom Software, Web, Mobile & SaaS Company"
         prioritizeSeoTags
       >
         <meta
           name="description"
-          content="Jervix Technologies builds custom React and Next.js web applications, SaaS platforms, Applied AI & RAG automation, UI/UX design, and startup MVPs across India."
+          content="Jervix Technologies is an MSME-registered IT & Applied AI company in New Delhi & Patna building custom software, AI assistants & RAG systems, web & mobile apps, SaaS platforms, and cloud solutions."
         />
         <meta
           name="robots"
           content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
         />
-        <link rel="canonical" href="https://www.jervix.com" />
+        <link rel="canonical" href="https://www.jervix.com/" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Jervix Technologies" />
-        <meta property="og:url" content="https://www.jervix.com" />
+        <meta property="og:url" content="https://www.jervix.com/" />
         <meta
           property="og:title"
-          content="Jervix Technologies | Web Apps, AI Automation & Startup MVP Development Across India"
+          content="Jervix Technologies | AI Development, Custom Software, Web, Mobile & SaaS Company"
         />
         <meta
           property="og:description"
-          content="Jervix Technologies builds custom React and Next.js web applications, SaaS platforms, Applied AI & RAG automation, UI/UX design, and startup MVPs across India."
+          content="Jervix Technologies is an MSME-registered IT & Applied AI company in New Delhi & Patna building custom software, AI assistants & RAG systems, web & mobile apps, SaaS platforms, and cloud solutions."
         />
         <meta property="og:image" content="https://www.jervix.com/assets/logo.png" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:title"
-          content="Jervix Technologies | Web Apps, AI Automation & Startup MVP Development Across India"
+          content="Jervix Technologies | AI Development, Custom Software, Web, Mobile & SaaS Company"
         />
         <meta
           name="twitter:description"
-          content="Jervix Technologies builds custom React and Next.js web applications, SaaS platforms, Applied AI & RAG automation, UI/UX design, and startup MVPs across India."
+          content="Jervix Technologies is an MSME-registered IT & Applied AI company in New Delhi & Patna building custom software, AI assistants & RAG systems, web & mobile apps, SaaS platforms, and cloud solutions."
         />
         <meta name="twitter:image" content="https://www.jervix.com/assets/logo.png" />
       </Helmet>
@@ -82,8 +82,12 @@ function App() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/products" element={<SolutionsPage />} />
         <Route path="/solutions" element={<SolutionsPage />} />
+        <Route path="/jervixone" element={<SolutionsPage />} />
         <Route path="/industries" element={<IndustriesPage />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/web-development" element={<Navigate to="/services/web-applications" replace />} />
+        <Route path="/services/mobile-app-development" element={<Navigate to="/services/mobile-applications" replace />} />
+        <Route path="/services/wordpress-development" element={<Navigate to="/services/wordpress-ecommerce" replace />} />
         <Route path="/services/:slug" element={<ServiceDetailPage />} />
         <Route path="/brochure" element={<BrochurePage />} />
         <Route path="/connect" element={<ConnectPage />} />

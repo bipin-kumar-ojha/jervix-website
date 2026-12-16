@@ -8,7 +8,13 @@ import StatsBand from "../../components/HomeSections/StatsBand";
 import TechStackSection from "../../components/HomeSections/TechStackSection";
 import ValuePillarsSection from "../../components/HomeSections/ValuePillarsSection";
 import SeoHead from "../../components/SEO/SeoHead";
-import { siteUrl } from "../../data/services";
+import {
+  buildOrganizationSchema,
+  JERVIX_ONE_SCHEMA,
+  LOGO_URL,
+  SITE_URL,
+} from "../../data/seoBrand";
+import { serviceSummaries, siteUrl } from "../../data/services";
 import "./Home.scss";
 
 const caseStudies = [
@@ -30,21 +36,23 @@ const caseStudies = [
 ];
 
 export default function Home() {
+  const catalog = serviceSummaries.map((item) => ({
+    name: item.title,
+    description: item.description,
+    url: `${SITE_URL}/services/${item.slug}`,
+  }));
+
   return (
     <main className="home-redesign">
       <SeoHead
-        title="AI & Software Development Company | Jervix Technologies"
-        description="Jervix Technologies delivers AI solutions, web applications, SaaS platforms, enterprise software and digital transformation services for businesses worldwide."
-        canonicalUrl={siteUrl}
-        ogImage={`${siteUrl}/assets/jervix-logo.png`}
-        schema={{
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          name: "Jervix Technologies",
-          url: siteUrl,
-          description:
-            "AI and Software Development company delivering web applications, mobile apps, SaaS platforms, cloud solutions, enterprise software, IT consulting, and dedicated development teams.",
-        }}
+        title="Jervix Technologies | AI Development, Custom Software, Web, Mobile & SaaS Company"
+        description="Jervix Technologies is an MSME-registered IT & Applied AI company in New Delhi & Patna building custom software, AI assistants & RAG systems, web & mobile apps, SaaS platforms, and cloud solutions."
+        canonicalUrl={`${siteUrl}/`}
+        ogImage={LOGO_URL}
+        schema={[
+          buildOrganizationSchema(catalog, `${SITE_URL}/`),
+          JERVIX_ONE_SCHEMA,
+        ]}
       />
       <HomeHero />
       <ClientStrip />
@@ -89,7 +97,6 @@ export default function Home() {
           Explore Careers
         </a>
       </section>
-
     </main>
   );
 }

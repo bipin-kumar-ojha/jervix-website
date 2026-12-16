@@ -3,9 +3,21 @@ import { industries } from "../../components/HomeSections/homeSectionData";
 import "./IndustriesPage.scss";
 
 const approach = [
-  { number: "01", title: "Understand your operations", text: "We learn how your teams, customers, data and existing systems work before recommending technology." },
-  { number: "02", title: "Design for industry reality", text: "We shape workflows around practical constraints, compliance needs, user expectations and growth priorities." },
-  { number: "03", title: "Build for measurable progress", text: "We deliver secure, scalable solutions that reduce friction and create clearer business outcomes." },
+  {
+    number: "01",
+    title: "Understand your operations",
+    text: "We learn how your teams, customers, data and existing systems work before recommending technology.",
+  },
+  {
+    number: "02",
+    title: "Design for industry reality",
+    text: "We shape workflows around practical constraints, compliance needs, user expectations and growth priorities.",
+  },
+  {
+    number: "03",
+    title: "Build for measurable progress",
+    text: "We deliver secure, scalable solutions that reduce friction and create clearer business outcomes.",
+  },
 ];
 
 export default function IndustriesPage() {
@@ -15,25 +27,55 @@ export default function IndustriesPage() {
         title="Industries We Serve | Jervix Technologies"
         description="Explore digital solutions built by Jervix Technologies for startups, ecommerce, finance, healthcare, education, real estate, logistics and professional services."
         canonicalUrl="https://www.jervix.com/industries"
-        ogImage="/assets/jervix-home-culture-trust-hero.png"
+        ogImage="https://www.jervix.com/assets/jervix-industries-hero.jpg"
       />
 
       <section className="industries-hero">
-        <div className="industries-shell industries-hero__grid">
-          <div className="industries-hero__copy">
-            <span className="industries-eyebrow">Industries</span>
-            <h1>Technology shaped around how your industry works</h1>
-            <p>We combine software engineering, AI and practical business thinking to create solutions that fit real workflows, customer expectations and growth goals.</p>
+        <div className="industries-hero__backdrop" aria-hidden="true">
+          <img
+            src="/assets/jervix-industries-hero.jpg"
+            alt=""
+            width={1344}
+            height={756}
+            loading="eager"
+            decoding="async"
+          />
+          <span className="industries-hero__scrim" />
+        </div>
+
+        <div className="industries-hero__inner">
+          <div className="industries-hero__content">
+            <span className="industries-pill">
+              <span className="industries-pill__dot" aria-hidden="true" />
+              Domain &amp; Industry Expertise
+            </span>
+            <h1>
+              Technology Shaped Around <span>How Your Industry Works</span>
+            </h1>
+            <p>
+              We combine software engineering, AI and practical business thinking to create
+              solutions that fit real workflows, customer expectations and growth goals.
+            </p>
             <div className="industries-hero__actions">
-              <a href="#industries-list">Explore industries</a>
-              <a href="#demo" data-request-demo>Discuss your requirement</a>
-            </div>
-          </div>
-          <div className="industries-hero__visual">
-            <img src="/assets/jervix-home-culture-trust-hero.png" alt="Jervix team planning digital solutions for different industries" />
-            <div className="industries-hero__note">
-              <strong>Industry-aware delivery</strong>
-              <span>Technology, workflows and growth aligned in one practical roadmap.</span>
+              <a href="#industries-list" className="industries-btn industries-btn--primary">
+                Explore Industries
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3.5 8h9M8.5 3.5 13 8l-4.5 4.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
+              <a
+                href="#demo"
+                className="industries-btn industries-btn--secondary"
+                data-request-demo
+              >
+                Discuss Your Requirement
+              </a>
             </div>
           </div>
         </div>
@@ -44,16 +86,25 @@ export default function IndustriesPage() {
           <header className="industries-heading">
             <span className="industries-eyebrow">Where we create value</span>
             <h2>Digital capabilities for ambitious organizations</h2>
-            <p>Every engagement begins with your operating context—not a one-size-fits-all technology package.</p>
+            <p>
+              Every engagement begins with your operating context—not a one-size-fits-all
+              technology package.
+            </p>
           </header>
           <div className="industries-grid">
             {industries.map((industry, index) => (
               <article className="industries-card" key={industry.title}>
-                <span className="industries-card__number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="industries-card__icon"><img src={industry.icon} alt="" /></span>
+                <span className="industries-card__number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="industries-card__icon">
+                  <img src={industry.icon} alt="" />
+                </span>
                 <h3>{industry.title}</h3>
                 <p>{industry.description}</p>
-                <a href="#demo" data-request-demo>Discuss a solution <span aria-hidden="true">→</span></a>
+                <a href="#demo" data-request-demo>
+                  Discuss a solution <span aria-hidden="true">→</span>
+                </a>
               </article>
             ))}
           </div>
@@ -84,7 +135,13 @@ export default function IndustriesPage() {
           <h2>Let&apos;s plan a solution around your business.</h2>
           <p>Tell us what is slowing your team down or where you want to grow next.</p>
         </div>
-        <a href="#demo" data-request-demo>Start a conversation</a>
+        <a
+          href="#demo"
+          className="industries-btn industries-btn--primary"
+          data-request-demo
+        >
+          Start a conversation
+        </a>
       </section>
     </main>
   );

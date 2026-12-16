@@ -92,7 +92,7 @@ export const privacyPolicyConfig: LegalDocumentConfig = {
       heading: "7. Your Rights & Privacy Contact",
       paragraphs: [
         "In accordance with applicable Indian data protection standards (including the Digital Personal Data Protection Act, 2023), you may request access to, correction of, or deletion of personal contact information you have submitted to us.",
-        "To submit a privacy or data request, email info@jervix.com with the subject line 'Privacy Request' or call +91 9507693321.",
+        "To submit a privacy or data request, email info@jervix.com with the subject line 'Privacy Request' or call +91-9507693321.",
       ],
     },
   ],
@@ -200,7 +200,7 @@ export const helpFaqs: HelpFaqItem[] = [
     category: "quotes",
     question: "How do I get a clear project plan and quotation?",
     answer:
-      "Click 'Get Quote' in the header, visit our Connect page, or message us directly on WhatsApp (+91 9507693321). Share your goals and preferred service, and we provide a structured plan, timeline, and transparent quotation within 24 hours.",
+      "Click 'Get Quote' in the header, visit our Connect page, or message us directly on WhatsApp (+91-9507693321). Share your goals and preferred service, and we provide a structured plan, timeline, and transparent quotation within 24 hours.",
   },
   {
     category: "quotes",

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { services } from "./homeSectionData";
 
 export default function ServicesSection() {
@@ -17,16 +18,16 @@ export default function ServicesSection() {
         {services.map((service) => (
           <article className="service-card" key={service.title}>
             <span className="service-card__icon">
-              <img src={service.icon} alt="" />
+              <img src={service.icon} alt={`${service.title} icon`} />
             </span>
             <div>
               <small>{service.kicker}</small>
-              <h3>{service.title}</h3>
+              <h3>
+                <Link to={service.href}>{service.title}</Link>
+              </h3>
               <p>{service.description}</p>
             </div>
-            <a href="#contact" data-request-demo>
-              Discuss this service
-            </a>
+            <Link to={service.href}>Explore {service.title}</Link>
           </article>
         ))}
       </div>

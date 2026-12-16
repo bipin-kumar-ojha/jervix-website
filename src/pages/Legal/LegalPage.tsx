@@ -75,7 +75,7 @@ export default function LegalPage({ doc }: { doc: LegalDocumentConfig }) {
                 <p>
                   Contact Jervix Technologies at{" "}
                   <a href="mailto:info@jervix.com">info@jervix.com</a> or call{" "}
-                  <a href="tel:+919507693321">+91 9507693321</a>.
+                  <a href="tel:+919507693321">+91-9507693321</a>.
                 </p>
               </div>
               <Link to="/connect" className="legal-btn">

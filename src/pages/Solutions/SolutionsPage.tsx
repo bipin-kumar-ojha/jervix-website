@@ -1,14 +1,15 @@
+import { useLocation } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
 import { siteUrl } from "../../data/services";
 import "./SolutionsPage.scss";
 
-const eyebrow = "Products";
-const title =
-  "Jervix One: Workforce, Project & Organization Management Platform";
+const eyebrow = "Flagship Platform · JervixOne";
+const title = "Jervix One";
+const titleHighlight = "Workforce & Organization OS";
 const description =
   "An all-in-one business operations platform designed to help teams structure departments, manage tasks, record activity, track attendance, and scale workflows.";
+const heroBackdrop = "/assets/jervix-solutions-hero.jpg";
 const heroImage = "/assets/jervix-one-product-hero.png";
-const heroImageAlt = "Jervix One platform interface showcase across devices";
 const primaryAction = "Request Product Demo";
 const secondaryAction = "Explore Product Fit";
 
@@ -89,8 +90,11 @@ const ctaText =
   "Our team can help you understand fit, implementation, and product possibilities.";
 
 export function SolutionsPage() {
-  const pageUrl = `${siteUrl}/solutions`;
-  const pageTitle = `${title} | Jervix Technologies`;
+  const { pathname } = useLocation();
+  const pagePath = pathname === "/jervixone" ? "/jervixone" : "/solutions";
+  const pageUrl = `${siteUrl}${pagePath}`;
+  const pageTitle = `${title}: ${titleHighlight} | Jervix Technologies`;
+  const pageOgImage = `${siteUrl}${heroBackdrop}`;
 
   return (
     <main className="sol">
@@ -98,7 +102,7 @@ export function SolutionsPage() {
         title={pageTitle}
         description={description}
         canonicalUrl={pageUrl}
-        ogImage={`${siteUrl}/assets/jervix-logo.png`}
+        ogImage={pageOgImage}
         schema={{
           "@context": "https://schema.org",
           "@type": "WebPage",
@@ -110,10 +114,27 @@ export function SolutionsPage() {
 
       {/* HERO */}
       <section className="sol-hero">
-        <div className="sol-shell sol-hero__grid">
-          <div className="sol-hero__copy">
-            <span className="sol-eyebrow">{eyebrow}</span>
-            <h1>{title}</h1>
+        <div className="sol-hero__backdrop" aria-hidden="true">
+          <img
+            src={heroBackdrop}
+            alt=""
+            width={1344}
+            height={756}
+            loading="eager"
+            decoding="async"
+          />
+          <span className="sol-hero__scrim" />
+        </div>
+
+        <div className="sol-hero__inner">
+          <div className="sol-hero__content">
+            <span className="sol-pill">
+              <span className="sol-pill__dot" aria-hidden="true" />
+              {eyebrow}
+            </span>
+            <h1>
+              {title}: <span>{titleHighlight}</span>
+            </h1>
             <p>{description}</p>
 
             <div className="sol-hero__actions">
@@ -123,8 +144,8 @@ export function SolutionsPage() {
                 data-product-enquiry="true"
               >
                 {primaryAction}
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3.5 8h9M8.5 3.5 13 8l-4.5 4.5" />
                 </svg>
               </a>
               <a
@@ -134,25 +155,6 @@ export function SolutionsPage() {
               >
                 {secondaryAction}
               </a>
-            </div>
-
-            <ul className="sol-hero__trust">
-              {stats.map((stat) => (
-                <li key={stat.label}>
-                  <strong>{stat.value}</strong>
-                  <span>{stat.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="sol-hero__visual">
-            <div className="sol-hero__frame">
-              <img src={heroImage} alt={heroImageAlt} />
-            </div>
-            <div className="sol-hero__badge">
-              <span className="sol-hero__badge-dot" aria-hidden="true" />
-              One connected operating layer
             </div>
           </div>
         </div>

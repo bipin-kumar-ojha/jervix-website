@@ -4,7 +4,7 @@ export const CONNECT_CONTACT = {
   company: "Jervix Technologies",
   tagline: "From Idea to Impact",
   website: "https://www.jervix.com",
-  phoneDisplay: "+91 9507693321",
+  phoneDisplay: "+91-9507693321",
   phoneHref: "tel:+919507693321",
   whatsappNumber: "919507693321",
   whatsappPrefill:
@@ -79,14 +79,14 @@ export const connectServices: ServiceItem[] = [
     icon: "web",
     title: "Websites and web apps",
     benefit: "Fast, mobile-ready websites and portals built to turn visitors into customers.",
-    href: "/services/web-development",
+    href: "/services/web-applications",
     linkLabel: "Explore web development",
   },
   {
     icon: "mobile",
     title: "Mobile apps",
     benefit: "Smooth Android and iOS apps built for your customers and field teams.",
-    href: "/services/mobile-app-development",
+    href: "/services/mobile-applications",
     linkLabel: "Explore mobile app development",
   },
   {
@@ -597,7 +597,7 @@ export const connectSchemas = [
             name: "Web & SaaS Application Development",
             description:
               "Custom React, Next.js, Angular, Node.js, Express, and MongoDB web applications and scalable multi-tenant SaaS platforms.",
-            url: `${siteUrl}/services/web-development`,
+            url: `${siteUrl}/services/web-applications`,
             areaServed: "India",
           },
         },

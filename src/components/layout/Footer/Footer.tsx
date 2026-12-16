@@ -17,10 +17,11 @@ const footerColumns = [
     title: "Services",
     links: [
       ["AI Development", "/services/ai-development"],
-      ["Custom Software", "/services/web-development"],
-      ["Web Applications", "/services/web-development"],
-      ["Mobile Applications", "/services/mobile-app-development"],
+      ["Custom Software", "/services/custom-software"],
+      ["Web Applications", "/services/web-applications"],
+      ["Mobile Applications", "/services/mobile-applications"],
       ["SaaS Development", "/services/saas-development"],
+      ["Cloud & Enterprise", "/services/cloud-enterprise"],
     ],
   },
   {
@@ -40,8 +41,8 @@ const contactDetails = [
   {
     icon: "phone",
     label: "Call Us",
-    value: "+91 9507693321",
-    href: "tel:+91 9507693321",
+    value: "+91-9507693321",
+    href: "tel:+919507693321",
   },
   {
     icon: "mail",
@@ -163,9 +164,9 @@ const Footer = () => (
               <ul>
                 {column.links.map(([label, href]) => (
                   <li key={label}>
-                    <a href={href}>
+                    <Link to={href}>
                       <span>{label}</span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

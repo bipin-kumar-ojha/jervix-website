@@ -12,15 +12,15 @@ export default function ServiceDetailPage() {
       <main className="services-page">
         <section className="services-page__hero">
           <div className="services-page__hero-inner">
-            <span className="services-page__badge">Service coming soon</span>
-            <h1>This service page is being prepared.</h1>
+            <span className="services-page__badge">Jervix Technologies Services</span>
+            <h1>Explore our specialized technology and digital growth services.</h1>
             <p>
-              The Services hub is live and the SaaS Development page is ready for
-              review. The remaining service pages will be generated after approval.
+              The requested service page was not found. Browse all 10 Jervix Technologies
+              software, AI, web, mobile, SaaS, cloud, and digital marketing capabilities below.
             </p>
             <div className="service-detail__actions">
               <Link to="/services" className="service-detail__button service-detail__button--primary">
-                Back to Services
+                View All Services
               </Link>
             </div>
           </div>
