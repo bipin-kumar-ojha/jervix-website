@@ -15,6 +15,7 @@ import {
   buildPartnerWelcomeMailtoUrl,
   createAdminPartner,
   getPartnersList,
+  normalizeWebsiteUrl,
   PARTNER_SERVICES,
   PARTNER_STATUSES,
   PARTNERSHIP_TYPES,
@@ -23,6 +24,7 @@ import {
   type PartnershipType,
   type PartnerStatus,
 } from "../../services/partnersApi";
+import PartnerDetailsModal from "./PartnerDetailsModal";
 import "./AdminPartnersPage.scss";
 
 const STATUS_LABELS: Record<PartnerStatus, string> = {
@@ -43,9 +45,28 @@ function buildWhatsAppDigits(phone: string): string {
   return digits;
 }
 
+function getInitials(name?: string): string {
+  if (!name) return "PT";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
+}
+
+function formatDate(iso?: string): string {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function AdminPartnersPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<AdminSession | null>(() => getAdminSession());
+  const [activeTab, setActiveTab] = useState<"directory" | "onboard">("directory");
 
   const [partners, setPartners] = useState<PartnerRecord[]>([]);
   const [loadingList, setLoadingList] = useState(true);
@@ -54,6 +75,7 @@ export default function AdminPartnersPage() {
   const [filterType, setFilterType] = useState<PartnershipType | "">("");
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [selectedPartner, setSelectedPartner] = useState<PartnerRecord | null>(null);
 
   const [editingPartnerId, setEditingPartnerId] = useState<string | null>(null);
   const [companyName, setCompanyName] = useState("");
@@ -135,6 +157,16 @@ export default function AdminPartnersPage() {
     return counts;
   }, [partners]);
 
+  const syncedSelectedPartner = useMemo(() => {
+    if (!selectedPartner) return null;
+    return partners.find((p) => p._id === selectedPartner._id) || selectedPartner;
+  }, [partners, selectedPartner]);
+
+  const editingPartnerRecord = useMemo(() => {
+    if (!editingPartnerId) return null;
+    return partners.find((p) => p._id === editingPartnerId) || null;
+  }, [editingPartnerId, partners]);
+
   const welcomeLink = useMemo(
     () =>
       buildPartnerWelcomeLink({
@@ -211,6 +243,12 @@ export default function AdminPartnersPage() {
     setFormError(null);
   };
 
+  const handleStartNewOnboarding = () => {
+    resetForm();
+    setActiveTab("onboard");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleLoadIntoForm = (partner: PartnerRecord) => {
     setEditingPartnerId(partner._id);
     setCompanyName(partner.companyName || "");
@@ -231,6 +269,7 @@ export default function AdminPartnersPage() {
     setCommissionTerms(partner.commissionTerms || "");
     setInternalNotes(partner.internalNotes || "");
     setFormError(null);
+    setActiveTab("onboard");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -255,7 +294,14 @@ export default function AdminPartnersPage() {
     const cleanEmail = businessEmail.trim();
     const cleanWhatsapp = whatsapp.trim();
 
-    if (!cleanCompany || !cleanWebsite || !cleanContact || !cleanRole || !cleanEmail || !cleanWhatsapp) {
+    if (
+      !cleanCompany ||
+      !cleanWebsite ||
+      !cleanContact ||
+      !cleanRole ||
+      !cleanEmail ||
+      !cleanWhatsapp
+    ) {
       setFormError("Please complete all required company and partner contact fields.");
       return;
     }
@@ -298,6 +344,7 @@ export default function AdminPartnersPage() {
           `Onboarded ${cleanCompany} with status "${STATUS_LABELS[status]}".`
         );
       }
+      setActiveTab("directory");
       window.setTimeout(() => setBannerMessage(null), 3200);
     } catch (err) {
       if (!getAdminSession()) {
@@ -312,6 +359,7 @@ export default function AdminPartnersPage() {
 
   const handleQuickStatusChange = async (partner: PartnerRecord, nextStatus: PartnerStatus) => {
     setUpdatingId(partner._id);
+    setListError(null);
     try {
       const updated = await updateAdminPartner(partner._id, { status: nextStatus });
       setPartners((prev) =>
@@ -356,33 +404,68 @@ export default function AdminPartnersPage() {
             <div className="admin-partners-hero__copy">
               <span className="admin-partners-hero__pill">
                 <span className="admin-partners-hero__dot" aria-hidden="true" />
-                Private Admin Console
+                Partner Workspace · Admin Console
               </span>
               <h1>
-                Partner <span>Onboarding Desk</span>
+                {activeTab === "directory" ? (
+                  <>
+                    Partner <span>Directory</span>
+                  </>
+                ) : editingPartnerId ? (
+                  <>
+                    Edit Partner <span>Profile</span>
+                  </>
+                ) : (
+                  <>
+                    Onboard New <span>Partner</span>
+                  </>
+                )}
               </h1>
               <p>
-                Manually onboard confirmed agencies, referral partners, and strategic tech firms
-                with status tracking, commission terms, and shareable welcome links.
+                {activeTab === "directory"
+                  ? "Click any partner row to inspect full onboarding details, NDA status, service capabilities, and commercial terms."
+                  : "Register a confirmed agency, referral advisor, or strategic partner and generate their welcome onboarding link."}
               </p>
             </div>
 
             <div className="admin-partners-hero__actions">
               <Link to="/dashboard" className="admin-partners-btn admin-partners-btn--ghost">
-                ← Admin Dashboard
-              </Link>
-              <Link to="/partners" className="admin-partners-btn admin-partners-btn--ghost">
-                Public /partners
+                ← Leads Dashboard
               </Link>
               <button
                 type="button"
                 className="admin-partners-btn admin-partners-btn--primary"
+                onClick={handleStartNewOnboarding}
+              >
+                + Onboard Partner
+              </button>
+              <button
+                type="button"
+                className="admin-partners-btn admin-partners-btn--ghost"
                 onClick={handleLogout}
               >
                 Log out
               </button>
             </div>
           </div>
+
+          <nav className="admin-partners-tabs" aria-label="Partner workspace views">
+            <button
+              type="button"
+              className={`admin-partners-tab${activeTab === "directory" ? " is-active" : ""}`}
+              onClick={() => setActiveTab("directory")}
+            >
+              <span>Partner Directory</span>
+              <span className="admin-partners-tab__count">{partners.length}</span>
+            </button>
+            <button
+              type="button"
+              className={`admin-partners-tab${activeTab === "onboard" ? " is-active" : ""}`}
+              onClick={() => setActiveTab("onboard")}
+            >
+              <span>{editingPartnerId ? "Edit Partner" : "Manual Onboarding & Welcome Kit"}</span>
+            </button>
+          </nav>
         </div>
       </section>
 
@@ -391,12 +474,12 @@ export default function AdminPartnersPage() {
           <article className="admin-kpi">
             <span>Total Partners</span>
             <strong>{kpis.total}</strong>
-            <small>All registered profiles</small>
+            <small>Registered partner accounts</small>
           </article>
           <article className="admin-kpi admin-kpi--amber">
             <span>Pending Review</span>
             <strong>{kpis.pending_review}</strong>
-            <small>Awaiting NDA or call</small>
+            <small>Awaiting NDA or alignment call</small>
           </article>
           <article className="admin-kpi admin-kpi--blue">
             <span>Approved</span>
@@ -406,7 +489,7 @@ export default function AdminPartnersPage() {
           <article className="admin-kpi admin-kpi--green">
             <span>Active Partners</span>
             <strong>{kpis.active}</strong>
-            <small>Live delivery / referrals</small>
+            <small>Live delivery &amp; referrals</small>
           </article>
         </section>
 
@@ -416,464 +499,630 @@ export default function AdminPartnersPage() {
           </div>
         )}
 
-        <div className="admin-partners__grid">
-          <section className="admin-partners-card" aria-labelledby="admin-partner-form-heading">
-            <div className="admin-partners-card__head">
-              <div>
-                <h2 id="admin-partner-form-heading">
-                  {editingPartnerId ? "Update Confirmed Partner" : "Onboard Confirmed Partner"}
-                </h2>
-                <p>
-                  Configure partner status, commercial markup/commission terms, and internal vetting
-                  notes.
-                </p>
+        {activeTab === "directory" ? (
+          <section className="admin-partners-card admin-partners-roster" aria-label="Partner directory">
+            <div className="admin-partners-roster__header">
+              <div className="admin-partners-tabs-pills" role="tablist" aria-label="Filter by partner status">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filterStatus === ""}
+                  className={`ap-filter-pill${filterStatus === "" ? " is-active" : ""}`}
+                  onClick={() => setFilterStatus("")}
+                >
+                  All partners
+                </button>
+                {PARTNER_STATUSES.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    role="tab"
+                    aria-selected={filterStatus === st}
+                    className={`ap-filter-pill${filterStatus === st ? " is-active" : ""}`}
+                    onClick={() => setFilterStatus(st)}
+                  >
+                    {STATUS_LABELS[st]}
+                  </button>
+                ))}
               </div>
-              {editingPartnerId && (
+
+              <div className="admin-partners-toolbar">
+                <div className="admin-partners-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <input
+                    type="search"
+                    aria-label="Search partners"
+                    placeholder="Search company, contact, email, or WhatsApp..."
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                  />
+                </div>
+
+                <select
+                  aria-label="Filter partners by partnership model"
+                  value={filterType}
+                  onChange={(e) => setFilterType(e.target.value as PartnershipType | "")}
+                >
+                  <option value="">All partnership models</option>
+                  {PARTNERSHIP_TYPES.map((typeOpt) => (
+                    <option key={typeOpt} value={typeOpt}>
+                      {typeOpt}
+                    </option>
+                  ))}
+                </select>
+
                 <button
                   type="button"
                   className="admin-partners-btn admin-partners-btn--outline"
-                  onClick={resetForm}
+                  onClick={fetchPartners}
+                  disabled={loadingList}
                 >
-                  + New Partner
+                  {loadingList ? "Refreshing..." : "Refresh"}
                 </button>
-              )}
+              </div>
             </div>
 
-            <form className="admin-partners-form" onSubmit={handleSubmit} noValidate>
-              <div className="admin-partners-form__row">
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-company">
-                    Company Name <span>*</span>
-                  </label>
-                  <input
-                    id="ap-company"
-                    type="text"
-                    placeholder="e.g. Apex Digital Studio"
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-website">
-                    Website URL <span>*</span>
-                  </label>
-                  <input
-                    id="ap-website"
-                    type="url"
-                    placeholder="https://apexdigital.example"
-                    value={websiteUrl}
-                    onChange={(e) => setWebsiteUrl(e.target.value)}
-                    required
-                  />
-                </div>
+            {listError && (
+              <div className="admin-partners-notice admin-partners-notice--error" role="alert">
+                <span>{listError}</span>
               </div>
+            )}
 
-              <div className="admin-partners-form__row">
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-contact">
-                    Contact Person Name <span>*</span>
-                  </label>
-                  <input
-                    id="ap-contact"
-                    type="text"
-                    placeholder="e.g. Siddharth Rao"
-                    value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-role">
-                    Role <span>*</span>
-                  </label>
-                  <input
-                    id="ap-role"
-                    type="text"
-                    placeholder="e.g. Founder & Managing Partner"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    required
-                  />
-                </div>
+            {loadingList ? (
+              <div className="admin-partners-empty">
+                <div className="ap-spinner" aria-hidden="true" />
+                <p>Loading partner directory...</p>
               </div>
-
-              <div className="admin-partners-form__row">
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-email">
-                    Business Email <span>*</span>
-                  </label>
-                  <input
-                    id="ap-email"
-                    type="email"
-                    placeholder="partner@company.com"
-                    value={businessEmail}
-                    onChange={(e) => setBusinessEmail(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-whatsapp">
-                    WhatsApp Number <span>*</span>
-                  </label>
-                  <input
-                    id="ap-whatsapp"
-                    type="tel"
-                    placeholder="+91 98XXXXXXXX"
-                    value={whatsapp}
-                    onChange={(e) => setWhatsapp(e.target.value)}
-                    required
-                  />
-                </div>
+            ) : partners.length === 0 ? (
+              <div className="admin-partners-empty">
+                <h3>No partners found</h3>
+                <p>
+                  {filterStatus || filterType || debouncedSearch
+                    ? "Try clearing your search or status/model filters."
+                    : "Partner registrations and manually onboarded records will appear here."}
+                </p>
               </div>
+            ) : (
+              <>
+                <div className="admin-partners-table-wrap">
+                  <table className="admin-partners-table">
+                    <thead>
+                      <tr>
+                        <th>Partner Organization</th>
+                        <th>Contact</th>
+                        <th>Model &amp; Capabilities</th>
+                        <th>Status</th>
+                        <th>Added</th>
+                        <th className="is-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {partners.map((partner) => {
+                        const rowLink = buildPartnerWelcomeLink({
+                          companyName: partner.companyName,
+                          websiteUrl: partner.websiteUrl,
+                          contactName: partner.contactName,
+                          businessEmail: partner.businessEmail,
+                          partnershipType: partner.partnershipType,
+                          serviceInterests: partner.serviceInterests,
+                          commissionTerms: partner.commissionTerms,
+                        });
+                        const cleanSite = normalizeWebsiteUrl(partner.websiteUrl || "");
 
-              <div className="admin-partners-form__row">
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-type">
-                    Partnership Type <span>*</span>
-                  </label>
-                  <select
-                    id="ap-type"
-                    value={partnershipType}
-                    onChange={(e) => setPartnershipType(e.target.value as PartnershipType)}
-                  >
-                    {PARTNERSHIP_TYPES.map((typeOption) => (
-                      <option key={typeOption} value={typeOption}>
-                        {typeOption}
-                      </option>
-                    ))}
-                  </select>
+                        return (
+                          <tr
+                            key={partner._id}
+                            className="is-clickable"
+                            onClick={() => setSelectedPartner(partner)}
+                          >
+                            <td>
+                              <div className="ap-identity">
+                                <span className="ap-avatar" aria-hidden="true">
+                                  {getInitials(partner.companyName)}
+                                </span>
+                                <div className="ap-identity__text">
+                                  <button
+                                    type="button"
+                                    className="ap-name-btn"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedPartner(partner);
+                                    }}
+                                  >
+                                    <strong>{partner.companyName}</strong>
+                                  </button>
+                                  <span>{cleanSite || "—"}</span>
+                                </div>
+                              </div>
+                            </td>
+                            <td>
+                              <div className="ap-contact-cell">
+                                <strong>{partner.contactName}</strong>
+                                <span>{partner.role}</span>
+                                <small>{partner.businessEmail}</small>
+                              </div>
+                            </td>
+                            <td>
+                              <span className="admin-partners-badge">{partner.partnershipType}</span>
+                              <div className="admin-partners-table__sub">
+                                {partner.serviceInterests?.slice(0, 3).join(" · ") || "—"}
+                                {(partner.serviceInterests?.length || 0) > 3
+                                  ? ` +${partner.serviceInterests.length - 3}`
+                                  : ""}
+                              </div>
+                            </td>
+                            <td onClick={(e) => e.stopPropagation()}>
+                              <select
+                                aria-label={`Change status for ${partner.companyName}`}
+                                className={`admin-partners-status is-${partner.status || "pending_review"}`}
+                                value={partner.status || "pending_review"}
+                                disabled={updatingId === partner._id}
+                                onChange={(e) =>
+                                  handleQuickStatusChange(partner, e.target.value as PartnerStatus)
+                                }
+                              >
+                                {PARTNER_STATUSES.map((st) => (
+                                  <option key={st} value={st}>
+                                    {STATUS_LABELS[st]}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="ap-date-cell">{formatDate(partner.createdAt)}</td>
+                            <td className="is-right" onClick={(e) => e.stopPropagation()}>
+                              <div className="admin-partners-table__actions">
+                                <button
+                                  type="button"
+                                  className="is-primary"
+                                  onClick={() => setSelectedPartner(partner)}
+                                >
+                                  View Details
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleLoadIntoForm(partner)}
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyText(rowLink, `row-${partner._id}`)}
+                                >
+                                  {copiedKey === `row-${partner._id}` ? "Copied ✓" : "Link"}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
 
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-status">
-                    Onboarding Status <span>*</span>
-                  </label>
-                  <select
-                    id="ap-status"
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as PartnerStatus)}
-                  >
-                    {PARTNER_STATUSES.map((st) => (
-                      <option key={st} value={st}>
-                        {STATUS_LABELS[st]} ({st})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <fieldset className="admin-partners-fieldset">
-                <legend>
-                  Service Interest <span>*</span>
-                </legend>
-                <div className="admin-partners-services">
-                  {PARTNER_SERVICES.map((service) => {
-                    const selected = serviceInterests.includes(service);
-                    return (
-                      <label
-                        key={service}
-                        className={`admin-partners-chip${selected ? " is-selected" : ""}`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selected}
-                          onChange={() => toggleService(service)}
-                        />
-                        <span>{service}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </fieldset>
-
-              <div className="admin-partners-field">
-                <label htmlFor="ap-terms">Commission / Markup Terms</label>
-                <input
-                  id="ap-terms"
-                  type="text"
-                  placeholder="e.g. 15% referral commission or 20% white-label margin"
-                  value={commissionTerms}
-                  onChange={(e) => setCommissionTerms(e.target.value)}
-                />
-                <div className="admin-partners-presets">
-                  {COMMISSION_PRESETS.map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setCommissionTerms(preset)}
+                <div className="ap-mobile-cards">
+                  {partners.map((partner) => (
+                    <article
+                      className="ap-mcard"
+                      key={partner._id}
+                      onClick={() => setSelectedPartner(partner)}
                     >
-                      {preset}
-                    </button>
+                      <div className="ap-mcard__top">
+                        <div className="ap-identity">
+                          <span className="ap-avatar" aria-hidden="true">
+                            {getInitials(partner.companyName)}
+                          </span>
+                          <div className="ap-identity__text">
+                            <strong>{partner.companyName}</strong>
+                            <span>
+                              {partner.contactName} · {partner.role}
+                            </span>
+                          </div>
+                        </div>
+                        <span
+                          className={`admin-partners-status is-${partner.status || "pending_review"}`}
+                        >
+                          {STATUS_LABELS[partner.status] || "Pending Review"}
+                        </span>
+                      </div>
+
+                      <div className="ap-mcard__meta">
+                        <span>{partner.partnershipType}</span>
+                        <span>{partner.serviceInterests?.join(", ") || "—"}</span>
+                      </div>
+
+                      <div
+                        className="ap-mcard__foot"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <select
+                          aria-label={`Change status for ${partner.companyName}`}
+                          value={partner.status || "pending_review"}
+                          disabled={updatingId === partner._id}
+                          onChange={(e) =>
+                            handleQuickStatusChange(partner, e.target.value as PartnerStatus)
+                          }
+                        >
+                          {PARTNER_STATUSES.map((st) => (
+                            <option key={st} value={st}>
+                              {STATUS_LABELS[st]}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="ap-mcard__btns">
+                          <button
+                            type="button"
+                            className="is-edit"
+                            onClick={() => handleLoadIntoForm(partner)}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPartner(partner)}
+                          >
+                            View Details
+                          </button>
+                        </div>
+                      </div>
+                    </article>
                   ))}
                 </div>
+              </>
+            )}
+          </section>
+        ) : (
+          <div className="admin-partners__grid">
+            <section className="admin-partners-card" aria-labelledby="admin-partner-form-heading">
+              <div className="admin-partners-card__head">
+                <div>
+                  <h2 id="admin-partner-form-heading">
+                    {editingPartnerId ? "Update Partner Profile" : "Onboard Confirmed Partner"}
+                  </h2>
+                  <p>
+                    Configure partner status, commercial markup/commission terms, and internal
+                    vetting notes.
+                  </p>
+                </div>
+                {editingPartnerId && (
+                  <div className="admin-partners-card__head-actions">
+                    {editingPartnerRecord && (
+                      <button
+                        type="button"
+                        className="admin-partners-btn admin-partners-btn--soft"
+                        onClick={() => setSelectedPartner(editingPartnerRecord)}
+                      >
+                        View Details
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="admin-partners-btn admin-partners-btn--outline"
+                      onClick={resetForm}
+                    >
+                      + Reset for New Partner
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <div className="admin-partners-form__row">
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-notes">Partner Notes (Shared / Optional)</label>
-                  <textarea
-                    id="ap-notes"
-                    rows={3}
-                    placeholder="Scope focus, initial pilot requirement, or timezone preferences..."
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                  />
+              <form className="admin-partners-form" onSubmit={handleSubmit} noValidate>
+                <div className="admin-partners-form__row">
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-company">
+                      Company Name <span>*</span>
+                    </label>
+                    <input
+                      id="ap-company"
+                      type="text"
+                      placeholder="e.g. Apex Digital Studio"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-website">
+                      Website URL <span>*</span>
+                    </label>
+                    <input
+                      id="ap-website"
+                      type="url"
+                      placeholder="https://apexdigital.example"
+                      value={websiteUrl}
+                      onChange={(e) => setWebsiteUrl(e.target.value)}
+                      required
+                    />
+                  </div>
                 </div>
-                <div className="admin-partners-field">
-                  <label htmlFor="ap-internal-notes">Internal Admin Notes (Private)</label>
-                  <textarea
-                    id="ap-internal-notes"
-                    rows={3}
-                    placeholder="NDA execution date, commercial approval summary, billing contacts..."
-                    value={internalNotes}
-                    onChange={(e) => setInternalNotes(e.target.value)}
-                  />
+
+                <div className="admin-partners-form__row">
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-contact">
+                      Contact Person Name <span>*</span>
+                    </label>
+                    <input
+                      id="ap-contact"
+                      type="text"
+                      placeholder="e.g. Siddharth Rao"
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-role">
+                      Role <span>*</span>
+                    </label>
+                    <input
+                      id="ap-role"
+                      type="text"
+                      placeholder="e.g. Founder & Managing Partner"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      required
+                    />
+                  </div>
                 </div>
+
+                <div className="admin-partners-form__row">
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-email">
+                      Business Email <span>*</span>
+                    </label>
+                    <input
+                      id="ap-email"
+                      type="email"
+                      placeholder="partner@company.com"
+                      value={businessEmail}
+                      onChange={(e) => setBusinessEmail(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-whatsapp">
+                      WhatsApp Number <span>*</span>
+                    </label>
+                    <input
+                      id="ap-whatsapp"
+                      type="tel"
+                      placeholder="+91 98XXXXXXXX"
+                      value={whatsapp}
+                      onChange={(e) => setWhatsapp(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="admin-partners-form__row">
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-type">
+                      Partnership Type <span>*</span>
+                    </label>
+                    <select
+                      id="ap-type"
+                      value={partnershipType}
+                      onChange={(e) => setPartnershipType(e.target.value as PartnershipType)}
+                    >
+                      {PARTNERSHIP_TYPES.map((typeOption) => (
+                        <option key={typeOption} value={typeOption}>
+                          {typeOption}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-status">
+                      Onboarding Status <span>*</span>
+                    </label>
+                    <select
+                      id="ap-status"
+                      value={status}
+                      onChange={(e) => setStatus(e.target.value as PartnerStatus)}
+                    >
+                      {PARTNER_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {STATUS_LABELS[st]} ({st})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <fieldset className="admin-partners-fieldset">
+                  <legend>
+                    Service Interest <span>*</span>
+                  </legend>
+                  <div className="admin-partners-services">
+                    {PARTNER_SERVICES.map((service) => {
+                      const selected = serviceInterests.includes(service);
+                      return (
+                        <label
+                          key={service}
+                          className={`admin-partners-chip${selected ? " is-selected" : ""}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={() => toggleService(service)}
+                          />
+                          <span>{service}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <div className="admin-partners-field">
+                  <label htmlFor="ap-terms">Commission / Markup Terms</label>
+                  <input
+                    id="ap-terms"
+                    type="text"
+                    placeholder="e.g. 15% referral commission or 20% white-label margin"
+                    value={commissionTerms}
+                    onChange={(e) => setCommissionTerms(e.target.value)}
+                  />
+                  <div className="admin-partners-presets">
+                    {COMMISSION_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setCommissionTerms(preset)}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="admin-partners-form__row">
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-notes">Partner Notes (Shared / Optional)</label>
+                    <textarea
+                      id="ap-notes"
+                      rows={3}
+                      placeholder="Scope focus, initial pilot requirement, or timezone preferences..."
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                    />
+                  </div>
+                  <div className="admin-partners-field">
+                    <label htmlFor="ap-internal-notes">Internal Admin Notes (Private)</label>
+                    <textarea
+                      id="ap-internal-notes"
+                      rows={3}
+                      placeholder="NDA execution date, commercial approval summary, billing contacts..."
+                      value={internalNotes}
+                      onChange={(e) => setInternalNotes(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <label className="admin-partners-check">
+                  <input
+                    type="checkbox"
+                    checked={ndaAccepted}
+                    onChange={(e) => setNdaAccepted(e.target.checked)}
+                  />
+                  <span>Mutual NDA &amp; Confidentiality terms acknowledged / on file</span>
+                </label>
+
+                {formError && (
+                  <p className="admin-partners-notice admin-partners-notice--error" role="alert">
+                    {formError}
+                  </p>
+                )}
+
+                <div className="admin-partners-form__submit-row">
+                  <button
+                    type="submit"
+                    className="admin-partners-btn admin-partners-btn--navy"
+                    disabled={submitting}
+                  >
+                    {submitting
+                      ? "Saving Partner..."
+                      : editingPartnerId
+                        ? "Save Partner Changes"
+                        : "Save & Onboard Partner"}
+                  </button>
+                  {editingPartnerRecord && (
+                    <button
+                      type="button"
+                      className="admin-partners-btn admin-partners-btn--soft"
+                      onClick={() => setSelectedPartner(editingPartnerRecord)}
+                    >
+                      View Details
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="admin-partners-btn admin-partners-btn--outline"
+                    onClick={() => setActiveTab("directory")}
+                  >
+                    Back to Directory
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <aside className="admin-partners-share-card" aria-label="Welcome onboarding share tools">
+              <span className="admin-partners-share-card__eyebrow">Partner Welcome Kit</span>
+              <h3>Share Pre-Filled Onboarding Link</h3>
+              <p>
+                Send a customized <code>/partners</code> welcome URL or pre-filled email invite
+                directly to <strong>{contactName.trim() || "your partner contact"}</strong>.
+              </p>
+
+              <div className="admin-partners-share-card__link-box">
+                <label htmlFor="welcome-url-preview">Pre-filled Onboarding URL</label>
+                <input id="welcome-url-preview" type="text" readOnly value={welcomeLink} />
               </div>
 
-              <label className="admin-partners-check">
-                <input
-                  type="checkbox"
-                  checked={ndaAccepted}
-                  onChange={(e) => setNdaAccepted(e.target.checked)}
-                />
-                <span>Mutual NDA &amp; Confidentiality terms acknowledged / on file</span>
-              </label>
-
-              {formError && (
-                <p className="admin-partners-notice admin-partners-notice--error" role="alert">
-                  {formError}
-                </p>
-              )}
-
-              <div className="admin-partners-form__submit-row">
-                <button
-                  type="submit"
-                  className="admin-partners-btn admin-partners-btn--navy"
-                  disabled={submitting}
-                >
-                  {submitting
-                    ? "Saving Partner..."
-                    : editingPartnerId
-                      ? "Save Partner Changes"
-                      : "Save & Onboard Partner"}
-                </button>
+              <div className="admin-partners-share-card__actions">
                 <button
                   type="button"
-                  className="admin-partners-btn admin-partners-btn--outline"
-                  onClick={resetForm}
+                  className="admin-partners-btn admin-partners-btn--navy"
+                  onClick={() => handleCopyText(welcomeLink, "link")}
                 >
-                  Clear Form
+                  {copiedKey === "link" ? "Copied Welcome Link ✓" : "Copy Welcome Onboarding Link"}
                 </button>
-              </div>
-            </form>
-          </section>
 
-          <aside className="admin-partners-share-card" aria-label="Welcome onboarding share tools">
-            <span className="admin-partners-share-card__eyebrow">Partner Welcome Kit</span>
-            <h3>Share Pre-Filled Onboarding Link</h3>
-            <p>
-              Send a customized <code>/partners</code> welcome URL or pre-filled email invite
-              directly to <strong>{contactName.trim() || "your partner contact"}</strong>.
-            </p>
-
-            <div className="admin-partners-share-card__link-box">
-              <label htmlFor="welcome-url-preview">Pre-filled Onboarding URL</label>
-              <input id="welcome-url-preview" type="text" readOnly value={welcomeLink} />
-            </div>
-
-            <div className="admin-partners-share-card__actions">
-              <button
-                type="button"
-                className="admin-partners-btn admin-partners-btn--navy"
-                onClick={() => handleCopyText(welcomeLink, "link")}
-              >
-                {copiedKey === "link" ? "Copied Welcome Link ✓" : "Copy Welcome Onboarding Link"}
-              </button>
-
-              <a
-                href={welcomeMailtoUrl}
-                className="admin-partners-btn admin-partners-btn--outline"
-              >
-                Open Pre-filled Welcome Email
-              </a>
-
-              {shareWhatsAppUrl && (
                 <a
-                  href={shareWhatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="admin-partners-btn admin-partners-btn--whatsapp"
+                  href={welcomeMailtoUrl}
+                  className="admin-partners-btn admin-partners-btn--outline"
                 >
-                  Send Welcome via WhatsApp
+                  Open Pre-filled Welcome Email
                 </a>
-              )}
-            </div>
 
-            <div className="admin-partners-share-card__summary">
-              <div>
-                <span>Target Status</span>
-                <strong>{STATUS_LABELS[status]}</strong>
+                {shareWhatsAppUrl && (
+                  <a
+                    href={shareWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="admin-partners-btn admin-partners-btn--whatsapp"
+                  >
+                    Send Welcome via WhatsApp
+                  </a>
+                )}
               </div>
-              <div>
-                <span>Model</span>
-                <strong>{partnershipType}</strong>
-              </div>
-              <div>
-                <span>Commercial Terms</span>
-                <strong>{commissionTerms.trim() || "Not specified yet"}</strong>
-              </div>
-            </div>
-          </aside>
-        </div>
 
-        <section className="admin-partners-card admin-partners-roster" aria-label="Partner directory">
-          <div className="admin-partners-card__head">
-            <div>
-              <h2>Partner Directory ({partners.length})</h2>
-              <p>Review incoming partner applications and manually onboarded partners.</p>
-            </div>
-            <button
-              type="button"
-              className="admin-partners-btn admin-partners-btn--outline"
-              onClick={fetchPartners}
-              disabled={loadingList}
-            >
-              {loadingList ? "Refreshing..." : "Refresh Directory"}
-            </button>
+              <div className="admin-partners-share-card__summary">
+                <div>
+                  <span>Target Status</span>
+                  <strong>{STATUS_LABELS[status]}</strong>
+                </div>
+                <div>
+                  <span>Model</span>
+                  <strong>{partnershipType}</strong>
+                </div>
+                <div>
+                  <span>Commercial Terms</span>
+                  <strong>{commissionTerms.trim() || "Not specified yet"}</strong>
+                </div>
+              </div>
+            </aside>
           </div>
-
-          <div className="admin-partners-toolbar">
-            <input
-              type="search"
-              aria-label="Search partners"
-              placeholder="Search company, contact, email, or WhatsApp..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-            <select
-              aria-label="Filter partners by status"
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value as PartnerStatus | "")}
-            >
-              <option value="">All statuses</option>
-              {PARTNER_STATUSES.map((st) => (
-                <option key={st} value={st}>
-                  {STATUS_LABELS[st]}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Filter partners by partnership type"
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value as PartnershipType | "")}
-            >
-              <option value="">All partnership models</option>
-              {PARTNERSHIP_TYPES.map((typeOpt) => (
-                <option key={typeOpt} value={typeOpt}>
-                  {typeOpt}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {listError && (
-            <div className="admin-partners-notice admin-partners-notice--error" role="alert">
-              <span>{listError}</span>
-            </div>
-          )}
-
-          {loadingList ? (
-            <p className="admin-partners-empty">Loading partners...</p>
-          ) : partners.length === 0 ? (
-            <p className="admin-partners-empty">
-              No partner records loaded yet. Submit the onboarding form above or apply via{" "}
-              <Link to="/partners">/partners</Link>.
-            </p>
-          ) : (
-            <div className="admin-partners-table-wrap">
-              <table className="admin-partners-table">
-                <thead>
-                  <tr>
-                    <th>Company &amp; Contact</th>
-                    <th>Model &amp; Services</th>
-                    <th>Commercial Terms</th>
-                    <th>Status</th>
-                    <th className="is-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {partners.map((partner) => {
-                    const rowLink = buildPartnerWelcomeLink({
-                      companyName: partner.companyName,
-                      websiteUrl: partner.websiteUrl,
-                      contactName: partner.contactName,
-                      businessEmail: partner.businessEmail,
-                      partnershipType: partner.partnershipType,
-                      serviceInterests: partner.serviceInterests,
-                      commissionTerms: partner.commissionTerms,
-                    });
-                    return (
-                      <tr key={partner._id}>
-                        <td>
-                          <strong>{partner.companyName}</strong>
-                          <div className="admin-partners-table__sub">
-                            {partner.contactName} · {partner.role}
-                          </div>
-                          <div className="admin-partners-table__sub">
-                            {partner.businessEmail} · {partner.whatsapp}
-                          </div>
-                        </td>
-                        <td>
-                          <span className="admin-partners-badge">{partner.partnershipType}</span>
-                          <div className="admin-partners-table__sub">
-                            {partner.serviceInterests?.join(", ") || "—"}
-                          </div>
-                        </td>
-                        <td>{partner.commissionTerms || "—"}</td>
-                        <td>
-                          <select
-                            aria-label={`Change status for ${partner.companyName}`}
-                            className={`admin-partners-status is-${partner.status || "pending_review"}`}
-                            value={partner.status || "pending_review"}
-                            disabled={updatingId === partner._id}
-                            onChange={(e) =>
-                              handleQuickStatusChange(partner, e.target.value as PartnerStatus)
-                            }
-                          >
-                            {PARTNER_STATUSES.map((st) => (
-                              <option key={st} value={st}>
-                                {STATUS_LABELS[st]}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="is-right">
-                          <div className="admin-partners-table__actions">
-                            <button
-                              type="button"
-                              onClick={() => handleLoadIntoForm(partner)}
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyText(rowLink, `row-${partner._id}`)}
-                            >
-                              {copiedKey === `row-${partner._id}` ? "Copied ✓" : "Copy Link"}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+        )}
       </div>
+
+      <PartnerDetailsModal
+        partner={syncedSelectedPartner}
+        updatingStatus={Boolean(syncedSelectedPartner && updatingId === syncedSelectedPartner._id)}
+        copiedLink={Boolean(
+          syncedSelectedPartner && copiedKey === `modal-${syncedSelectedPartner._id}`
+        )}
+        onClose={() => setSelectedPartner(null)}
+        onStatusChange={handleQuickStatusChange}
+        onCopyWelcomeLink={(link) => {
+          if (syncedSelectedPartner) {
+            handleCopyText(link, `modal-${syncedSelectedPartner._id}`);
+          }
+        }}
+        onEdit={handleLoadIntoForm}
+      />
     </main>
   );
 }
