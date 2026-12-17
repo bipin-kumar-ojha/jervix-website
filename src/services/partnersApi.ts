@@ -57,8 +57,7 @@ export interface PublicPartnerSubmitResult {
   errorMessage?: string;
 }
 
-const CANDIDATE_PREFIXES = ["/api/v1/partners", "/api/partners"];
-let cachedPrefix: string | null = null;
+const PARTNERS_ENDPOINT_PREFIX = "/api/v1/partners";
 
 function resolvePublicApiOrigin(): string {
   const configured =
@@ -208,46 +207,36 @@ export async function submitPublicPartnerRegistration(
   };
 
   const whatsappUrl = buildPartnerAdminWhatsAppUrl(normalizedPayload);
-  const apiBase = resolvePublicApiOrigin();
-  const rootBase = apiBase.replace(/\/api\/v1$/, "");
-  const endpoints = [`${apiBase}/partners`, `${rootBase}/api/partners`];
+  const endpoint = `${resolvePublicApiOrigin()}/partners`;
 
   let savedToDatabase = false;
   let partner: PartnerRecord | null = null;
   let validationError: string | undefined;
   let errorMessage: string | undefined;
 
-  for (const endpoint of endpoints) {
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(normalizedPayload),
-        signal: controller.signal,
-      });
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(normalizedPayload),
+      signal: controller.signal,
+    });
 
-      const body = (await response.json().catch(() => null)) as
-        | {
-            data?: PartnerRecord;
-            partner?: PartnerRecord;
-            message?: string;
-            errors?: Array<{ msg?: string }>;
-          }
-        | null;
+    const body = (await response.json().catch(() => null)) as
+      | {
+          data?: PartnerRecord;
+          partner?: PartnerRecord;
+          message?: string;
+          errors?: Array<{ msg?: string }>;
+        }
+      | null;
 
-      if (response.ok) {
-        savedToDatabase = true;
-        partner = body?.data || body?.partner || null;
-        break;
-      }
-
-      if (response.status === 404 || response.status === 405) {
-        errorMessage = body?.message || `Endpoint ${endpoint} unavailable`;
-        continue;
-      }
-
+    if (response.ok) {
+      savedToDatabase = true;
+      partner = body?.data || body?.partner || null;
+    } else {
       const firstValidationMsg = Array.isArray(body?.errors) ? body?.errors[0]?.msg : undefined;
       const resolvedMsg =
         firstValidationMsg || body?.message || `Server returned ${response.status}`;
@@ -256,12 +245,11 @@ export async function submitPublicPartnerRegistration(
         validationError = resolvedMsg;
       }
       errorMessage = resolvedMsg;
-      break;
-    } catch (err) {
-      errorMessage = err instanceof Error ? err.message : "Network error";
-    } finally {
-      window.clearTimeout(timeoutId);
     }
+  } catch (err) {
+    errorMessage = err instanceof Error ? err.message : "Network error";
+  } finally {
+    window.clearTimeout(timeoutId);
   }
 
   if (validationError) {
@@ -301,43 +289,24 @@ export async function getPartnersList(
   if (filters.search && filters.search.trim()) query.set("search", filters.search.trim());
   const qs = query.toString() ? `?${query.toString()}` : "";
 
-  const prefixes = cachedPrefix
-    ? [cachedPrefix, ...CANDIDATE_PREFIXES.filter((p) => p !== cachedPrefix)]
-    : CANDIDATE_PREFIXES;
-
-  let lastError = "Unable to load partners list from https://api.jervix.com.";
-
-  for (const prefix of prefixes) {
-    const allRes = await authorizedRequest(`${prefix}/all${qs}`);
-    const res =
-      allRes.status === 404 || allRes.status === 405
-        ? await authorizedRequest(`${prefix}${qs}`)
-        : allRes;
-
-    if (res.ok) {
-      cachedPrefix = prefix;
-      const payload = res.data;
-      const nested =
-        payload.data && !Array.isArray(payload.data) && typeof payload.data === "object"
-          ? (payload.data as Record<string, unknown>)
-          : null;
-      const candidate =
-        (Array.isArray(payload.data) && payload.data) ||
-        (Array.isArray(payload.partners) && payload.partners) ||
-        (Array.isArray(payload.items) && payload.items) ||
-        (Array.isArray(nested?.partners) && nested.partners) ||
-        (Array.isArray(nested?.data) && nested.data) ||
-        [];
-      return candidate as PartnerRecord[];
-    }
-    if (res.status === 404 || res.status === 405) {
-      lastError = res.errorMessage || `Endpoint ${prefix} returned ${res.status}`;
-      continue;
-    }
+  const res = await authorizedRequest(`${PARTNERS_ENDPOINT_PREFIX}/all${qs}`);
+  if (!res.ok) {
     throw new Error(res.errorMessage || "Failed to load partners.");
   }
 
-  throw new Error(lastError);
+  const payload = res.data;
+  const nested =
+    payload.data && !Array.isArray(payload.data) && typeof payload.data === "object"
+      ? (payload.data as Record<string, unknown>)
+      : null;
+  const candidate =
+    (Array.isArray(payload.data) && payload.data) ||
+    (Array.isArray(payload.partners) && payload.partners) ||
+    (Array.isArray(payload.items) && payload.items) ||
+    (Array.isArray(nested?.partners) && nested.partners) ||
+    (Array.isArray(nested?.data) && nested.data) ||
+    [];
+  return candidate as PartnerRecord[];
 }
 
 export async function createAdminPartner(payload: PartnerPayload): Promise<PartnerRecord> {
@@ -347,44 +316,16 @@ export async function createAdminPartner(payload: PartnerPayload): Promise<Partn
     source: "admin_onboarding",
   };
 
-  const prefixes = cachedPrefix
-    ? [cachedPrefix, ...CANDIDATE_PREFIXES.filter((p) => p !== cachedPrefix)]
-    : CANDIDATE_PREFIXES;
+  const res = await authorizedRequest(`${PARTNERS_ENDPOINT_PREFIX}/admin`, {
+    method: "POST",
+    body: JSON.stringify(normalizedPayload),
+  });
 
-  let lastError = "Unable to save partner onboarding record.";
-
-  for (const prefix of prefixes) {
-    const res = await authorizedRequest(`${prefix}/admin`, {
-      method: "POST",
-      body: JSON.stringify(normalizedPayload),
-    });
-
-    if (res.ok) {
-      cachedPrefix = prefix;
-      return (res.data.data || res.data.partner || res.data) as PartnerRecord;
-    }
-
-    if (res.status === 404 || res.status === 405) {
-      // Fallback to root POST if dedicated /admin endpoint isn't split
-      const rootRes = await authorizedRequest(prefix, {
-        method: "POST",
-        body: JSON.stringify(normalizedPayload),
-      });
-      if (rootRes.ok) {
-        cachedPrefix = prefix;
-        return (rootRes.data.data || rootRes.data.partner || rootRes.data) as PartnerRecord;
-      }
-      if (rootRes.status === 404 || rootRes.status === 405) {
-        lastError = rootRes.errorMessage || `Endpoint ${prefix} returned ${rootRes.status}`;
-        continue;
-      }
-      throw new Error(rootRes.errorMessage || "Failed to onboard partner.");
-    }
-
+  if (!res.ok) {
     throw new Error(res.errorMessage || "Failed to onboard partner.");
   }
 
-  throw new Error(lastError);
+  return (res.data.data || res.data.partner || res.data) as PartnerRecord;
 }
 
 export async function updateAdminPartner(
@@ -398,30 +339,14 @@ export async function updateAdminPartner(
       : {}),
   };
 
-  const prefixes = cachedPrefix
-    ? [cachedPrefix, ...CANDIDATE_PREFIXES.filter((p) => p !== cachedPrefix)]
-    : CANDIDATE_PREFIXES;
+  const res = await authorizedRequest(`${PARTNERS_ENDPOINT_PREFIX}/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(normalizedUpdates),
+  });
 
-  let lastError = "Unable to update partner record.";
-
-  for (const prefix of prefixes) {
-    const res = await authorizedRequest(`${prefix}/${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      body: JSON.stringify(normalizedUpdates),
-    });
-
-    if (res.ok) {
-      cachedPrefix = prefix;
-      return (res.data.data || res.data.partner || res.data) as PartnerRecord;
-    }
-
-    if (res.status === 404 || res.status === 405) {
-      lastError = res.errorMessage || `Endpoint ${prefix}/${id} returned ${res.status}`;
-      continue;
-    }
-
+  if (!res.ok) {
     throw new Error(res.errorMessage || "Failed to update partner.");
   }
 
-  throw new Error(lastError);
+  return (res.data.data || res.data.partner || res.data) as PartnerRecord;
 }
