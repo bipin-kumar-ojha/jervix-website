@@ -8,7 +8,10 @@ import "./DemoPreviewModal.scss";
 export default function DemoPreviewModal() {
   const { pathname } = useLocation();
   const { isOpen, openModal, closeModal, utm } = useDemoPreview();
-  const isAdminRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/login");
+  const isAdminRoute =
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/admin");
   const [founderName, setFounderName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [businessInfo, setBusinessInfo] = useState("");

@@ -9,6 +9,7 @@ const footerColumns = [
       ["Solutions", "/solutions"],
       ["Industries", "/industries"],
       ["About", "/about"],
+      ["Partners", "/partners"],
       ["Connect", "/connect"],
       ["Careers", "/careers"],
     ],

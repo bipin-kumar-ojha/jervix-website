@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
 import { siteUrl } from "../../data/services";
 import {
@@ -12,6 +12,9 @@ import "./LoginPage.scss";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTarget =
+    (location.state as { from?: string } | null)?.from || "/dashboard";
   const existingSession = getAdminSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,7 +23,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   if (existingSession) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to={redirectTarget} replace />;
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -41,7 +44,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await loginAdmin(normalizedEmail, password);
-      navigate("/dashboard", { replace: true });
+      navigate(redirectTarget, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to sign in. Please try again.");
     } finally {

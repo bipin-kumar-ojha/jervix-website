@@ -3,12 +3,14 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import demoRequestRoutes from "./server/routes/demoRequest.routes.js";
+import partnerRoutes from "./server/routes/partner.routes.js";
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 
 app.use("/api/v1/demo-requests", demoRequestRoutes);
+app.use("/api/v1/partners", partnerRoutes);
 
 const PORT = process.env.PORT || 4000;
 

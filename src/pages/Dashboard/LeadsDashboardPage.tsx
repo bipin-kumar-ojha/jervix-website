@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
 import { siteUrl } from "../../data/services";
 import {
@@ -490,6 +490,9 @@ export default function LeadsDashboardPage() {
                 <span className="leads-dash__dot" aria-hidden="true" />
                 {session.user.email}
               </span>
+              <Link to="/admin/partners" className="leads-btn leads-btn--hero-ghost">
+                Partner Onboarding
+              </Link>
               <button
                 type="button"
                 className="leads-btn leads-btn--hero-ghost"

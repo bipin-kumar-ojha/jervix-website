@@ -21,6 +21,8 @@ import LoginPage from './pages/Auth/LoginPage';
 import LeadsDashboardPage from './pages/Dashboard/LeadsDashboardPage';
 import LegalPage from './pages/Legal/LegalPage';
 import HelpPage from './pages/Legal/HelpPage';
+import PartnersPage from './pages/Partners/PartnersPage';
+import AdminPartnersPage from './pages/Partners/AdminPartnersPage';
 import { privacyPolicyConfig, termsConfig } from './pages/Legal/legalData';
 import './styles/editorialHeadings.scss';
 
@@ -94,6 +96,8 @@ function App() {
           <Route path="/services/:slug" element={<ServiceDetailPage />} />
           <Route path="/brochure" element={<BrochurePage />} />
           <Route path="/connect" element={<ConnectPage />} />
+          <Route path="/partners" element={<PartnersPage />} />
+          <Route path="/admin/partners" element={<AdminPartnersPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<LeadsDashboardPage />} />
           <Route path="/career" element={<CareerPage />} />
