@@ -24,35 +24,41 @@ const STARTER_HTML_SHELL = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 </head>
-<body style="margin:0;padding:0;background-color:#f4f7fb;font-family:'Segoe UI',Arial,sans-serif;color:#0a2540;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f4f7fb;padding:28px 14px;">
+<body style="margin:0;padding:0;background-color:#f6f7f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#0a2540;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f6f7f9;padding:28px 14px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;">
           <tr>
-            <td style="background:#0a2540;padding:26px 32px;color:#ffffff;">
-              <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:0.1em;color:#dfc27d;text-transform:uppercase;">
-                Jervix Technologies
-              </p>
-              <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:800;">
-                Your Headline for {{business_name}}
-              </h1>
+            <td style="height:4px;background-color:#0a2540;font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding:22px 30px 16px;">
+              <img src="https://www.jervix.com/assets/logo.png" alt="Jervix Technologies" height="24" style="display:block;height:24px;width:auto;border:0;" />
             </td>
           </tr>
           <tr>
-            <td style="padding:28px 32px;font-size:15px;line-height:1.65;color:#334155;">
-              <p style="margin:0 0 14px;">Hi <strong>{{name}}</strong>,</p>
+            <td style="padding:0 30px 20px;">
+              <img src="https://www.jervix.com/assets/jervix-homepage-edition.jpg" alt="Single-page homepage presentation by Jervix Technologies" width="540" style="display:block;width:100%;max-width:540px;height:auto;border-radius:10px;border:1px solid #e2e8f0;" />
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 30px 28px;font-size:15px;line-height:1.68;color:#334155;">
+              <h1 style="margin:0 0 14px;font-size:21px;line-height:1.3;font-weight:700;color:#0a2540;">
+                A tailored single-page homepage draft for {{business_name}}
+              </h1>
+              <p style="margin:0 0 14px;">Hi {{name}},</p>
               <p style="margin:0 0 18px;">
-                Write your promotional message or HTML announcement for <strong>{{business_name}}</strong> here.
+                Our engineering team at <strong>Jervix Technologies</strong> has reserved year-end studio slots through <strong>December 31, 2026</strong> to design a complete single-page business website homepage for <strong>{{business_name}}</strong> with zero upfront design fee.
               </p>
-              <p style="margin:22px 0;">
+              <p style="margin:20px 0;">
                 <a href="https://www.jervix.com/connect"
-                   style="display:inline-block;padding:12px 24px;background:linear-gradient(90deg,#0a2540,#2f80ed);color:#ffffff;text-decoration:none;border-radius:999px;font-size:14px;font-weight:700;">
-                  Book a Consultation →
+                   style="display:inline-block;padding:12px 22px;background:#0a2540;color:#ffffff;text-decoration:none;border-radius:8px;font-size:14px;font-weight:600;">
+                  Share Your Brief for {{business_name}} &rarr;
                 </a>
               </p>
               <p style="margin:0;font-size:13px;color:#64748b;">
-                Best regards,<br/>
+                Warm regards,<br/>
                 <strong>Jervix Technologies</strong> · info@jervix.com
               </p>
             </td>
