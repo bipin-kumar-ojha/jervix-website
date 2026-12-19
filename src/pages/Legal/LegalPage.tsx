@@ -15,6 +15,7 @@ export default function LegalPage({ doc }: { doc: LegalDocumentConfig }) {
         description={doc.seoDescription}
         canonicalUrl={canonicalUrl}
         ogImage={`${siteUrl}/assets/logo.png`}
+        robots="noindex, follow"
         schema={{
           "@context": "https://schema.org",
           "@type": "WebPage",

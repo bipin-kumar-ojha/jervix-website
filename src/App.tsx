@@ -23,6 +23,8 @@ import LegalPage from './pages/Legal/LegalPage';
 import HelpPage from './pages/Legal/HelpPage';
 import PartnersPage from './pages/Partners/PartnersPage';
 import AdminPartnersPage from './pages/Partners/AdminPartnersPage';
+import AdminEmailCampaignsPage from './pages/EmailCampaigns/AdminEmailCampaignsPage';
+import AdminCreateTemplatePage from './pages/EmailCampaigns/AdminCreateTemplatePage';
 import { privacyPolicyConfig, termsConfig } from './pages/Legal/legalData';
 import './styles/editorialHeadings.scss';
 
@@ -55,10 +57,8 @@ function App() {
           name="robots"
           content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
         />
-        <link rel="canonical" href="https://www.jervix.com/" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Jervix Technologies" />
-        <meta property="og:url" content="https://www.jervix.com/" />
         <meta
           property="og:title"
           content="Jervix Technologies | AI Development, Custom Software, Web, Mobile & SaaS Company"
@@ -85,9 +85,9 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/products" element={<SolutionsPage />} />
+          <Route path="/products" element={<Navigate to="/solutions" replace />} />
           <Route path="/solutions" element={<SolutionsPage />} />
-          <Route path="/jervixone" element={<SolutionsPage />} />
+          <Route path="/jervixone" element={<Navigate to="/solutions" replace />} />
           <Route path="/industries" element={<IndustriesPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/services/web-development" element={<Navigate to="/services/web-applications" replace />} />
@@ -98,6 +98,8 @@ function App() {
           <Route path="/connect" element={<ConnectPage />} />
           <Route path="/partners" element={<PartnersPage />} />
           <Route path="/admin/partners" element={<AdminPartnersPage />} />
+          <Route path="/admin/email-campaigns" element={<AdminEmailCampaignsPage />} />
+          <Route path="/admin/email-templates/new" element={<AdminCreateTemplatePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<LeadsDashboardPage />} />
           <Route path="/career" element={<CareerPage />} />

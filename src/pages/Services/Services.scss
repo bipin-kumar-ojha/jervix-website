@@ -456,27 +456,12 @@
       margin: 1rem 0 0;
     }
 
-    a {
+    .services-page__why-actions {
       align-items: center;
-      background: linear-gradient(90deg, #0c2340, #2f80ed);
-      border-radius: 999px;
-      box-shadow: 0 12px 26px -10px rgba(12, 35, 64, 0.35);
-      color: #ffffff;
-      display: inline-flex;
-      font-size: 0.92rem;
-      font-weight: 700;
-      justify-content: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
       margin-top: 1.5rem;
-      min-height: 46px;
-      padding: 0.78rem 1.45rem;
-      text-decoration: none;
-      transition: box-shadow 180ms ease, transform 180ms ease;
-
-      &:hover {
-        box-shadow: 0 16px 32px -10px rgba(12, 35, 64, 0.42);
-        color: #ffffff;
-        transform: translateY(-2px);
-      }
     }
   }
 

@@ -190,14 +190,14 @@ const Header = () => {
   return (
     <header className="header">
       <div className="header__container">
-        <a href="/" className="header__logo" aria-label="Jervix home">
+        <Link to="/" className="header__logo" aria-label="Jervix home">
           <img src="/assets/logo.png" alt="Jervix" />
-        </a>
+        </Link>
 
         <nav className="header__nav" aria-label="Primary navigation">
           <ul>
             <li onMouseEnter={closeMegaMenuNow}>
-              <a href="/">Home</a>
+              <Link to="/">Home</Link>
             </li>
             <li
               ref={megaMenuRef}
@@ -207,15 +207,15 @@ const Header = () => {
               onFocus={openMegaMenu}
               onBlur={handleMegaBlur}
             >
-              <a
-                href="/services"
+              <Link
+                to="/services"
                 aria-haspopup="true"
                 aria-expanded={megaMenuOpen}
                 onClick={closeMegaMenuNow}
               >
                 Services
                 <span className="header__chevron" aria-hidden="true" />
-              </a>
+              </Link>
               <div
                 className="header__mega-menu"
                 role="menu"
@@ -271,22 +271,22 @@ const Header = () => {
               </div>
             </li>
             <li onMouseEnter={closeMegaMenuNow}>
-              <a href="/solutions">Solutions</a>
+              <Link to="/solutions">Solutions</Link>
             </li>
             <li onMouseEnter={closeMegaMenuNow}>
-              <a href="/industries">Industries</a>
+              <Link to="/industries">Industries</Link>
             </li>
             <li onMouseEnter={closeMegaMenuNow}>
-              <a href="/about">About</a>
+              <Link to="/about">About</Link>
             </li>
             <li onMouseEnter={closeMegaMenuNow}>
-              <a href="/brochure">Prospectus</a>
+              <Link to="/brochure">Prospectus</Link>
             </li>
             <li onMouseEnter={closeMegaMenuNow}>
-              <a href="/careers">Careers</a>
+              <Link to="/careers">Careers</Link>
             </li>
             <li onMouseEnter={closeMegaMenuNow}>
-              <a href="/contact">Contact</a>
+              <Link to="/contact">Contact</Link>
             </li>
           </ul>
         </nav>
@@ -379,15 +379,15 @@ const Header = () => {
         aria-label="Mobile navigation"
       >
         <div className="header__mobile-top">
-          <a href="/" className="header__mobile-logo" onClick={closeMobileMenu}>
+          <Link to="/" className="header__mobile-logo" onClick={closeMobileMenu}>
             <img src="/assets/logo.png" alt="Jervix" />
-          </a>
+          </Link>
         </div>
 
         <div className="header__mobile-scroll">
           <ul className="header__mobile-list">
             <li>
-              <a href="/" onClick={closeMobileMenu}>Home</a>
+              <Link to="/" onClick={closeMobileMenu}>Home</Link>
             </li>
             <li>
               <details className="header__mobile-services">
@@ -397,31 +397,31 @@ const Header = () => {
                 </summary>
                 <div>
                   {services.map((service) => (
-                    <a href={service.href} key={service.label} onClick={closeMobileMenu}>
+                    <Link to={service.href} key={service.label} onClick={closeMobileMenu}>
                       <img src={service.icon} alt="" />
                       <span>{service.label}</span>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </details>
             </li>
             <li>
-              <a href="/solutions" onClick={closeMobileMenu}>Solutions</a>
+              <Link to="/solutions" onClick={closeMobileMenu}>Solutions</Link>
             </li>
             <li>
-              <a href="/industries" onClick={closeMobileMenu}>Industries</a>
+              <Link to="/industries" onClick={closeMobileMenu}>Industries</Link>
             </li>
             <li>
-              <a href="/about" onClick={closeMobileMenu}>About</a>
+              <Link to="/about" onClick={closeMobileMenu}>About</Link>
             </li>
             <li>
-              <a href="/brochure" onClick={closeMobileMenu}>Prospectus</a>
+              <Link to="/brochure" onClick={closeMobileMenu}>Prospectus</Link>
             </li>
             <li>
-              <a href="/careers" onClick={closeMobileMenu}>Careers</a>
+              <Link to="/careers" onClick={closeMobileMenu}>Careers</Link>
             </li>
             <li>
-              <a href="/contact" onClick={closeMobileMenu}>Contact</a>
+              <Link to="/contact" onClick={closeMobileMenu}>Contact</Link>
             </li>
           </ul>
         </div>

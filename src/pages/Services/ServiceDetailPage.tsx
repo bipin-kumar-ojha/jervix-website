@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
-import { servicePages } from "../../data/services";
+import SeoHead from "../../components/SEO/SeoHead";
+import { servicePages, siteUrl } from "../../data/services";
 import ServicePageTemplate from "./ServicePageTemplate";
 import "./Services.scss";
 
@@ -10,6 +11,13 @@ export default function ServiceDetailPage() {
   if (!service) {
     return (
       <main className="services-page">
+        <SeoHead
+          title="Services | Jervix Technologies"
+          description="Browse Jervix Technologies software, AI, web, mobile, SaaS, cloud, and digital marketing services."
+          canonicalUrl={`${siteUrl}/services`}
+          ogImage={`${siteUrl}/assets/logo.png`}
+          robots="noindex, follow"
+        />
         <section className="services-page__hero">
           <div className="services-page__hero-inner">
             <span className="services-page__badge">Jervix Technologies Services</span>

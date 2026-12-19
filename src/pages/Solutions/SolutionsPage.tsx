@@ -1,80 +1,83 @@
-import { useLocation } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
 import { siteUrl } from "../../data/services";
 import "./SolutionsPage.scss";
 
-const eyebrow = "Flagship Platform · JervixOne";
-const title = "Jervix One";
-const titleHighlight = "Workforce & Organization OS";
+const eyebrow = "Business & Industry Solutions · JervixOne";
+const title = "Enterprise Solutions";
+const titleHighlight = "AI Operations & JervixOne OS";
 const description =
-  "An all-in-one business operations platform designed to help teams structure departments, manage tasks, record activity, track attendance, and scale workflows.";
+  "Ready-to-deploy business and industry solutions by Jervix Technologies—combining JervixOne workforce management, AI automation workflows, client portals, and scalable operational reporting for growing companies across India and globally.";
+const seoTitle =
+  "Business & Industry Software Solutions | AI Operations & JervixOne | Jervix Technologies";
+const seoDescription =
+  "Discover turnkey industry software solutions by Jervix Technologies: JervixOne workforce & organization OS, AI knowledge automation, multi-branch portals, and real-time operational analytics.";
 const heroBackdrop = "/assets/jervix-solutions-hero.jpg";
-const primaryAction = "Request Product Demo";
-const secondaryAction = "Explore Product Fit";
+const primaryAction = "Request Solution Demo";
+const secondaryAction = "Explore Industry Fit";
 
 const introText =
-  "Jervix One simplifies daily business operations by bringing team hierarchy, task coordination, performance visibility, and administrative controls into one connected environment.";
+  "Built for healthcare, fintech, logistics, education, and B2B service teams—our solutions combine JervixOne workforce governance with tailored AI assistants, workflow automation, and operational dashboards in one connected platform.";
 
 const cards = [
   {
     icon: "/assets/jervix-icon/structure-icon.png",
-    title: "Workforce & team hierarchy",
+    title: "Multi-branch workforce & hierarchy solutions",
     description:
-      "Define departments, designations, permissions, and reporting lines so responsibilities stay clear across the company.",
+      "Unify departments, designations, role-based approvals, and regional branch teams—designed for multi-office operations and scaling enterprises.",
   },
   {
     icon: "/assets/jervix-icon/task-management-icon.png",
-    title: "Task & project execution",
+    title: "AI-ready CRM, client & project execution",
     description:
-      "Assign work, track module milestones, monitor delivery status, and reduce operational follow-up.",
+      "Standardize client onboarding, milestone delivery, automated lead routing, and cross-team task tracking across high-velocity operations.",
   },
   {
     icon: "/assets/jervix-icon/reporting-icon.png",
-    title: "Operational reporting",
+    title: "Executive analytics & compliance visibility",
     description:
-      "Gain real-time visibility into attendance, logs, activity timelines, and overall team performance.",
+      "Monitor attendance, activity trails, service SLAs, and department productivity in real time for leadership decision-making.",
   },
 ];
 
 const stats = [
-  { value: "1", label: "Unified management platform" },
-  { value: "Role", label: "Based access control" },
-  { value: "Live", label: "Activity tracking" },
+  { value: "1", label: "Unified business solution suite" },
+  { value: "RBAC", label: "Role-based enterprise governance" },
+  { value: "24/7", label: "Live workflow & SLA visibility" },
 ];
 
-const featureEyebrow = "Platform Capabilities";
+const featureEyebrow = "Industry Use Cases & Platform Depth";
 const featureDescription =
-  "Bring people, responsibilities, activity, and workflow visibility into one clean operating layer for everyday team execution.";
+  "From startup operations and multi-tenant SaaS administration to compliance-heavy enterprise teams, our solutions adapt seamlessly to your sector workflows.";
 
 const features = [
   {
     icon: "/assets/jervix-icon/role-management-icon.png",
-    title: "Role-Based Access Control",
+    title: "Healthcare, Finance & Regulated Governance",
     description:
-      "Manage permissions by designation, department, or administrative level with complete security.",
+      "Enforce strict designation permissions, data audit logs, and accountable review workflows across clinical, financial, and advisory teams.",
   },
   {
     icon: "/assets/jervix-icon/activity-logs-icon.png",
-    title: "Activity & Work Logs",
+    title: "Operations, Logistics & Field Team Tracking",
     description:
-      "Keep audit trails of project progress, operational tasks, and status changes across teams.",
+      "Track distributed field tasks, partner fulfillment milestones, attendance check-ins, and turnaround logs from one central command view.",
   },
   {
     icon: "/assets/jervix-icon/task-management-icon.png",
-    title: "Milestone Tracking",
+    title: "Service Agencies & SaaS Delivery Management",
     description:
-      "Break complex business delivery into clear stages, review checkpoints, and deliverables.",
+      "Align client projects, sprint approvals, billable handoffs, and executive status reporting without scattered spreadsheets.",
   },
   {
     icon: "/assets/workflow-icons/launch-color.svg",
-    title: "Fast Organization Onboarding",
+    title: "Fast Sector Rollout & AI Knowledge Integration",
     description:
-      "Set up company accounts, departments, and user roles quickly without complicated implementation.",
+      "Deploy JervixOne alongside private RAG assistants and WhatsApp/CRM automations configured specifically for your industry.",
   },
 ];
 
 const spotlightText =
-  "We currently highlight Jervix One as our product. For product demos, rollout questions, feature fit, or future product enquiries, contact our team and we will respond with the right guidance.";
+  "Whether you are rolling out JervixOne for internal organization management or adopting a custom industry portal with AI workflow intelligence, our team maps architecture, pilot rollout, and licensing to your exact business use case.";
 const spotlightImage = "/assets/jervix-one-implementation.png";
 const spotlightAlt =
   "Jervix One implementation journey with product modules and dashboard";
@@ -83,24 +86,21 @@ const ctaText =
   "Our team can help you understand fit, implementation, and product possibilities.";
 
 export function SolutionsPage() {
-  const { pathname } = useLocation();
-  const pagePath = pathname === "/jervixone" ? "/jervixone" : "/solutions";
-  const pageUrl = `${siteUrl}${pagePath}`;
-  const pageTitle = `${title}: ${titleHighlight} | Jervix Technologies`;
+  const pageUrl = `${siteUrl}/solutions`;
   const pageOgImage = `${siteUrl}${heroBackdrop}`;
 
   return (
     <main className="sol">
       <SeoHead
-        title={pageTitle}
-        description={description}
+        title={seoTitle}
+        description={seoDescription}
         canonicalUrl={pageUrl}
         ogImage={pageOgImage}
         schema={{
           "@context": "https://schema.org",
           "@type": "WebPage",
-          name: pageTitle,
-          description,
+          name: seoTitle,
+          description: seoDescription,
           url: pageUrl,
         }}
       />

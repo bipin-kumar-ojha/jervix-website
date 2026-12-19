@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
 import { buildOrganizationSchema, LOGO_URL, SITE_URL } from "../../data/seoBrand";
 import { serviceOgImage, serviceSummaries, siteUrl } from "../../data/services";
@@ -172,9 +173,14 @@ export default function ServicesPage() {
             SEO, and campaign automation into one dependable team—with transparent pricing and full
             code ownership.
           </p>
-          <a href="#demo" data-request-demo>
-            Get a Free Quote
-          </a>
+          <div className="services-page__why-actions">
+            <a href="#demo" className="service-detail__button service-detail__button--primary" data-request-demo>
+              Get a Free Quote
+            </a>
+            <Link to="/solutions" className="service-detail__button service-detail__button--secondary">
+              Explore Solutions
+            </Link>
+          </div>
         </div>
         <div className="services-page__why-grid">
           {whyJervixItems.map((item) => (

@@ -490,6 +490,23 @@ export default function LeadsDashboardPage() {
                 <span className="leads-dash__dot" aria-hidden="true" />
                 {session.user.email}
               </span>
+              <Link to="/admin/email-campaigns" className="leads-btn leads-btn--hero-ghost">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+                Email Campaigns
+              </Link>
               <Link to="/admin/partners" className="leads-btn leads-btn--hero-ghost">
                 Partner Onboarding
               </Link>

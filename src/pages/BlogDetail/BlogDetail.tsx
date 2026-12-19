@@ -1,5 +1,7 @@
 import { Link, useParams } from "react-router-dom";
+import SeoHead from "../../components/SEO/SeoHead";
 import { blogPosts } from "../../data/blogPosts";
+import { siteUrl } from "../../data/services";
 import "./BlogDetail.scss";
 
 const BlogDetail = () => {
@@ -10,6 +12,13 @@ const BlogDetail = () => {
   if (!post) {
     return (
       <main className="blog-detail blog-detail--not-found">
+        <SeoHead
+          title="Article Not Found | Jervix Technologies"
+          description="The requested resource could not be found on Jervix Technologies."
+          canonicalUrl={`${siteUrl}/`}
+          ogImage={`${siteUrl}/assets/logo.png`}
+          robots="noindex, follow"
+        />
         <div className="blog-detail__not-found">
           <span className="blog-detail__badge">Article not found</span>
           <h1>We could not find this resource.</h1>
@@ -22,6 +31,12 @@ const BlogDetail = () => {
 
   return (
     <main className="blog-detail">
+      <SeoHead
+        title={`${post.title} | Jervix Technologies`}
+        description={post.desc}
+        canonicalUrl={`${siteUrl}/blog/${post.slug}`}
+        ogImage={post.image.startsWith("http") ? post.image : `${siteUrl}${post.image}`}
+      />
       <section className="blog-detail__hero">
         <div className="blog-detail__hero-copy">
           <Link to="/#resources" className="blog-detail__back">← Back to resources</Link>
