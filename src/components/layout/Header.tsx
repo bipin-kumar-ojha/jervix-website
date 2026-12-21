@@ -42,15 +42,60 @@ const services = [
   },
 ];
 
+function ProductIcon({ id }: { id: 'jervixone' | 'email-campaign' }) {
+  if (id === 'email-campaign') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+        <path d="m3.5 7 8.5 5.8L20.5 7" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="8" height="8" rx="2" />
+      <rect x="13" y="3" width="8" height="8" rx="2" />
+      <rect x="3" y="13" width="8" height="8" rx="2" />
+      <rect x="13" y="13" width="8" height="8" rx="2" />
+    </svg>
+  );
+}
+
+const products: Array<{
+  id: 'jervixone' | 'email-campaign';
+  label: string;
+  href: string;
+  description: string;
+  icon: string;
+}> = [
+  {
+    id: 'jervixone',
+    label: 'JervixOne',
+    href: '/solutions',
+    description: 'Workforce, HR & Organization OS',
+    icon: '/assets/mega-icons/saas-color.svg',
+  },
+  {
+    id: 'email-campaign',
+    label: 'Email Campaign',
+    href: '/products/email-campaign',
+    description: 'Bulk Email & Delivery Studio',
+    icon: '/assets/mega-icons/marketing-color.svg',
+  },
+];
+
 const Header = () => {
   const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loginMenuOpen, setLoginMenuOpen] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+  const [productsMenuOpen, setProductsMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(() => Boolean(getAdminSession()));
   const loginMenuRef = useRef<HTMLDivElement>(null);
   const megaMenuRef = useRef<HTMLLIElement>(null);
+  const productsMenuRef = useRef<HTMLLIElement>(null);
   const megaCloseTimerRef = useRef<number | null>(null);
+  const productsCloseTimerRef = useRef<number | null>(null);
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const closeLoginMenu = () => setLoginMenuOpen(false);
@@ -62,18 +107,12 @@ const Header = () => {
     }
   }, []);
 
-  const openMegaMenu = useCallback(() => {
-    clearMegaTimer();
-    setMegaMenuOpen(true);
-  }, [clearMegaTimer]);
-
-  const scheduleCloseMegaMenu = useCallback(() => {
-    clearMegaTimer();
-    megaCloseTimerRef.current = window.setTimeout(() => {
-      setMegaMenuOpen(false);
-      megaCloseTimerRef.current = null;
-    }, 220);
-  }, [clearMegaTimer]);
+  const clearProductsTimer = useCallback(() => {
+    if (productsCloseTimerRef.current !== null) {
+      window.clearTimeout(productsCloseTimerRef.current);
+      productsCloseTimerRef.current = null;
+    }
+  }, []);
 
   const closeMegaMenuNow = useCallback(() => {
     clearMegaTimer();
@@ -86,6 +125,45 @@ const Header = () => {
     }
   }, [clearMegaTimer]);
 
+  const closeProductsMenuNow = useCallback(() => {
+    clearProductsTimer();
+    setProductsMenuOpen(false);
+    if (
+      document.activeElement instanceof HTMLElement &&
+      productsMenuRef.current?.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
+  }, [clearProductsTimer]);
+
+  const openMegaMenu = useCallback(() => {
+    clearMegaTimer();
+    closeProductsMenuNow();
+    setMegaMenuOpen(true);
+  }, [clearMegaTimer, closeProductsMenuNow]);
+
+  const openProductsMenu = useCallback(() => {
+    clearProductsTimer();
+    closeMegaMenuNow();
+    setProductsMenuOpen(true);
+  }, [clearProductsTimer, closeMegaMenuNow]);
+
+  const scheduleCloseMegaMenu = useCallback(() => {
+    clearMegaTimer();
+    megaCloseTimerRef.current = window.setTimeout(() => {
+      setMegaMenuOpen(false);
+      megaCloseTimerRef.current = null;
+    }, 220);
+  }, [clearMegaTimer]);
+
+  const scheduleCloseProductsMenu = useCallback(() => {
+    clearProductsTimer();
+    productsCloseTimerRef.current = window.setTimeout(() => {
+      setProductsMenuOpen(false);
+      productsCloseTimerRef.current = null;
+    }, 220);
+  }, [clearProductsTimer]);
+
   const handleMegaBlur = useCallback(
     (event: FocusEvent<HTMLLIElement>) => {
       if (!megaMenuRef.current?.contains(event.relatedTarget as Node | null)) {
@@ -95,30 +173,53 @@ const Header = () => {
     [scheduleCloseMegaMenu],
   );
 
+  const handleProductsBlur = useCallback(
+    (event: FocusEvent<HTMLLIElement>) => {
+      if (!productsMenuRef.current?.contains(event.relatedTarget as Node | null)) {
+        scheduleCloseProductsMenu();
+      }
+    },
+    [scheduleCloseProductsMenu],
+  );
+
+  const closeAllNavMenusNow = useCallback(() => {
+    closeMegaMenuNow();
+    closeProductsMenuNow();
+  }, [closeMegaMenuNow, closeProductsMenuNow]);
+
   useEffect(() => {
     closeMegaMenuNow();
+    closeProductsMenuNow();
     setLoginMenuOpen(false);
     setMobileMenuOpen(false);
-  }, [pathname, closeMegaMenuNow]);
+  }, [pathname, closeMegaMenuNow, closeProductsMenuNow]);
 
   useEffect(() => {
-    return () => clearMegaTimer();
-  }, [clearMegaTimer]);
+    return () => {
+      clearMegaTimer();
+      clearProductsTimer();
+    };
+  }, [clearMegaTimer, clearProductsTimer]);
 
   useEffect(() => {
-    if (!megaMenuOpen) {
+    if (!megaMenuOpen && !productsMenuOpen) {
       return;
     }
 
     const onPointerDown = (event: MouseEvent) => {
-      if (megaMenuRef.current && !megaMenuRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (megaMenuRef.current && !megaMenuRef.current.contains(target)) {
         closeMegaMenuNow();
+      }
+      if (productsMenuRef.current && !productsMenuRef.current.contains(target)) {
+        closeProductsMenuNow();
       }
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         closeMegaMenuNow();
+        closeProductsMenuNow();
       }
     };
 
@@ -128,7 +229,7 @@ const Header = () => {
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [closeMegaMenuNow, megaMenuOpen]);
+  }, [closeMegaMenuNow, closeProductsMenuNow, megaMenuOpen, productsMenuOpen]);
 
   useEffect(() => {
     const syncAuth = () => setIsLoggedIn(Boolean(getAdminSession()));
@@ -196,7 +297,7 @@ const Header = () => {
 
         <nav className="header__nav" aria-label="Primary navigation">
           <ul>
-            <li onMouseEnter={closeMegaMenuNow}>
+            <li onMouseEnter={closeAllNavMenusNow}>
               <Link to="/">Home</Link>
             </li>
             <li
@@ -221,7 +322,6 @@ const Header = () => {
                 role="menu"
                 aria-label="Services menu"
                 onMouseEnter={openMegaMenu}
-                onMouseLeave={scheduleCloseMegaMenu}
               >
                 <div className="header__mega-intro">
                   <div className="header__mega-intro-copy">
@@ -270,22 +370,71 @@ const Header = () => {
                 </div>
               </div>
             </li>
-            <li onMouseEnter={closeMegaMenuNow}>
-              <Link to="/solutions">Solutions</Link>
+            <li
+              ref={productsMenuRef}
+              className={`header__nav-item--dropdown${productsMenuOpen ? ' header__nav-item--dropdown--open' : ''}`}
+              onMouseEnter={openProductsMenu}
+              onMouseLeave={scheduleCloseProductsMenu}
+              onFocus={openProductsMenu}
+              onBlur={handleProductsBlur}
+            >
+              <Link
+                to="/solutions"
+                aria-haspopup="true"
+                aria-expanded={productsMenuOpen}
+                onMouseEnter={openProductsMenu}
+                onClick={closeProductsMenuNow}
+              >
+                Products
+                <span className="header__chevron" aria-hidden="true" />
+              </Link>
+              <div
+                className="header__products-menu"
+                role="menu"
+                aria-label="Products menu"
+                onMouseEnter={openProductsMenu}
+              >
+                {products.map((product) => {
+                  const isActive =
+                    (product.href === '/solutions' && pathname === '/solutions') ||
+                    (product.href === '/products/email-campaign' &&
+                      pathname === '/products/email-campaign');
+                  return (
+                    <Link
+                      to={product.href}
+                      key={product.label}
+                      role="menuitem"
+                      className={`header__products-item header__products-item--${product.id}${
+                        isActive ? ' is-active' : ''
+                      }`}
+                      onClick={closeProductsMenuNow}
+                    >
+                      <span className="header__products-icon">
+                        <ProductIcon id={product.id} />
+                      </span>
+                      <span className="header__products-text">
+                        <strong>{product.label}</strong>
+                        <small>{product.description}</small>
+                      </span>
+                      <span className="header__products-arrow" aria-hidden="true">→</span>
+                    </Link>
+                  );
+                })}
+              </div>
             </li>
-            <li onMouseEnter={closeMegaMenuNow}>
+            <li onMouseEnter={closeAllNavMenusNow}>
               <Link to="/industries">Industries</Link>
             </li>
-            <li onMouseEnter={closeMegaMenuNow}>
+            <li onMouseEnter={closeAllNavMenusNow}>
               <Link to="/about">About</Link>
             </li>
-            <li onMouseEnter={closeMegaMenuNow}>
+            <li onMouseEnter={closeAllNavMenusNow}>
               <Link to="/brochure">Prospectus</Link>
             </li>
-            <li onMouseEnter={closeMegaMenuNow}>
+            <li onMouseEnter={closeAllNavMenusNow}>
               <Link to="/careers">Careers</Link>
             </li>
-            <li onMouseEnter={closeMegaMenuNow}>
+            <li onMouseEnter={closeAllNavMenusNow}>
               <Link to="/contact">Contact</Link>
             </li>
           </ul>
@@ -406,7 +555,20 @@ const Header = () => {
               </details>
             </li>
             <li>
-              <Link to="/solutions" onClick={closeMobileMenu}>Solutions</Link>
+              <details className="header__mobile-services">
+                <summary>
+                  Products
+                  <span className="header__chevron" aria-hidden="true" />
+                </summary>
+                <div>
+                  {products.map((product) => (
+                    <Link to={product.href} key={product.label} onClick={closeMobileMenu}>
+                      <img src={product.icon} alt="" />
+                      <span>{product.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </details>
             </li>
             <li>
               <Link to="/industries" onClick={closeMobileMenu}>Industries</Link>

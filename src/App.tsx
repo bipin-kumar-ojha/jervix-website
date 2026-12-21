@@ -16,15 +16,16 @@ import IndustriesPage from './pages/Industries/IndustriesPage';
 
 import BrochurePage from './pages/Brochure/BrochurePage';
 import SolutionsPage from './pages/Solutions/SolutionsPage';
+import EmailCampaignProductPage from './pages/Products/EmailCampaignProductPage';
+import HospitalityPage from './pages/Hospitality/HospitalityPage';
 import ConnectPage from './pages/Connect/ConnectPage';
 import LoginPage from './pages/Auth/LoginPage';
 import LeadsDashboardPage from './pages/Dashboard/LeadsDashboardPage';
 import LegalPage from './pages/Legal/LegalPage';
 import HelpPage from './pages/Legal/HelpPage';
+import SiteVisitTracker from './components/Analytics/SiteVisitTracker';
 import PartnersPage from './pages/Partners/PartnersPage';
 import AdminPartnersPage from './pages/Partners/AdminPartnersPage';
-import AdminEmailCampaignsPage from './pages/EmailCampaigns/AdminEmailCampaignsPage';
-import AdminCreateTemplatePage from './pages/EmailCampaigns/AdminCreateTemplatePage';
 import { privacyPolicyConfig, termsConfig } from './pages/Legal/legalData';
 import './styles/editorialHeadings.scss';
 
@@ -80,6 +81,7 @@ function App() {
         <meta name="twitter:image" content="https://www.jervix.com/assets/logo.png" />
       </Helmet>
       <ScrollToTop />
+      <SiteVisitTracker />
       <DemoPreviewProvider>
         <Header />
         <Routes>
@@ -87,8 +89,12 @@ function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/products" element={<Navigate to="/solutions" replace />} />
           <Route path="/solutions" element={<SolutionsPage />} />
+          <Route path="/products/email-campaign" element={<EmailCampaignProductPage />} />
+          <Route path="/email-campaign" element={<Navigate to="/products/email-campaign" replace />} />
           <Route path="/jervixone" element={<Navigate to="/solutions" replace />} />
           <Route path="/industries" element={<IndustriesPage />} />
+          <Route path="/hospitality" element={<HospitalityPage />} />
+          <Route path="/restaurant-banquet" element={<Navigate to="/hospitality" replace />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/services/web-development" element={<Navigate to="/services/web-applications" replace />} />
           <Route path="/services/mobile-app-development" element={<Navigate to="/services/mobile-applications" replace />} />
@@ -98,8 +104,6 @@ function App() {
           <Route path="/connect" element={<ConnectPage />} />
           <Route path="/partners" element={<PartnersPage />} />
           <Route path="/admin/partners" element={<AdminPartnersPage />} />
-          <Route path="/admin/email-campaigns" element={<AdminEmailCampaignsPage />} />
-          <Route path="/admin/email-templates/new" element={<AdminCreateTemplatePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<LeadsDashboardPage />} />
           <Route path="/career" element={<CareerPage />} />

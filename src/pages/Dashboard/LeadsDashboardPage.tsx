@@ -29,6 +29,11 @@ import {
 } from "../../services/demoRequestsApi";
 import OrganizationsSection from "./OrganizationsSection";
 import DemoRequestsSection from "./DemoRequestsSection";
+import PageAnalyticsSection from "./PageAnalyticsSection";
+import {
+  getAdminAnalyticsDashboard,
+  type AdminAnalyticsDashboardData,
+} from "../../services/visitAnalyticsApi";
 import "./LeadsDashboardPage.scss";
 
 const STATUS_OPTIONS: Array<{ value: LeadStatus | ""; label: string }> = [
@@ -100,9 +105,9 @@ function getLeadInitials(name: string): string {
 export default function LeadsDashboardPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<AdminSession | null>(() => getAdminSession());
-  const [activeSection, setActiveSection] = useState<"leads" | "demoRequests" | "organizations">(
-    "leads"
-  );
+  const [activeSection, setActiveSection] = useState<
+    "leads" | "demoRequests" | "organizations" | "analytics"
+  >("leads");
 
   const [leads, setLeads] = useState<WebsiteLead[]>([]);
   const [totalLeads, setTotalLeads] = useState(0);
@@ -136,6 +141,26 @@ export default function LeadsDashboardPage() {
   const [demoError, setDemoError] = useState<string | null>(null);
   const [demoBanner, setDemoBanner] = useState<string | null>(null);
   const [demoUpdatingId, setDemoUpdatingId] = useState<string | null>(null);
+
+  const [analyticsData, setAnalyticsData] = useState<AdminAnalyticsDashboardData>({
+    summary: {
+      totalVisits: 0,
+      uniqueVisitors: 0,
+      repeatVisits: 0,
+      repeatRate: 0,
+      topPage: "/",
+      topLocation: "—",
+      topBrowser: "—",
+    },
+    pages: [],
+    locations: [],
+    browsers: [],
+    recentVisits: [],
+    sourceMode: "live",
+    endpointUsed: null,
+  });
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+  const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -239,6 +264,30 @@ export default function LeadsDashboardPage() {
   useEffect(() => {
     fetchOrganizations();
   }, [fetchOrganizations]);
+
+  const fetchAnalytics = useCallback(async () => {
+    if (!getAdminSession()) return;
+    setAnalyticsLoading(true);
+    setAnalyticsError(null);
+    try {
+      const result = await getAdminAnalyticsDashboard();
+      setAnalyticsData(result);
+    } catch (err) {
+      const nextSession = getAdminSession();
+      if (!nextSession) {
+        setSession(null);
+        navigate("/login", { replace: true });
+        return;
+      }
+      setAnalyticsError(err instanceof Error ? err.message : "Failed to load traffic analytics.");
+    } finally {
+      setAnalyticsLoading(false);
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+    fetchAnalytics();
+  }, [fetchAnalytics]);
 
   const fetchDemoRequests = useCallback(async () => {
     if (!getAdminSession()) return;
@@ -469,9 +518,13 @@ export default function LeadsDashboardPage() {
                   <>
                     Website Demo <span>Requests</span>
                   </>
-                ) : (
+                ) : activeSection === "organizations" ? (
                   <>
                     Registered <span>Organizations</span>
+                  </>
+                ) : (
+                  <>
+                    Page Visits &amp; <span>Locations</span>
                   </>
                 )}
               </h1>
@@ -480,7 +533,9 @@ export default function LeadsDashboardPage() {
                   ? "Review incoming project, product, and career enquiries synced from "
                   : activeSection === "demoRequests"
                     ? "Track free business homepage bookings and UTM sources synced from "
-                    : "Inspect client organizations, subscription plans, and platform statuses from "}
+                    : activeSection === "organizations"
+                      ? "Inspect client organizations, subscription plans, and platform statuses from "
+                      : "Monitor every page view, repeated visits, and visitor geography across "}
                 <strong>https://api.jervix.com</strong>.
               </p>
             </div>
@@ -490,23 +545,6 @@ export default function LeadsDashboardPage() {
                 <span className="leads-dash__dot" aria-hidden="true" />
                 {session.user.email}
               </span>
-              <Link to="/admin/email-campaigns" className="leads-btn leads-btn--hero-ghost">
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path d="m3 7 9 6 9-6" />
-                </svg>
-                Email Campaigns
-              </Link>
               <Link to="/admin/partners" className="leads-btn leads-btn--hero-ghost">
                 Partner Onboarding
               </Link>
@@ -518,21 +556,27 @@ export default function LeadsDashboardPage() {
                     ? fetchLeads
                     : activeSection === "demoRequests"
                       ? fetchDemoRequests
-                      : fetchOrganizations
+                      : activeSection === "organizations"
+                        ? fetchOrganizations
+                        : fetchAnalytics
                 }
                 disabled={
                   activeSection === "leads"
                     ? loading
                     : activeSection === "demoRequests"
                       ? demoLoading
-                      : orgsLoading
+                      : activeSection === "organizations"
+                        ? orgsLoading
+                        : analyticsLoading
                 }
               >
                 {(activeSection === "leads"
                   ? loading
                   : activeSection === "demoRequests"
                     ? demoLoading
-                    : orgsLoading)
+                    : activeSection === "organizations"
+                      ? orgsLoading
+                      : analyticsLoading)
                   ? "Refreshing..."
                   : "Refresh"}
               </button>
@@ -567,12 +611,27 @@ export default function LeadsDashboardPage() {
               <span>Organizations</span>
               <span className="leads-workspace-count">{organizations.length}</span>
             </button>
+            <button
+              type="button"
+              className={`leads-workspace-tab${activeSection === "analytics" ? " is-active" : ""}`}
+              onClick={() => setActiveSection("analytics")}
+            >
+              <span>Page Visits &amp; Locations</span>
+              <span className="leads-workspace-count">{analyticsData.summary.totalVisits}</span>
+            </button>
           </nav>
         </div>
       </section>
 
       <div className="leads-dash__shell leads-dash__body">
-        {activeSection === "organizations" ? (
+        {activeSection === "analytics" ? (
+          <PageAnalyticsSection
+            analytics={analyticsData}
+            loading={analyticsLoading}
+            error={analyticsError}
+            onRefresh={fetchAnalytics}
+          />
+        ) : activeSection === "organizations" ? (
           <OrganizationsSection
             organizations={organizations}
             loading={orgsLoading}

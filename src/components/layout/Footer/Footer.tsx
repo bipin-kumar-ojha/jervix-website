@@ -6,7 +6,9 @@ const footerColumns = [
     title: "Explore",
     links: [
       ["Services", "/services"],
-      ["Solutions", "/solutions"],
+      ["JervixOne OS", "/solutions"],
+      ["Email Campaign Studio", "/products/email-campaign"],
+      ["Restaurants & Banquets QR", "/hospitality"],
       ["Industries", "/industries"],
       ["About", "/about"],
       ["Partners", "/partners"],
