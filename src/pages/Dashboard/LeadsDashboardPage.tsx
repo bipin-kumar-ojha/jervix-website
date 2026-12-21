@@ -151,14 +151,18 @@ export default function LeadsDashboardPage() {
       topPage: "/",
       topLocation: "—",
       topBrowser: "—",
+      topSystem: "—",
     },
     pages: [],
     locations: [],
     browsers: [],
+    systems: [],
+    dailyTrend: [],
     recentVisits: [],
     sourceMode: "live",
     endpointUsed: null,
   });
+  const [analyticsDays, setAnalyticsDays] = useState("all");
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
@@ -270,7 +274,7 @@ export default function LeadsDashboardPage() {
     setAnalyticsLoading(true);
     setAnalyticsError(null);
     try {
-      const result = await getAdminAnalyticsDashboard();
+      const result = await getAdminAnalyticsDashboard({ days: analyticsDays });
       setAnalyticsData(result);
     } catch (err) {
       const nextSession = getAdminSession();
@@ -283,7 +287,7 @@ export default function LeadsDashboardPage() {
     } finally {
       setAnalyticsLoading(false);
     }
-  }, [navigate]);
+  }, [analyticsDays, navigate]);
 
   useEffect(() => {
     fetchAnalytics();
@@ -627,8 +631,10 @@ export default function LeadsDashboardPage() {
         {activeSection === "analytics" ? (
           <PageAnalyticsSection
             analytics={analyticsData}
+            days={analyticsDays}
             loading={analyticsLoading}
             error={analyticsError}
+            onDaysChange={setAnalyticsDays}
             onRefresh={fetchAnalytics}
           />
         ) : activeSection === "organizations" ? (
