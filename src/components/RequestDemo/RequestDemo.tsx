@@ -6,6 +6,7 @@ import {
   organizationSizes,
   productEnquirySuccessMessage,
   productEnquiryTypes,
+  productOptions,
   requestDemoSuccessMessage,
   serviceInterests,
   submitCareerLead,
@@ -20,6 +21,7 @@ type EnquiryMode = 'consultation' | 'career' | 'product';
 export default function RequestDemo() {
   const [isOpen, setIsOpen] = useState(false);
   const [enquiryMode, setEnquiryMode] = useState<EnquiryMode>('consultation');
+  const [selectedProduct, setSelectedProduct] = useState<string>('JervixOne');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
   const [submitMessage, setSubmitMessage] = useState('');
@@ -43,12 +45,17 @@ export default function RequestDemo() {
       }
 
       event.preventDefault();
-      setEnquiryMode(
-        trigger.hasAttribute('data-career-enquiry')
-          ? 'career'
-          : trigger.hasAttribute('data-product-enquiry')
-            ? 'product'
-            : 'consultation',
+      const nextMode: EnquiryMode = trigger.hasAttribute('data-career-enquiry')
+        ? 'career'
+        : trigger.hasAttribute('data-product-enquiry')
+          ? 'product'
+          : 'consultation';
+      const requestedProduct = trigger.getAttribute('data-product-name');
+      setEnquiryMode(nextMode);
+      setSelectedProduct(
+        requestedProduct && productOptions.includes(requestedProduct)
+          ? requestedProduct
+          : 'JervixOne',
       );
       setSubmitStatus('idle');
       setSubmitMessage('');
@@ -158,22 +165,22 @@ export default function RequestDemo() {
               {enquiryMode === 'career'
                 ? 'Candidate Application'
                 : enquiryMode === 'product'
-                  ? 'Jervix One Enquiry'
+                  ? `${selectedProduct} Enquiry`
                   : 'Service Consultation'}
             </span>
             <h2 id="request-demo-title">
               {enquiryMode === 'career'
                 ? 'Apply to grow your career with Jervix.'
                 : enquiryMode === 'product'
-                  ? 'Tell us how Jervix One can support your team.'
+                  ? `Tell us how ${selectedProduct} can support your team.`
                 : 'Tell us what you want to build or grow.'}
             </h2>
             <p>
               {enquiryMode === 'career'
                 ? 'Share your preferred opportunity, skills, portfolio or resume link, and availability. Our team will review your application and contact you when there is a relevant next step.'
                 : enquiryMode === 'product'
-                  ? 'Use this form for Jervix One demos, pricing, feature-fit questions, implementation support, or product-related enquiries.'
-                : 'Share your requirement and our team will help you choose the right approach for AI, custom software, web applications, mobile apps, SaaS, cloud, or enterprise software.'}
+                  ? 'Use this form for JervixOne or JervixMail demos, pricing, feature-fit questions, implementation support, or product-related enquiries.'
+                : 'Share your requirement and our team will help you choose the right approach for AI, custom software, web applications, mobile apps, SaaS, JervixMail, or enterprise software.'}
             </p>
 
             <div className="request-demo__highlights" aria-label="Demo highlights">
@@ -185,7 +192,7 @@ export default function RequestDemo() {
                 </>
               ) : enquiryMode === 'product' ? (
                 <>
-                  <span>Jervix One demo guidance</span>
+                  <span>{selectedProduct} demo guidance</span>
                   <span>Product-fit discussion</span>
                   <span>Implementation planning</span>
                 </>
@@ -312,6 +319,22 @@ export default function RequestDemo() {
                   </label>
 
                   <label>
+                    Product
+                    <select
+                      name="productName"
+                      value={selectedProduct}
+                      onChange={(e) => setSelectedProduct(e.target.value)}
+                      required
+                    >
+                      {productOptions.map((product) => (
+                        <option key={product} value={product}>
+                          {product}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
                     Product enquiry type
                     <select name="enquiryType" defaultValue="" required>
                       <option value="" disabled>
@@ -346,7 +369,7 @@ export default function RequestDemo() {
                     Product requirement
                     <textarea
                       name="requirement"
-                      placeholder="Tell us what you want to know about Jervix One, your team workflow, modules needed, or implementation questions."
+                      placeholder={`Tell us what you want to know about ${selectedProduct}, your team workflow, modules needed, or implementation questions.`}
                       rows={4}
                       required
                     />
@@ -414,7 +437,7 @@ export default function RequestDemo() {
                   : enquiryMode === 'career'
                     ? 'Submit Application'
                     : enquiryMode === 'product'
-                      ? 'Submit Jervix One Enquiry'
+                      ? `Submit ${selectedProduct} Enquiry`
                     : 'Request Consultation'}
               </button>
             </fieldset>

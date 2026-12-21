@@ -480,6 +480,7 @@ export const contactTopics = [
   "Website",
   "Mobile App",
   "SaaS Product",
+  "JervixMail",
   "AI Automation",
   "Digital Marketing",
 ] as const;

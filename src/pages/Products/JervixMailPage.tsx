@@ -317,6 +317,7 @@ export default function JervixMailPage() {
                 href="#demo"
                 className="jmail-btn jmail-btn--primary"
                 data-product-enquiry="true"
+                data-product-name="JervixMail"
               >
                 Request JervixMail Demo
                 <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -521,6 +522,7 @@ export default function JervixMailPage() {
                           href="#demo"
                           className="jmail-tpl-cta jmail-tpl-cta--navy"
                           data-product-enquiry="true"
+                data-product-name="JervixMail"
                         >
                           Review Launch Deck →
                         </a>
@@ -570,6 +572,7 @@ export default function JervixMailPage() {
                         href="#demo"
                         className="jmail-tpl-cta jmail-tpl-cta--gold"
                         data-product-enquiry="true"
+                data-product-name="JervixMail"
                       >
                         Activate Pass for {displayBusiness} →
                       </a>
@@ -623,6 +626,7 @@ export default function JervixMailPage() {
                           href="#demo"
                           className="jmail-tpl-cta jmail-tpl-cta--cobalt"
                           data-product-enquiry="true"
+                data-product-name="JervixMail"
                         >
                           Confirm Alignment Call →
                         </a>
@@ -729,6 +733,7 @@ export default function JervixMailPage() {
                 href="#demo"
                 className="jmail-btn jmail-btn--primary"
                 data-product-enquiry="true"
+                data-product-name="JervixMail"
               >
                 Request JervixMail Demo
                 <svg viewBox="0 0 16 16" aria-hidden="true">

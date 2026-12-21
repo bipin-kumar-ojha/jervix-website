@@ -4,6 +4,8 @@ export const serviceInterests = [
   'Web Application Development',
   'Mobile Application Development',
   'SaaS Development',
+  'JervixMail',
+  'JervixOne',
   'Cloud Solutions',
   'Enterprise Software',
   'IT Consulting',
@@ -29,11 +31,17 @@ export const careerRoles = [
 export const careerEnquirySuccessMessage =
   'Thank you for submitting your application. Our team will review your profile and contact you if there is a suitable next step.';
 
+export const productOptions = [
+  'JervixOne',
+  'JervixMail',
+  'JervixOne + JervixMail',
+];
+
 export const productEnquiryTypes = [
-  'Jervix One demo',
-  'Jervix One pricing',
-  'Jervix One implementation',
-  'Jervix One feature fit',
+  'Product demo',
+  'Pricing & licensing',
+  'Implementation & setup',
+  'Feature fit consultation',
   'Custom product requirement',
 ];
 
@@ -47,7 +55,7 @@ export const organizationSizes = [
 ];
 
 export const productEnquirySuccessMessage =
-  'Thank you for your Jervix One enquiry. Our product team will review your requirement and contact you with the next step.';
+  'Thank you for your product enquiry. Our team will review your requirement and contact you with the next step.';
 
 const defaultWebsiteLeadEndpoint =
   'https://api.jervix.com/api/website-leads';
@@ -137,6 +145,7 @@ export async function submitCareerLead(form: HTMLFormElement) {
 export async function submitProductLead(form: HTMLFormElement) {
   const formData = new FormData(form);
   const phone = String(formData.get('phone') || '').trim();
+  const productName = String(formData.get('productName') || 'JervixOne').trim();
   const enquiryType = String(formData.get('enquiryType') || '').trim();
   const organizationSize = String(formData.get('organizationSize') || '').trim();
   const timeline = String(formData.get('timeline') || '').trim();
@@ -144,14 +153,14 @@ export async function submitProductLead(form: HTMLFormElement) {
 
   await postWebsiteLead({
     leadType: 'product',
-    productName: 'Jervix One',
+    productName,
     organizationName: String(formData.get('organizationName') || '').trim(),
     name: String(formData.get('name') || '').trim(),
     email: String(formData.get('email') || '').trim(),
     phone: phone.startsWith('+91') ? phone : `+91 ${phone}`,
-    serviceInterest: `Jervix One - ${enquiryType}`,
+    serviceInterest: `${productName} - ${enquiryType}`,
     projectBrief: [
-      'Product: Jervix One',
+      `Product: ${productName}`,
       `Enquiry type: ${enquiryType}`,
       organizationSize ? `Organization size: ${organizationSize}` : '',
       timeline ? `Timeline: ${timeline}` : '',
