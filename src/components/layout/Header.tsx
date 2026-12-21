@@ -77,9 +77,9 @@ const products: Array<{
   },
   {
     id: 'email-campaign',
-    label: 'Email Campaign',
-    href: '/products/email-campaign',
-    description: 'Bulk Email & Delivery Studio',
+    label: 'JervixMail',
+    href: '/products/jervixmail',
+    description: 'Templates, Groups, CSV & Bulk Mail',
     icon: '/assets/mega-icons/marketing-color.svg',
   },
 ];
@@ -397,8 +397,9 @@ const Header = () => {
                 {products.map((product) => {
                   const isActive =
                     (product.href === '/solutions' && pathname === '/solutions') ||
-                    (product.href === '/products/email-campaign' &&
-                      pathname === '/products/email-campaign');
+                    (product.href === '/products/jervixmail' &&
+                      (pathname === '/products/jervixmail' ||
+                        pathname === '/products/email-campaign'));
                   return (
                     <Link
                       to={product.href}

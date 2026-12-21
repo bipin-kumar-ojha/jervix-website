@@ -16,7 +16,7 @@ import IndustriesPage from './pages/Industries/IndustriesPage';
 
 import BrochurePage from './pages/Brochure/BrochurePage';
 import SolutionsPage from './pages/Solutions/SolutionsPage';
-import EmailCampaignProductPage from './pages/Products/EmailCampaignProductPage';
+import JervixMailPage from './pages/Products/JervixMailPage';
 import HospitalityPage from './pages/Hospitality/HospitalityPage';
 import ConnectPage from './pages/Connect/ConnectPage';
 import LoginPage from './pages/Auth/LoginPage';
@@ -89,8 +89,10 @@ function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/products" element={<Navigate to="/solutions" replace />} />
           <Route path="/solutions" element={<SolutionsPage />} />
-          <Route path="/products/email-campaign" element={<EmailCampaignProductPage />} />
-          <Route path="/email-campaign" element={<Navigate to="/products/email-campaign" replace />} />
+          <Route path="/products/jervixmail" element={<JervixMailPage />} />
+          <Route path="/jervixmail" element={<Navigate to="/products/jervixmail" replace />} />
+          <Route path="/products/email-campaign" element={<Navigate to="/products/jervixmail" replace />} />
+          <Route path="/email-campaign" element={<Navigate to="/products/jervixmail" replace />} />
           <Route path="/jervixone" element={<Navigate to="/solutions" replace />} />
           <Route path="/industries" element={<IndustriesPage />} />
           <Route path="/hospitality" element={<HospitalityPage />} />
