@@ -8,17 +8,89 @@ export const CONNECT_CONTACT = {
   phoneHref: "tel:+919507693321",
   whatsappNumber: "919507693321",
   whatsappPrefill:
-    "Hi Jervix Technologies, I found you through your visiting card and would like to discuss a project.",
+    "Hi Jervix Technologies, I reached you from your website and would like to discuss a project.",
   salesEmail: "sales@jervix.com",
   infoEmail: "info@jervix.com",
   jervixOneUrl: "https://one.jervix.com",
 } as const;
 
-export function buildWhatsAppUrl(customMessage?: string): string {
+function formatUtmPhrase(raw: string): string {
+  return raw
+    .trim()
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function getWhatsAppGreeting(search?: string): {
+  intro: string;
+  fullMessage: string;
+} {
+  const queryString =
+    search !== undefined
+      ? search
+      : typeof window !== "undefined"
+        ? window.location.search
+        : "";
+  const params = new URLSearchParams(queryString || "");
+  const utmSource = (params.get("utm_source") || "").trim();
+  const utmMedium = (params.get("utm_medium") || "").trim();
+  const utmCampaign = (params.get("utm_campaign") || "").trim();
+  const sourceParam = (params.get("source") || "").trim();
+
+  const lowerSource = utmSource.toLowerCase();
+  const lowerMedium = utmMedium.toLowerCase();
+  const lowerSourceParam = sourceParam.toLowerCase();
+
+  const isVisitingCardQr =
+    lowerSource === "visiting_card" ||
+    lowerSourceParam === "visiting_card" ||
+    (lowerMedium === "qr" &&
+      (!lowerSource || lowerSource === "visiting_card" || lowerSource === "card"));
+
+  if (isVisitingCardQr) {
+    return {
+      intro: "Hi Jervix Technologies, I found you through your visiting card.",
+      fullMessage:
+        "Hi Jervix Technologies, I found you through your visiting card and would like to discuss a project.",
+    };
+  }
+
+  const primaryChannel = utmSource || utmMedium || sourceParam;
+  if (primaryChannel || utmCampaign) {
+    const channelPhrase = formatUtmPhrase(primaryChannel);
+    const campaignPhrase = formatUtmPhrase(utmCampaign);
+
+    let sourceWording = "";
+    if (
+      channelPhrase &&
+      campaignPhrase &&
+      channelPhrase.toLowerCase() !== campaignPhrase.toLowerCase()
+    ) {
+      sourceWording = `${channelPhrase} (${campaignPhrase})`;
+    } else {
+      sourceWording = channelPhrase || campaignPhrase;
+    }
+
+    return {
+      intro: `Hi Jervix Technologies, I reached you via ${sourceWording}.`,
+      fullMessage: `Hi Jervix Technologies, I reached you via ${sourceWording} and would like to discuss a project.`,
+    };
+  }
+
+  return {
+    intro: "Hi Jervix Technologies, I reached you from your website.",
+    fullMessage:
+      "Hi Jervix Technologies, I reached you from your website and would like to discuss a project.",
+  };
+}
+
+export function buildWhatsAppUrl(customMessage?: string, search?: string): string {
+  const defaultMessage = getWhatsAppGreeting(search).fullMessage;
   const text = encodeURIComponent(
     customMessage && customMessage.trim().length > 0
       ? customMessage.trim()
-      : CONNECT_CONTACT.whatsappPrefill
+      : defaultMessage
   );
   return `https://wa.me/${CONNECT_CONTACT.whatsappNumber}?text=${text}`;
 }

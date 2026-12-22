@@ -59,6 +59,8 @@ export function extractUtmTracking(
   if (!source) {
     if (utmSource.toLowerCase() === "visiting_card") {
       source = "visiting_card";
+    } else if (utmSource) {
+      source = utmSource.toLowerCase();
     } else if (pathname === "/connect") {
       source = "connect_page";
     } else {

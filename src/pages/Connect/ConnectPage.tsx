@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, KeyboardEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
 import TrustAndResults from "../../components/TrustAndResults/TrustAndResults";
 import { useDemoPreview } from "../../context/DemoPreviewContext";
@@ -20,6 +20,7 @@ import {
   connectSchemas,
   connectServices,
   contactTopics,
+  getWhatsAppGreeting,
   hostingOptions,
   jervixOneFeatures,
   packageModes,
@@ -33,6 +34,7 @@ import {
 import "./ConnectPage.scss";
 
 export default function ConnectPage() {
+  const { search } = useLocation();
   const { openModal } = useDemoPreview();
   const [activeTab, setActiveTab] = useState<BuildCategoryId>("saas");
   const [activePackageMode, setActivePackageMode] = useState<PackageModeId>("ready");
@@ -159,14 +161,14 @@ export default function ConnectPage() {
   const handleWhatsAppFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const parts = [
-      "Hi Jervix Technologies, I found you through your visiting card.",
+      getWhatsAppGreeting(search).intro,
       selectedTopic ? `Interested in: ${selectedTopic}` : "",
       name.trim() ? `Name: ${name.trim()}` : "",
       phone.trim() ? `Phone: ${phone.trim()}` : "",
       message.trim() ? `Project idea: ${message.trim()}` : "",
     ].filter(Boolean);
 
-    window.open(buildWhatsAppUrl(parts.join("\n")), "_blank", "noopener,noreferrer");
+    window.open(buildWhatsAppUrl(parts.join("\n"), search), "_blank", "noopener,noreferrer");
   };
 
   const scrollToContact = () => {
@@ -209,7 +211,7 @@ export default function ConnectPage() {
                 Book a free call
               </a>
               <a
-                href={buildWhatsAppUrl()}
+                href={buildWhatsAppUrl(undefined, search)}
                 target="_blank"
                 rel="noopener"
                 className="connect-btn connect-btn--hero-ghost"
@@ -922,7 +924,7 @@ export default function ConnectPage() {
                 </a>
 
                 <a
-                  href={buildWhatsAppUrl()}
+                  href={buildWhatsAppUrl(undefined, search)}
                   target="_blank"
                   rel="noopener"
                   className="connect-contact__channel connect-contact__channel--whatsapp"
@@ -1080,7 +1082,7 @@ export default function ConnectPage() {
           <span>Call</span>
         </a>
         <a
-          href={buildWhatsAppUrl()}
+          href={buildWhatsAppUrl(undefined, search)}
           target="_blank"
           rel="noopener"
           className="connect-mobile-bar__item connect-mobile-bar__item--whatsapp"
