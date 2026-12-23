@@ -27,8 +27,16 @@ import {
   type DemoRequestRecord,
   type DemoRequestStatus,
 } from "../../services/demoRequestsApi";
+import {
+  deleteProductLead,
+  getProductLeads,
+  updateProductLeadStatus,
+  type ProductLead,
+  type ProductLeadStatus,
+} from "../../services/productLeadsApi";
 import OrganizationsSection from "./OrganizationsSection";
 import DemoRequestsSection from "./DemoRequestsSection";
+import ProductLeadsSection from "./ProductLeadsSection";
 import PageAnalyticsSection from "./PageAnalyticsSection";
 import {
   getAdminAnalyticsDashboard,
@@ -106,7 +114,7 @@ export default function LeadsDashboardPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<AdminSession | null>(() => getAdminSession());
   const [activeSection, setActiveSection] = useState<
-    "leads" | "demoRequests" | "organizations" | "analytics"
+    "leads" | "productLeads" | "demoRequests" | "organizations" | "analytics"
   >("leads");
 
   const [leads, setLeads] = useState<WebsiteLead[]>([]);
@@ -141,6 +149,19 @@ export default function LeadsDashboardPage() {
   const [demoError, setDemoError] = useState<string | null>(null);
   const [demoBanner, setDemoBanner] = useState<string | null>(null);
   const [demoUpdatingId, setDemoUpdatingId] = useState<string | null>(null);
+
+  const [productLeads, setProductLeads] = useState<ProductLead[]>([]);
+  const [productLeadsTotal, setProductLeadsTotal] = useState(0);
+  const [productLeadStatusFilter, setProductLeadStatusFilter] = useState<ProductLeadStatus | "">("");
+  const [productFilter, setProductFilter] = useState("");
+  const [enquiryTypeFilter, setEnquiryTypeFilter] = useState("");
+  const [productLeadSearchInput, setProductLeadSearchInput] = useState("");
+  const [debouncedProductLeadSearch, setDebouncedProductLeadSearch] = useState("");
+  const [productLeadsLoading, setProductLeadsLoading] = useState(true);
+  const [productLeadsError, setProductLeadsError] = useState<string | null>(null);
+  const [productLeadsBanner, setProductLeadsBanner] = useState<string | null>(null);
+  const [productLeadUpdatingId, setProductLeadUpdatingId] = useState<string | null>(null);
+  const [productLeadDeletingId, setProductLeadDeletingId] = useState<string | null>(null);
 
   const [analyticsData, setAnalyticsData] = useState<AdminAnalyticsDashboardData>({
     summary: {
@@ -209,6 +230,13 @@ export default function LeadsDashboardPage() {
     }, 320);
     return () => window.clearTimeout(timer);
   }, [demoSearchInput]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedProductLeadSearch(productLeadSearchInput.trim());
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [productLeadSearchInput]);
 
   const fetchLeads = useCallback(async () => {
     if (!getAdminSession()) return;
@@ -326,6 +354,95 @@ export default function LeadsDashboardPage() {
   useEffect(() => {
     fetchDemoRequests();
   }, [fetchDemoRequests]);
+
+  const fetchProductLeads = useCallback(async () => {
+    if (!getAdminSession()) return;
+    setProductLeadsLoading(true);
+    setProductLeadsError(null);
+
+    try {
+      const result = await getProductLeads({
+        status: productLeadStatusFilter,
+        productName: productFilter,
+        enquiryType: enquiryTypeFilter,
+        search: debouncedProductLeadSearch,
+      });
+      setProductLeads(result.productLeads);
+      setProductLeadsTotal(result.total);
+    } catch (err) {
+      const nextSession = getAdminSession();
+      if (!nextSession) {
+        setSession(null);
+        navigate("/login", { replace: true });
+        return;
+      }
+      setProductLeadsError(
+        err instanceof Error ? err.message : "Failed to load product enquiries."
+      );
+    } finally {
+      setProductLeadsLoading(false);
+    }
+  }, [
+    debouncedProductLeadSearch,
+    enquiryTypeFilter,
+    navigate,
+    productFilter,
+    productLeadStatusFilter,
+  ]);
+
+  useEffect(() => {
+    fetchProductLeads();
+  }, [fetchProductLeads]);
+
+  const handleProductLeadStatusUpdate = async (
+    lead: ProductLead,
+    nextStatus: ProductLeadStatus
+  ) => {
+    setProductLeadUpdatingId(lead._id);
+    setProductLeadsError(null);
+    try {
+      const updated = await updateProductLeadStatus(lead._id, nextStatus);
+      setProductLeads((prev) =>
+        prev.map((item) =>
+          item._id === lead._id ? { ...item, ...updated, status: nextStatus } : item
+        )
+      );
+      setProductLeadsBanner(`Product enquiry marked as ${STATUS_LABELS[nextStatus]}.`);
+      window.setTimeout(() => setProductLeadsBanner(null), 2600);
+    } catch (err) {
+      if (!getAdminSession()) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      setProductLeadsError(
+        err instanceof Error ? err.message : "Could not update product enquiry status."
+      );
+    } finally {
+      setProductLeadUpdatingId(null);
+    }
+  };
+
+  const handleProductLeadDelete = async (id: string) => {
+    setProductLeadDeletingId(id);
+    setProductLeadsError(null);
+    try {
+      await deleteProductLead(id);
+      setProductLeads((prev) => prev.filter((item) => item._id !== id));
+      setProductLeadsTotal((prev) => Math.max(0, prev - 1));
+      setProductLeadsBanner("Product enquiry deleted.");
+      window.setTimeout(() => setProductLeadsBanner(null), 2600);
+    } catch (err) {
+      if (!getAdminSession()) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      setProductLeadsError(
+        err instanceof Error ? err.message : "Failed to delete product enquiry."
+      );
+    } finally {
+      setProductLeadDeletingId(null);
+    }
+  };
 
   const handleDemoStatusUpdate = async (
     request: DemoRequestRecord,
@@ -518,6 +635,10 @@ export default function LeadsDashboardPage() {
                   <>
                     Website <span>Leads</span>
                   </>
+                ) : activeSection === "productLeads" ? (
+                  <>
+                    Product <span>Enquiries</span>
+                  </>
                 ) : activeSection === "demoRequests" ? (
                   <>
                     Website Demo <span>Requests</span>
@@ -535,11 +656,13 @@ export default function LeadsDashboardPage() {
               <p>
                 {activeSection === "leads"
                   ? "Review incoming project, product, and career enquiries synced from "
-                  : activeSection === "demoRequests"
-                    ? "Track free business homepage bookings and UTM sources synced from "
-                    : activeSection === "organizations"
-                      ? "Inspect client organizations, subscription plans, and platform statuses from "
-                      : "Monitor every page view, repeated visits, and visitor geography across "}
+                  : activeSection === "productLeads"
+                    ? "Manage JervixOne, JervixMail, and suite product demo & pricing enquiries synced from "
+                    : activeSection === "demoRequests"
+                      ? "Track free business homepage bookings and UTM sources synced from "
+                      : activeSection === "organizations"
+                        ? "Inspect client organizations, subscription plans, and platform statuses from "
+                        : "Monitor every page view, repeated visits, and visitor geography across "}
                 <strong>https://api.jervix.com</strong>.
               </p>
             </div>
@@ -558,29 +681,35 @@ export default function LeadsDashboardPage() {
                 onClick={
                   activeSection === "leads"
                     ? fetchLeads
-                    : activeSection === "demoRequests"
-                      ? fetchDemoRequests
-                      : activeSection === "organizations"
-                        ? fetchOrganizations
-                        : fetchAnalytics
+                    : activeSection === "productLeads"
+                      ? fetchProductLeads
+                      : activeSection === "demoRequests"
+                        ? fetchDemoRequests
+                        : activeSection === "organizations"
+                          ? fetchOrganizations
+                          : fetchAnalytics
                 }
                 disabled={
                   activeSection === "leads"
                     ? loading
-                    : activeSection === "demoRequests"
-                      ? demoLoading
-                      : activeSection === "organizations"
-                        ? orgsLoading
-                        : analyticsLoading
+                    : activeSection === "productLeads"
+                      ? productLeadsLoading
+                      : activeSection === "demoRequests"
+                        ? demoLoading
+                        : activeSection === "organizations"
+                          ? orgsLoading
+                          : analyticsLoading
                 }
               >
                 {(activeSection === "leads"
                   ? loading
-                  : activeSection === "demoRequests"
-                    ? demoLoading
-                    : activeSection === "organizations"
-                      ? orgsLoading
-                      : analyticsLoading)
+                  : activeSection === "productLeads"
+                    ? productLeadsLoading
+                    : activeSection === "demoRequests"
+                      ? demoLoading
+                      : activeSection === "organizations"
+                        ? orgsLoading
+                        : analyticsLoading)
                   ? "Refreshing..."
                   : "Refresh"}
               </button>
@@ -598,6 +727,14 @@ export default function LeadsDashboardPage() {
             >
               <span>Website Leads</span>
               <span className="leads-workspace-count">{totalLeads}</span>
+            </button>
+            <button
+              type="button"
+              className={`leads-workspace-tab${activeSection === "productLeads" ? " is-active" : ""}`}
+              onClick={() => setActiveSection("productLeads")}
+            >
+              <span>Product Enquiries</span>
+              <span className="leads-workspace-count">{productLeadsTotal}</span>
             </button>
             <button
               type="button"
@@ -645,6 +782,27 @@ export default function LeadsDashboardPage() {
             endpointUsed={orgsEndpointUsed}
             isSingleScopeFallback={orgsSingleFallback}
             onRetry={fetchOrganizations}
+          />
+        ) : activeSection === "productLeads" ? (
+          <ProductLeadsSection
+            enquiries={productLeads}
+            totalCount={productLeadsTotal}
+            loading={productLeadsLoading}
+            error={productLeadsError}
+            bannerMessage={productLeadsBanner}
+            statusFilter={productLeadStatusFilter}
+            productFilter={productFilter}
+            enquiryTypeFilter={enquiryTypeFilter}
+            searchInput={productLeadSearchInput}
+            updatingId={productLeadUpdatingId}
+            deletingId={productLeadDeletingId}
+            onStatusFilterChange={setProductLeadStatusFilter}
+            onProductFilterChange={setProductFilter}
+            onEnquiryTypeFilterChange={setEnquiryTypeFilter}
+            onSearchChange={setProductLeadSearchInput}
+            onStatusUpdate={handleProductLeadStatusUpdate}
+            onDelete={handleProductLeadDelete}
+            onRetry={fetchProductLeads}
           />
         ) : activeSection === "demoRequests" ? (
           <DemoRequestsSection

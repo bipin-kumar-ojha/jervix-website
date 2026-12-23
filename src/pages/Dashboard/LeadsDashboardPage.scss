@@ -361,6 +361,15 @@
     color: #ffffff;
   }
 
+  &--danger {
+    background: #dc2626;
+    color: #ffffff;
+
+    &:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+  }
+
   &--ghost {
     background: #ffffff;
     border-color: rgba(10, 37, 64, 0.18);
@@ -849,6 +858,56 @@
     border-color: #dc2626;
     color: #ffffff;
   }
+
+  &--danger-outline {
+    background: #fef2f2;
+    border-color: rgba(220, 38, 38, 0.28);
+    color: #b91c1c;
+
+    &:hover {
+      background: #fee2e2;
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+  }
+}
+
+.leads-table--compact {
+  th,
+  td {
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+
+  th:first-child,
+  td:first-child {
+    padding-left: 1rem;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 1rem;
+  }
+
+  .demo-req-brief {
+    max-width: 195px;
+  }
+}
+
+.leads-row-actions {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.product-lead-phone-links {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.product-lead-req-cell {
+  display: grid;
+  gap: 0.22rem;
 }
 
 .leads-mobile-cards {
