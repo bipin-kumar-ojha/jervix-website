@@ -1,11 +1,13 @@
 .jmail {
   --jm-navy: #0a2540;
   --jm-blue: #2f80ed;
+  --jm-teal: #0f8f5b;
   --jm-gold: #c59b43;
   --jm-gold-deep: #9a7526;
   --jm-cream: #f8f6f0;
+  --jm-tinted: #f4f8ff;
+  --jm-surface: #f7f9fc;
   --jm-muted: #475569;
-  --jm-line: rgba(10, 37, 64, 0.1);
 
   background: #ffffff;
   color: var(--jm-navy);
@@ -27,14 +29,10 @@
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-
-  &--gold {
-    color: #dfc27d;
-  }
 }
 
 .jmail-section-head {
-  margin-bottom: clamp(1.5rem, 2.8vw, 2.25rem);
+  margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
   max-width: 780px;
 
   h2 {
@@ -59,35 +57,20 @@
     line-height: 1.7;
     margin: 0.8rem 0 0;
   }
-
-  &--light {
-    h2 {
-      color: #ffffff;
-
-      span {
-        color: #dfc27d;
-      }
-    }
-
-    p {
-      color: rgba(226, 232, 240, 0.82);
-    }
-  }
 }
 
 .jmail-pill {
   align-items: center;
-  background: #f0f6ff;
-  border: 1px solid rgba(47, 128, 237, 0.24);
+  background: #eef5ff;
   border-radius: 999px;
   color: #1453a6;
   display: inline-flex;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 750;
   gap: 0.5rem;
   letter-spacing: 0.02em;
   margin-bottom: 1.05rem;
-  padding: 0.38rem 0.9rem 0.38rem 0.72rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.75rem;
 
   &__dot {
     background: #2f80ed;
@@ -101,7 +84,7 @@
 
 .jmail-btn {
   align-items: center;
-  border: 1.5px solid transparent;
+  border: 0;
   border-radius: 999px;
   cursor: pointer;
   display: inline-flex;
@@ -111,10 +94,10 @@
   gap: 0.5rem;
   justify-content: center;
   min-height: 46px;
-  padding: 0.72rem 1.45rem;
+  padding: 0.72rem 1.48rem;
   text-decoration: none;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease,
-    background-color 180ms ease, color 180ms ease;
+  transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease,
+    color 180ms ease;
 
   svg {
     fill: none;
@@ -137,36 +120,35 @@
 
   &--primary {
     background: linear-gradient(90deg, var(--jm-navy), var(--jm-blue));
-    box-shadow: 0 12px 26px -10px rgba(10, 37, 64, 0.38);
+    box-shadow: 0 14px 28px -12px rgba(10, 37, 64, 0.42);
     color: #ffffff;
 
     &:hover {
-      box-shadow: 0 16px 32px -10px rgba(10, 37, 64, 0.45);
+      box-shadow: 0 18px 34px -10px rgba(10, 37, 64, 0.48);
       color: #ffffff;
     }
   }
 
   &--ghost {
     background: #ffffff;
-    border-color: rgba(10, 37, 64, 0.16);
+    box-shadow: 0 10px 26px -14px rgba(10, 37, 64, 0.28);
     color: var(--jm-navy);
 
     &:hover {
-      border-color: var(--jm-navy);
+      background: #f8fafd;
       color: var(--jm-blue);
     }
   }
 }
 
-/* ---------- Hero ---------- */
+/* ---------- 1. Hero ---------- */
 .jmail-hero {
   align-items: center;
   background: #f6faff;
-  border-bottom: 1px solid var(--jm-line);
   display: flex;
-  min-height: clamp(470px, 58vh, 570px);
+  min-height: clamp(475px, 58vh, 575px);
   overflow: hidden;
-  padding: clamp(2.8rem, 5vw, 4.4rem) 0;
+  padding: clamp(2.8rem, 5vw, 4.5rem) 0;
   position: relative;
 
   &__backdrop {
@@ -248,718 +230,806 @@
     margin-top: 1.45rem;
 
     span {
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid rgba(10, 37, 64, 0.12);
+      background: rgba(255, 255, 255, 0.92);
       border-radius: 999px;
+      box-shadow: 0 6px 16px -10px rgba(10, 37, 64, 0.2);
       color: var(--jm-navy);
       font-size: 0.78rem;
       font-weight: 680;
-      padding: 0.34rem 0.78rem;
+      padding: 0.36rem 0.82rem;
     }
   }
 }
 
-/* ---------- Stats Band ---------- */
-.jmail-stats-band {
+/* ---------- 2. Seamless Numbered Pillar Strip (Borderless) ---------- */
+.jmail-pillars-band {
   background: var(--jm-cream);
-  border-bottom: 1px solid var(--jm-line);
-  padding: clamp(1.75rem, 3vw, 2.5rem) 0;
+  padding: clamp(2rem, 3.5vw, 3rem) 0;
+}
 
-  &__grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+.jmail-pillars-strip {
+  display: grid;
+  gap: 1.5rem 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 
-    @media (max-width: 960px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  @media (max-width: 980px) {
+    gap: 1.5rem 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-    @media (max-width: 540px) {
-      grid-template-columns: 1fr;
+  @media (max-width: 540px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jmail-pillar-col {
+  padding-inline: 1.45rem;
+  position: relative;
+
+  &:first-child {
+    padding-left: 0;
+  }
+
+  &:last-child {
+    padding-right: 0;
+  }
+
+  &:not(:last-child)::after {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(154, 117, 38, 0.26) 50%,
+      transparent 100%
+    );
+    content: "";
+    inset: 10% 0 10% auto;
+    position: absolute;
+    width: 1px;
+  }
+
+  @media (max-width: 980px) {
+    padding-inline: 0;
+
+    &::after {
+      display: none;
     }
   }
 
-  &__item {
-    background: #ffffff;
-    border: 1px solid var(--jm-line);
-    border-radius: 16px;
-    padding: 1.15rem 1.25rem;
+  &__top {
+    align-items: center;
+    display: flex;
+    gap: 0.55rem;
+    margin-bottom: 0.55rem;
+  }
 
-    span {
-      color: var(--jm-gold-deep);
-      display: block;
-      font-size: 0.74rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
+  &__num {
+    color: var(--jm-gold-deep);
+    font-family: "Lora", Georgia, serif;
+    font-size: 1rem;
+    font-style: italic;
+    font-weight: 600;
+  }
 
-    strong {
-      color: var(--jm-navy);
-      display: block;
-      font-size: 1.08rem;
-      font-weight: 780;
-      margin-top: 0.3rem;
-    }
+  &__tag {
+    color: var(--jm-blue);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
 
-    p {
-      color: var(--jm-muted);
-      font-size: 0.85rem;
-      line-height: 1.5;
-      margin: 0.32rem 0 0;
-    }
+  h3 {
+    color: var(--jm-navy);
+    font-size: 1.06rem;
+    font-weight: 780;
+    margin: 0;
+  }
+
+  p {
+    color: var(--jm-muted);
+    font-size: 0.87rem;
+    line-height: 1.58;
+    margin: 0.42rem 0 0;
   }
 }
 
 /* ---------- Sections ---------- */
 .jmail-section {
-  padding: clamp(2.6rem, 4.5vw, 4rem) 0;
+  padding: clamp(2.9rem, 5vw, 4.4rem) 0;
+
+  &--white {
+    background: #ffffff;
+  }
+
+  &--tinted {
+    background:
+      radial-gradient(60% 45% at 88% 8%, rgba(47, 128, 237, 0.08), transparent 62%),
+      radial-gradient(50% 45% at 10% 92%, rgba(197, 155, 67, 0.09), transparent 62%),
+      var(--jm-tinted);
+  }
 
   &--cream {
     background:
-      radial-gradient(60% 45% at 12% 0%, rgba(197, 155, 67, 0.1), transparent 65%),
+      radial-gradient(55% 45% at 10% 5%, rgba(197, 155, 67, 0.12), transparent 62%),
       var(--jm-cream);
-    border-bottom: 1px solid var(--jm-line);
-    border-top: 1px solid var(--jm-line);
-  }
-
-  &--dark {
-    background:
-      radial-gradient(50% 65% at 88% 12%, rgba(47, 128, 237, 0.25), transparent 65%),
-      radial-gradient(45% 55% at 10% 90%, rgba(197, 155, 67, 0.14), transparent 62%),
-      linear-gradient(155deg, #06182c 0%, #0a2540 58%, #0f3660 100%);
-    color: #ffffff;
   }
 }
 
-/* ---------- Unified Studio Workbench ---------- */
-.jmail-workbench {
+/* ---------- 3. Dashboard Screenshot Showcase (Borderless Floating) ---------- */
+.jmail-dashboard-showcase {
   background: #ffffff;
-  border: 1px solid rgba(10, 37, 64, 0.12);
   border-radius: 24px;
-  box-shadow: 0 28px 60px -32px rgba(10, 37, 64, 0.28);
+  box-shadow: 0 38px 78px -32px rgba(10, 37, 64, 0.24);
   overflow: hidden;
 
-  &__bar {
+  &__chrome {
     align-items: center;
-    background: #f8fafc;
-    border-bottom: 1px solid var(--jm-line);
+    background: #f5f8fd;
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
     justify-content: space-between;
-    padding: 0.85rem 1.35rem;
+    padding: 0.78rem 1.25rem;
   }
 
-  &__title {
+  &__dots {
+    display: inline-flex;
+    gap: 0.42rem;
+
+    span {
+      border-radius: 50%;
+      display: inline-block;
+      height: 10px;
+      width: 10px;
+
+      &:first-child {
+        background: #f87171;
+      }
+
+      &:nth-child(2) {
+        background: #fbbf24;
+      }
+
+      &:nth-child(3) {
+        background: #34d399;
+      }
+    }
+  }
+
+  &__url {
+    color: var(--jm-muted);
+    font-size: 0.78rem;
+    font-weight: 680;
+  }
+
+  &__pill {
+    background: #ecfdf5;
+    border-radius: 999px;
+    color: #047857;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 0.22rem 0.68rem;
+    text-transform: uppercase;
+  }
+
+  &__frame {
+    background: #ffffff;
+    overflow: hidden;
+
+    img {
+      display: block;
+      height: auto;
+      width: 100%;
+    }
+  }
+}
+
+.jmail-console-highlights {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 2rem;
+
+  @media (max-width: 820px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jmail-console-highlight {
+  align-items: flex-start;
+  background: var(--jm-surface);
+  border-radius: 18px;
+  display: flex;
+  gap: 0.85rem;
+  padding: 1.15rem 1.25rem;
+
+  &__dot {
+    border-radius: 50%;
+    flex-shrink: 0;
+    height: 10px;
+    margin-top: 0.35rem;
+    width: 10px;
+
+    &--blue {
+      background: var(--jm-blue);
+      box-shadow: 0 0 0 5px rgba(47, 128, 237, 0.14);
+    }
+
+    &--gold {
+      background: var(--jm-gold);
+      box-shadow: 0 0 0 5px rgba(197, 155, 67, 0.18);
+    }
+
+    &--teal {
+      background: var(--jm-teal);
+      box-shadow: 0 0 0 5px rgba(15, 143, 91, 0.14);
+    }
+  }
+
+  strong {
+    color: var(--jm-navy);
+    display: block;
+    font-size: 0.94rem;
+    font-weight: 780;
+  }
+
+  span {
+    color: var(--jm-muted);
+    display: block;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin-top: 0.28rem;
+  }
+}
+
+/* ---------- 4. Business Verticals & Benefits (Interactive Borderless Showcase) ---------- */
+.jmail-verticals-stage {
+  align-items: start;
+  display: grid;
+  gap: clamp(1.35rem, 2.8vw, 2.4rem);
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jmail-verticals-nav {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.jmail-vertical-tab {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.65);
+  border: 0;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  font-family: inherit;
+  gap: 0.9rem;
+  padding: 0.92rem 1.15rem;
+  text-align: left;
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+
+  &:hover {
+    background: #ffffff;
+    transform: translateX(3px);
+  }
+
+  &.is-active {
+    background: #ffffff;
+    box-shadow: 0 18px 36px -22px rgba(10, 37, 64, 0.25);
+
+    .jmail-vertical-tab__num {
+      background: linear-gradient(135deg, var(--jm-navy), var(--jm-blue));
+      color: #ffffff;
+    }
+
+    .jmail-vertical-tab__arrow {
+      color: var(--jm-blue);
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  &__num {
     align-items: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
+    background: #eef2f7;
+    border-radius: 11px;
+    color: var(--jm-navy);
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    height: 36px;
+    justify-content: center;
+    transition: all 180ms ease;
+    width: 36px;
+  }
+
+  &__text {
+    flex: 1 1 auto;
+    min-width: 0;
 
     strong {
       color: var(--jm-navy);
-      font-size: 0.88rem;
+      display: block;
+      font-size: 0.92rem;
       font-weight: 780;
     }
 
     small {
       color: var(--jm-muted);
-      font-size: 0.78rem;
-      font-weight: 600;
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 550;
+      margin-top: 0.14rem;
     }
   }
 
-  &__dot {
-    background: #2f80ed;
-    border-radius: 50%;
-    box-shadow: 0 0 0 4px rgba(47, 128, 237, 0.16);
-    height: 8px;
-    width: 8px;
+  &__arrow {
+    color: var(--jm-muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: all 180ms ease;
   }
+}
 
-  &__badges {
+.jmail-vertical-spotlight {
+  background: #ffffff;
+  border-radius: 26px;
+  box-shadow: 0 32px 66px -32px rgba(10, 37, 64, 0.22);
+  padding: clamp(1.5rem, 3vw, 2.35rem);
+
+  &__top {
+    align-items: flex-start;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-
-    span {
-      background: #ffffff;
-      border: 1px solid rgba(10, 37, 64, 0.12);
-      border-radius: 999px;
-      color: var(--jm-navy);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.26rem 0.72rem;
-    }
-  }
-
-  &__body {
-    display: grid;
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-
-    @media (max-width: 960px) {
-      grid-template-columns: 1fr;
-    }
-  }
-}
-
-.jmail-sidebar {
-  background: #0a2540;
-  color: #ffffff;
-  display: grid;
-  gap: 1.35rem;
-  padding: clamp(1.25rem, 2.4vw, 1.75rem);
-
-  &__block {
-    display: grid;
-    gap: 0.65rem;
-  }
-
-  &__label {
-    align-items: center;
-    display: flex;
+    gap: 1rem 1.5rem;
     justify-content: space-between;
 
-    span {
-      color: #dfc27d;
-      font-size: 0.74rem;
+    > div:first-child {
+      flex: 1 1 320px;
+    }
+
+    h3 {
+      color: var(--jm-navy);
+      font-size: clamp(1.28rem, 2.1vw, 1.62rem);
       font-weight: 800;
-      letter-spacing: 0.09em;
-      text-transform: uppercase;
-    }
-
-    small {
-      color: rgba(226, 232, 240, 0.7);
-      font-size: 0.72rem;
-    }
-  }
-}
-
-.jmail-group-list {
-  display: grid;
-  gap: 0.45rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.jmail-group-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  color: #ffffff;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  font-family: inherit;
-  gap: 0.16rem;
-  padding: 0.62rem 0.72rem;
-  text-align: left;
-  transition: background-color 160ms ease, border-color 160ms ease;
-
-  strong {
-    font-size: 0.8rem;
-    font-weight: 740;
-    line-height: 1.25;
-  }
-
-  span {
-    color: rgba(226, 232, 240, 0.72);
-    font-size: 0.71rem;
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  &.is-active {
-    background: rgba(47, 128, 237, 0.28);
-    border-color: #60a5fa;
-  }
-}
-
-.jmail-merge-inputs {
-  display: grid;
-  gap: 0.72rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-
-  @media (max-width: 560px) {
-    grid-template-columns: 1fr;
-  }
-
-  label {
-    display: grid;
-    gap: 0.34rem;
-
-    span {
-      color: rgba(226, 232, 240, 0.84);
-      font-size: 0.74rem;
-      font-weight: 650;
-    }
-
-    input {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 10px;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      outline: none;
-      padding: 0.56rem 0.76rem;
-      transition: border-color 160ms ease, background-color 160ms ease;
-      width: 100%;
-
-      &::placeholder {
-        color: rgba(226, 232, 240, 0.45);
-      }
-
-      &:focus {
-        background: rgba(255, 255, 255, 0.14);
-        border-color: #dfc27d;
-      }
-    }
-  }
-}
-
-.jmail-tpl-grid {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.jmail-tpl-card {
-  align-items: center;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  color: #ffffff;
-  cursor: pointer;
-  display: flex;
-  font-family: inherit;
-  gap: 0.78rem;
-  padding: 0.64rem 0.82rem;
-  text-align: left;
-  transition: background-color 160ms ease, border-color 160ms ease;
-
-  &__wireframe {
-    align-items: center;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    color: #dfc27d;
-    display: inline-flex;
-    flex-shrink: 0;
-    height: 32px;
-    justify-content: center;
-    padding: 5px;
-    width: 36px;
-
-    svg {
-      height: 100%;
-      width: 100%;
-    }
-  }
-
-  div {
-    min-width: 0;
-
-    strong {
-      display: block;
-      font-size: 0.83rem;
-      font-weight: 740;
-    }
-
-    small {
-      color: rgba(226, 232, 240, 0.72);
-      display: block;
-      font-size: 0.72rem;
-    }
-  }
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  &.is-active {
-    background: rgba(223, 194, 125, 0.16);
-    border-color: #dfc27d;
-  }
-}
-
-/* ---------- Live Email Canvas ---------- */
-.jmail-canvas {
-  background:
-    radial-gradient(60% 45% at 85% 0%, rgba(47, 128, 237, 0.08), transparent 65%),
-    #f1f5f9;
-  padding: clamp(1.2rem, 2.4vw, 1.75rem);
-
-  &__meta {
-    background: #ffffff;
-    border: 1px solid var(--jm-line);
-    border-radius: 14px;
-    display: grid;
-    gap: 0.3rem;
-    margin-bottom: 1rem;
-    padding: 0.78rem 1rem;
-
-    div {
-      align-items: center;
-      display: flex;
-      flex-wrap: wrap;
-      font-size: 0.78rem;
-      gap: 0.42rem;
-
-      span {
-        color: var(--jm-muted);
-        font-weight: 600;
-      }
-
-      strong {
-        color: var(--jm-navy);
-        font-weight: 760;
-      }
-    }
-  }
-}
-
-.jmail-tpl-preview {
-  background: #ffffff;
-  border: 1px solid rgba(10, 37, 64, 0.1);
-  border-radius: 18px;
-  box-shadow: 0 18px 36px -22px rgba(10, 37, 64, 0.24);
-  overflow: hidden;
-}
-
-/* Template 1: Launch Showcase */
-.jmail-tpl-launch {
-  &__hero {
-    background: linear-gradient(135deg, #06182c 0%, #0a2540 58%, #16447a 100%);
-    color: #ffffff;
-    padding: 1.45rem 1.5rem;
-
-    h4 {
-      font-size: clamp(1.1rem, 1.75vw, 1.32rem);
-      font-weight: 800;
-      line-height: 1.25;
-      margin: 0.65rem 0 0;
-    }
-
-    p {
-      color: rgba(226, 232, 240, 0.85);
-      font-size: 0.82rem;
+      letter-spacing: -0.02em;
+      line-height: 1.24;
       margin: 0.42rem 0 0;
     }
   }
 
-  &__body {
-    padding: 1.3rem 1.5rem 1.45rem;
+  &__kicker {
+    color: var(--jm-blue);
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  &__cards {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 1rem 0 1.15rem;
-
-    @media (max-width: 540px) {
-      grid-template-columns: 1fr;
-    }
-
-    div {
-      background: #f8fafc;
-      border: 1px solid rgba(10, 37, 64, 0.08);
-      border-radius: 12px;
-      padding: 0.88rem;
-
-      span {
-        color: var(--jm-blue);
-        display: block;
-        font-size: 0.68rem;
-        font-weight: 800;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-      }
-
-      strong {
-        color: var(--jm-navy);
-        display: block;
-        font-size: 0.86rem;
-        font-weight: 760;
-        margin-top: 0.25rem;
-      }
-
-      small {
-        color: var(--jm-muted);
-        display: block;
-        font-size: 0.76rem;
-        line-height: 1.48;
-        margin-top: 0.28rem;
-      }
-    }
+  &__summary {
+    color: var(--jm-muted);
+    font-size: 0.94rem;
+    line-height: 1.68;
+    margin: 1rem 0 0;
   }
 }
 
-.jmail-tpl-pill-dark {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  color: #f3dfb0;
-  display: inline-block;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  padding: 0.24rem 0.68rem;
-  text-transform: uppercase;
+.jmail-vertical-outcome {
+  background: linear-gradient(145deg, #f8f6f0 0%, #f3ead3 100%);
+  border-radius: 16px;
+  flex-shrink: 0;
+  max-width: 220px;
+  padding: 0.85rem 1.05rem;
+
+  strong {
+    color: var(--jm-gold-deep);
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 850;
+  }
+
+  span {
+    color: var(--jm-navy);
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 620;
+    line-height: 1.38;
+    margin-top: 0.22rem;
+  }
 }
 
-.jmail-tpl-greeting {
-  color: #334155;
-  font-size: 0.88rem;
-  line-height: 1.62;
-  margin: 0;
-}
+.jmail-vertical-groups {
+  align-items: center;
+  background: var(--jm-surface);
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 1rem;
 
-/* Template 2: Promotional Offer Pass */
-.jmail-tpl-offer {
-  &__top {
-    align-items: center;
-    background: #f8f6f0;
-    border-bottom: 1px solid rgba(180, 141, 60, 0.25);
+  > span {
+    color: var(--jm-muted);
+    font-size: 0.76rem;
+    font-weight: 750;
+  }
+
+  &__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-    justify-content: space-between;
-    padding: 0.85rem 1.4rem;
+    gap: 0.42rem;
+
+    span {
+      background: #ffffff;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px -6px rgba(10, 37, 64, 0.16);
+      color: var(--jm-navy);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.24rem 0.72rem;
+    }
+  }
+}
+
+.jmail-vertical-benefits {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.35rem;
+}
+
+.jmail-vertical-benefit {
+  align-items: flex-start;
+  background: var(--jm-surface);
+  border-radius: 16px;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.95rem 1.1rem;
+
+  &__idx {
+    align-items: center;
+    background: #eef5ff;
+    border-radius: 10px;
+    color: #1453a6;
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: 0.76rem;
+    font-weight: 800;
+    height: 32px;
+    justify-content: center;
+    width: 32px;
+  }
+
+  strong {
+    color: var(--jm-navy);
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 780;
+  }
+
+  p {
+    color: var(--jm-muted);
+    font-size: 0.84rem;
+    line-height: 1.54;
+    margin: 0.22rem 0 0;
+  }
+}
+
+/* ---------- 5. Year-End Pricing Offer Showcase (Borderless) ---------- */
+.jmail-offer-shell {
+  align-items: center;
+  display: grid;
+  gap: clamp(1.75rem, 3.5vw, 3.25rem);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jmail-offer-badge {
+  align-items: center;
+  background: #fffbeb;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px -12px rgba(154, 117, 38, 0.38);
+  color: var(--jm-gold-deep);
+  display: inline-flex;
+  font-size: 0.76rem;
+  font-weight: 800;
+  gap: 0.48rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 1rem;
+  padding: 0.38rem 0.95rem;
+  text-transform: uppercase;
+
+  &__dot {
+    background: var(--jm-gold);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(197, 155, 67, 0.22);
+    height: 7px;
+    width: 7px;
+  }
+}
+
+.jmail-offer-copy {
+  h2 {
+    color: var(--jm-navy);
+    font-size: clamp(1.8rem, 3.1vw, 2.55rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.14;
+    margin: 0;
 
     span {
       color: var(--jm-gold-deep);
-      font-size: 0.72rem;
+      font-family: "Lora", Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+    }
+  }
+
+  p {
+    color: var(--jm-muted);
+    font-size: clamp(0.96rem, 1.1vw, 1.04rem);
+    line-height: 1.7;
+    margin: 0.95rem 0 0;
+    max-width: 580px;
+
+    strong {
+      color: var(--jm-navy);
+      font-weight: 780;
+    }
+  }
+}
+
+.jmail-offer-timeline {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1.45rem 0;
+
+  @media (max-width: 540px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jmail-offer-window {
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 18px;
+  padding: 1rem 1.2rem;
+
+  &--active {
+    background: linear-gradient(150deg, #ffffff 0%, #f8f6f0 100%);
+    box-shadow: 0 18px 36px -22px rgba(154, 117, 38, 0.42);
+  }
+
+  &__tag {
+    color: var(--jm-muted);
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &--active &__tag {
+    color: var(--jm-gold-deep);
+  }
+
+  strong {
+    color: var(--jm-navy);
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-top: 0.25rem;
+  }
+
+  small {
+    color: var(--jm-muted);
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 550;
+    margin-top: 0.16rem;
+  }
+}
+
+.jmail-offer-checklist {
+  display: grid;
+  gap: 0.65rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    align-items: center;
+    color: var(--jm-navy);
+    display: flex;
+    font-size: 0.92rem;
+    font-weight: 600;
+    gap: 0.68rem;
+  }
+}
+
+.jmail-offer-check {
+  align-items: center;
+  background: #ecfdf5;
+  border-radius: 50%;
+  color: #047857;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 22px;
+  justify-content: center;
+  width: 22px;
+
+  svg {
+    fill: none;
+    height: 12px;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.3;
+    width: 12px;
+  }
+}
+
+.jmail-offer-card {
+  background: #ffffff;
+  border-radius: 26px;
+  box-shadow: 0 34px 72px -30px rgba(10, 37, 64, 0.24);
+  overflow: hidden;
+
+  &__ribbon {
+    align-items: center;
+    background: linear-gradient(90deg, #f8f6f0, #f3e8ce);
+    display: flex;
+    justify-content: space-between;
+    padding: 0.78rem 1.5rem;
+
+    span {
+      color: var(--jm-gold-deep);
+      font-size: 0.76rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
 
-    strong {
+    small {
+      background: #ffffff;
+      border-radius: 999px;
       color: var(--jm-navy);
-      font-size: 0.82rem;
+      font-size: 0.72rem;
       font-weight: 760;
+      padding: 0.2rem 0.7rem;
     }
   }
 
-  &__voucher {
-    border: 1.5px dashed rgba(197, 155, 67, 0.6);
-    border-radius: 16px;
-    margin: 1.25rem 1.35rem 1rem;
-    padding: 1.25rem;
-    text-align: center;
-
-    h4 {
-      color: var(--jm-navy);
-      font-size: 1.12rem;
-      font-weight: 800;
-      margin: 0.55rem 0 0;
-    }
-
-    p {
-      color: var(--jm-muted);
-      font-size: 0.82rem;
-      margin: 0.35rem 0 0;
-    }
+  &__body {
+    padding: clamp(1.45rem, 2.8vw, 2rem);
   }
 
-  &__badge {
-    background: #0a2540;
-    border-radius: 999px;
-    color: #f3dfb0;
-    display: inline-block;
-    font-size: 0.66rem;
+  &__plan {
+    color: var(--jm-blue);
+    display: block;
+    font-size: 0.78rem;
     font-weight: 800;
-    letter-spacing: 0.09em;
-    padding: 0.24rem 0.72rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
   }
 
-  &__metrics {
+  &__actions {
     display: grid;
-    gap: 0.6rem;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 1rem;
-
-    div {
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 0.55rem 0.4rem;
-
-      strong {
-        color: var(--jm-navy);
-        display: block;
-        font-size: 0.96rem;
-        font-weight: 800;
-      }
-
-      span {
-        color: var(--jm-muted);
-        display: block;
-        font-size: 0.7rem;
-        margin-top: 0.14rem;
-      }
-    }
+    gap: 0.65rem;
+    margin-top: 1.3rem;
   }
 
-  &__bottom {
-    padding: 0 1.4rem 1.4rem;
+  &__cta {
+    width: 100%;
+  }
+
+  &__foot {
+    color: var(--jm-muted);
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 550;
+    margin-top: 0.95rem;
     text-align: center;
-
-    p {
-      color: var(--jm-muted);
-      font-size: 0.82rem;
-      line-height: 1.55;
-      margin: 0 0 0.95rem;
-    }
   }
 }
 
-/* Template 3: Executive Partner Brief */
-.jmail-tpl-outreach {
-  &__letterhead {
-    align-items: center;
-    border-bottom: 1px solid var(--jm-line);
-    border-top: 4px solid #2f80ed;
-    display: flex;
-    gap: 0.75rem;
-    padding: 1rem 1.4rem;
-
-    div {
-      strong {
-        color: var(--jm-navy);
-        display: block;
-        font-size: 0.84rem;
-        font-weight: 780;
-      }
-
-      small {
-        color: var(--jm-muted);
-        display: block;
-        font-size: 0.74rem;
-      }
-    }
-  }
-
-  &__content {
-    padding: 1.25rem 1.4rem 1.45rem;
-
-    h4 {
-      color: var(--jm-navy);
-      font-size: 1.08rem;
-      font-weight: 800;
-      margin: 0;
-    }
-
-    p {
-      color: #334155;
-      font-size: 0.86rem;
-      line-height: 1.62;
-      margin: 0.5rem 0 1rem;
-    }
-  }
-
-  &__rows {
-    display: grid;
-    gap: 0.45rem;
-    margin-bottom: 1.15rem;
-
-    div {
-      align-items: center;
-      background: #f8fafc;
-      border-radius: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      justify-content: space-between;
-      padding: 0.58rem 0.82rem;
-
-      span {
-        color: var(--jm-blue);
-        font-size: 0.7rem;
-        font-weight: 800;
-        text-transform: uppercase;
-      }
-
-      strong {
-        color: var(--jm-navy);
-        flex: 1 1 auto;
-        font-size: 0.82rem;
-        font-weight: 740;
-      }
-
-      em {
-        color: var(--jm-muted);
-        font-size: 0.74rem;
-        font-style: normal;
-      }
-    }
-  }
-}
-
-.jmail-tpl-monogram {
-  align-items: center;
-  background: #0a2540;
-  border-radius: 10px;
-  color: #f3dfb0;
-  display: inline-flex;
-  flex-shrink: 0;
-  font-size: 0.82rem;
-  font-weight: 800;
-  height: 36px;
-  justify-content: center;
-  width: 36px;
-}
-
-.jmail-tpl-footer-row {
-  align-items: center;
+.jmail-offer-price {
+  align-items: baseline;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  justify-content: space-between;
+  margin-top: 0.75rem;
+
+  &__was {
+    color: #94a3b8;
+    font-size: 1.45rem;
+    font-weight: 700;
+    text-decoration: line-through;
+  }
+
+  &__now {
+    align-items: baseline;
+    display: inline-flex;
+    gap: 0.35rem;
+
+    strong {
+      color: var(--jm-navy);
+      font-size: clamp(2.4rem, 4vw, 3.1rem);
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    span {
+      color: var(--jm-muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+  }
 }
 
-.jmail-tpl-merge-note {
+.jmail-offer-price-note {
+  background: var(--jm-surface);
+  border-radius: 12px;
   color: var(--jm-muted);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  margin: 0.95rem 0 0;
+  padding: 0.72rem 0.95rem;
 
   strong {
     color: var(--jm-navy);
   }
 }
 
-.jmail-tpl-cta {
-  border-radius: 10px;
-  display: inline-block;
-  font-size: 0.82rem;
-  font-weight: 750;
-  padding: 0.62rem 1.15rem;
-  text-decoration: none;
+.jmail-offer-highlights {
+  display: grid;
+  gap: 0.55rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 1rem;
 
-  &--navy {
-    background: #0a2540;
-    color: #ffffff;
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
   }
 
-  &--gold {
-    background: #c59b43;
-    color: #0a2540;
-  }
+  div {
+    background: #f8f6f0;
+    border-radius: 12px;
+    padding: 0.65rem 0.55rem;
+    text-align: center;
 
-  &--cobalt {
-    background: #2f80ed;
-    color: #ffffff;
+    strong {
+      color: var(--jm-navy);
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    span {
+      color: var(--jm-muted);
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-top: 0.14rem;
+    }
   }
 }
 
-/* ---------- 6 Capabilities Grid (Dark Section) ---------- */
+/* ---------- 6. Borderless Architectural Capabilities Grid ---------- */
 .jmail-caps-grid {
   display: grid;
-  gap: 1.15rem;
+  gap: 1.25rem;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 
   @media (max-width: 980px) {
@@ -971,35 +1041,49 @@
   }
 }
 
-.jmail-cap-card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 18px;
-  padding: 1.45rem;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+.jmail-cap-tile {
+  background: var(--jm-surface);
+  border-radius: 22px;
+  padding: 1.65rem;
+  transition: transform 200ms ease, background-color 200ms ease, box-shadow 200ms ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.09);
-    border-color: rgba(223, 194, 125, 0.45);
-    transform: translateY(-3px);
+    background: #ffffff;
+    box-shadow: 0 26px 52px -28px rgba(10, 37, 64, 0.22);
+    transform: translateY(-4px);
+  }
+
+  &--blue .jmail-cap-tile__icon {
+    background: #eaf2ff;
+  }
+
+  &--teal .jmail-cap-tile__icon {
+    background: #e9f9f1;
+  }
+
+  &--gold .jmail-cap-tile__icon {
+    background: #f8f3e4;
+  }
+
+  &--navy .jmail-cap-tile__icon {
+    background: #edf1f7;
   }
 
   &__top {
     align-items: center;
     display: flex;
     justify-content: space-between;
-    margin-bottom: 1rem;
+    margin-bottom: 1.15rem;
   }
 
   &__icon {
     align-items: center;
-    background: rgba(255, 255, 255, 0.94);
-    border-radius: 12px;
+    border-radius: 14px;
     display: inline-flex;
-    height: 44px;
+    height: 48px;
     justify-content: center;
-    padding: 0.45rem;
-    width: 44px;
+    padding: 0.55rem;
+    width: 48px;
 
     img {
       height: 100%;
@@ -1009,32 +1093,33 @@
   }
 
   &__num {
-    color: #dfc27d;
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
+    color: rgba(154, 117, 38, 0.72);
+    font-family: "Lora", Georgia, serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    font-weight: 600;
   }
 
   h3 {
-    color: #ffffff;
-    font-size: 1.06rem;
-    font-weight: 760;
+    color: var(--jm-navy);
+    font-size: 1.08rem;
+    font-weight: 780;
     margin: 0;
   }
 
   p {
-    color: rgba(226, 232, 240, 0.8);
-    font-size: 0.88rem;
-    line-height: 1.64;
+    color: var(--jm-muted);
+    font-size: 0.89rem;
+    line-height: 1.65;
     margin: 0.58rem 0 0;
   }
 }
 
-/* ---------- Workflow + FAQ Split ---------- */
+/* ---------- 7. Connected Timeline + Interactive FAQ Accordion (No Borders) ---------- */
 .jmail-split-grid {
   align-items: start;
   display: grid;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
+  gap: clamp(1.75rem, 3.5vw, 3rem);
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 
   @media (max-width: 920px) {
@@ -1042,109 +1127,153 @@
   }
 }
 
-.jmail-steps {
+.jmail-timeline {
   display: grid;
-  gap: 0.85rem;
-  margin-top: 1.25rem;
-}
+  gap: 1.35rem;
+  position: relative;
 
-.jmail-step {
-  align-items: flex-start;
-  background: #ffffff;
-  border: 1px solid var(--jm-line);
-  border-radius: 16px;
-  display: flex;
-  gap: 0.95rem;
-  padding: 1.05rem 1.15rem;
+  &::before {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 37, 64, 0.25) 0%,
+      rgba(197, 155, 67, 0.35) 100%
+    );
+    content: "";
+    height: calc(100% - 28px);
+    left: 20px;
+    position: absolute;
+    top: 14px;
+    width: 2px;
+  }
 
-  &__num {
+  &__item {
+    align-items: flex-start;
+    display: flex;
+    gap: 1.1rem;
+    position: relative;
+  }
+
+  &__marker {
     align-items: center;
     background: var(--jm-navy);
-    border-radius: 10px;
+    border-radius: 50%;
+    box-shadow: 0 10px 20px -10px rgba(10, 37, 64, 0.48);
     color: #f3dfb0;
     display: inline-flex;
     flex-shrink: 0;
     font-size: 0.82rem;
     font-weight: 800;
-    height: 36px;
+    height: 42px;
     justify-content: center;
-    width: 36px;
+    position: relative;
+    width: 42px;
+    z-index: 1;
   }
 
-  h3 {
-    color: var(--jm-navy);
-    font-size: 0.98rem;
-    font-weight: 760;
-    margin: 0;
-  }
+  &__content {
+    padding-top: 0.25rem;
 
-  p {
-    color: var(--jm-muted);
-    font-size: 0.88rem;
-    line-height: 1.58;
-    margin: 0.3rem 0 0;
+    h3 {
+      color: var(--jm-navy);
+      font-size: 1.02rem;
+      font-weight: 780;
+      margin: 0;
+    }
+
+    p {
+      color: var(--jm-muted);
+      font-size: 0.89rem;
+      line-height: 1.6;
+      margin: 0.32rem 0 0;
+    }
   }
 }
 
-.jmail-faq-box {
+.jmail-faq-panel {
   background: #ffffff;
-  border: 1px solid var(--jm-line);
-  border-radius: 20px;
-  box-shadow: 0 18px 36px -26px rgba(10, 37, 64, 0.22);
-  padding: clamp(1.35rem, 2.5vw, 1.9rem);
+  border-radius: 24px;
+  box-shadow: 0 26px 56px -30px rgba(10, 37, 64, 0.22);
+  padding: clamp(1.5rem, 2.8vw, 2.15rem);
 
   h3 {
     color: var(--jm-navy);
-    font-size: 1.32rem;
-    font-weight: 780;
-    margin: 0.35rem 0 1.15rem;
+    font-size: 1.38rem;
+    font-weight: 800;
+    margin: 0.35rem 0 1.25rem;
   }
 }
 
-.jmail-faq-list {
+.jmail-faq-accordion {
   display: grid;
-  gap: 0.95rem;
+  gap: 0.6rem;
 }
 
-.jmail-faq-item {
-  border-bottom: 1px solid #eef2f7;
-  padding-bottom: 0.9rem;
+.jmail-faq-entry {
+  background: var(--jm-surface);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: background-color 160ms ease;
 
-  &:last-child {
-    border-bottom: 0;
-    padding-bottom: 0;
+  &.is-open {
+    background: #eef5ff;
   }
 
-  h4 {
+  button {
+    align-items: center;
+    background: transparent;
+    border: 0;
     color: var(--jm-navy);
-    font-size: 0.94rem;
+    cursor: pointer;
+    display: flex;
+    font-family: inherit;
+    font-size: 0.92rem;
     font-weight: 760;
-    margin: 0;
+    gap: 0.75rem;
+    justify-content: space-between;
+    padding: 0.92rem 1.05rem;
+    text-align: left;
+    width: 100%;
+
+    i {
+      align-items: center;
+      background: #ffffff;
+      border-radius: 50%;
+      color: var(--jm-blue);
+      display: inline-flex;
+      flex-shrink: 0;
+      font-size: 1rem;
+      font-style: normal;
+      font-weight: 800;
+      height: 26px;
+      justify-content: center;
+      width: 26px;
+    }
   }
 
   p {
     color: var(--jm-muted);
     font-size: 0.86rem;
-    line-height: 1.6;
-    margin: 0.38rem 0 0;
+    line-height: 1.62;
+    margin: 0;
+    padding: 0 1.05rem 1rem;
   }
 }
 
-/* ---------- Light Bottom CTA ---------- */
+/* ---------- 8. Light Seamless CTA Banner ---------- */
 .jmail-cta {
   background: #ffffff;
-  padding: clamp(2.5rem, 4vw, 3.5rem) 0;
+  padding: clamp(2.8rem, 4.5vw, 4rem) 0;
 
-  &__card {
+  &__banner {
     align-items: center;
-    background: #f8f6f0;
-    border: 1px solid rgba(180, 141, 60, 0.3);
-    border-radius: 22px;
+    background: linear-gradient(135deg, #f8f6f0 0%, #eef5ff 100%);
+    border-radius: 26px;
+    box-shadow: 0 28px 60px -34px rgba(10, 37, 64, 0.22);
     display: flex;
     flex-wrap: wrap;
     gap: 1.5rem;
     justify-content: space-between;
-    padding: clamp(1.6rem, 3vw, 2.4rem);
+    padding: clamp(1.85rem, 3.2vw, 2.75rem);
 
     h2 {
       color: var(--jm-navy);

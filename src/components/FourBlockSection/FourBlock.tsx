@@ -48,12 +48,9 @@ const FourBlock = () => {
         </div>
 
         <div className="features__grid">
-          {features.map((feature, index) => (
+          {features.map((feature) => (
             <div key={feature.id} className={`features__card features__card--${feature.id}`}>
               <div className="features__card-top">
-                <span className="features__card-number">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
                 <div className={`features__card-icon features__card-icon--${feature.id}`}>
                   <img src={feature.icon} alt="" />
                 </div>

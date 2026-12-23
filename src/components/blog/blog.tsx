@@ -1,5 +1,6 @@
 import "./blog.scss";
 import { Link } from "react-router-dom";
+import CardBadgeIcon from "../common/CardBadgeIcon";
 import { blogPosts } from "../../data/blogPosts";
 
 const Blog = () => (
@@ -18,7 +19,7 @@ const Blog = () => (
       </div>
 
       <div className="blog__posts" id="resources">
-        {blogPosts.map((post, idx) => (
+        {blogPosts.map((post) => (
           <Link
             to={`/blog/${post.slug}`}
             className="blog__post"
@@ -30,7 +31,9 @@ const Blog = () => (
             </div>
 
             <div className="blog__content">
-              <span className="blog__index">{String(idx + 1).padStart(2, "0")}</span>
+              <span className="blog__index">
+                <CardBadgeIcon name="book" size={16} />
+              </span>
               <h3 className="blog__post-title">{post.title}</h3>
               <p className="blog__post-desc">{post.desc}</p>
               <div className="blog__meta">

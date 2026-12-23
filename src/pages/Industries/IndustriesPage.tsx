@@ -94,11 +94,8 @@ export default function IndustriesPage() {
             </p>
           </header>
           <div className="industries-grid">
-            {industries.map((industry, index) => (
+            {industries.map((industry) => (
               <article className="industries-card" key={industry.title}>
-                <span className="industries-card__number">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
                 <span className="industries-card__icon">
                   <img src={industry.icon} alt="" />
                 </span>

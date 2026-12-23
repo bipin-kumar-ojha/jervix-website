@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import CardBadgeIcon, { type CardIconName } from "../../components/common/CardBadgeIcon";
 import SeoHead from "../../components/SEO/SeoHead";
 import { BRAND_NAME, PHONE_DISPLAY, SITE_URL } from "../../data/seoBrand";
 import { siteUrl } from "../../data/services";
@@ -130,30 +131,35 @@ const WORKFLOW_TABS: WorkflowTab[] = [
   },
 ];
 
-const CORE_PILLARS = [
+const CORE_PILLARS: Array<{
+  icon: CardIconName;
+  title: string;
+  description: string;
+  accent: string;
+}> = [
   {
-    num: "01",
+    icon: "qr",
     title: "QR Review Capture & Live Showcase Page",
     description:
       "Receive print-ready QR codes for tables, billing counters, and hall exits connected directly to your custom customer review page—where every guest rating and feedback story is neatly displayed.",
     accent: "gold",
   },
   {
-    num: "02",
+    icon: "utensils",
     title: "Table QR Food Ordering & Served History",
     description:
       "Customers scan the QR at their seat to order dishes seamlessly while your restaurant keeps a complete record of customer-wise served food history for faster service and repeat orders.",
     accent: "blue",
   },
   {
-    num: "03",
+    icon: "calendar",
     title: "Online Table & Food Pre-Booking",
     description:
       "Visited and new customers can reserve preferred tables online anytime and optionally book their meal ahead—eliminating peak-hour wait friction and missed covers.",
     accent: "navy",
   },
   {
-    num: "04",
+    icon: "building",
     title: "Banquet, Community Hall & Venue Tools",
     description:
       "Dedicated online showcases for marriage halls, community halls, caterers, and lounges covering slot availability, custom menu packages, guest inquiries, and post-event reviews.",
@@ -161,28 +167,38 @@ const CORE_PILLARS = [
   },
 ];
 
-const VENUE_TYPES = [
+const VENUE_TYPES: Array<{
+  icon: CardIconName;
+  title: string;
+  text: string;
+}> = [
   {
+    icon: "utensils",
     title: "Restaurants & Family Dining",
     text: "Table QR menus, kitchen order routing, served-food history tracking, and instant online table booking.",
   },
   {
+    icon: "sparkles",
     title: "Banquet & Marriage Halls",
     text: "Hall photo galleries, date availability requests, catering package selection, and verified host reviews.",
   },
   {
+    icon: "users",
     title: "Community & Cultural Halls",
     text: "Half-day and full-day hall booking requests, attendee QR feedback boards, and transparent scheduling.",
   },
   {
+    icon: "star",
     title: "Cafes, Bakeries & Lounges",
     text: "Self-order counter/table QRs, instant dessert and beverage add-ons, plus Google-ready social proof pages.",
   },
   {
+    icon: "bag",
     title: "Cloud Kitchens & Caterers",
     text: "Repeat corporate/family order logs, curated event menu builders, and WhatsApp-connected quote capture.",
   },
   {
+    icon: "building",
     title: "Resorts & Boutique Hotels",
     text: "In-room dining QR ordering, poolside service requests, restaurant reservations, and stay feedback capture.",
   },
@@ -335,8 +351,10 @@ export default function HospitalityPage() {
 
           <div className="hosp-pillars-grid">
             {CORE_PILLARS.map((pillar) => (
-              <article className={`hosp-pillar-card hosp-pillar-card--${pillar.accent}`} key={pillar.num}>
-                <span className="hosp-pillar-card__num">{pillar.num}</span>
+              <article className={`hosp-pillar-card hosp-pillar-card--${pillar.accent}`} key={pillar.title}>
+                <span className="hosp-pillar-card__num">
+                  <CardBadgeIcon name={pillar.icon} size={18} />
+                </span>
                 <h3>{pillar.title}</h3>
                 <p>{pillar.description}</p>
               </article>
@@ -439,10 +457,10 @@ export default function HospitalityPage() {
           </div>
 
           <div className="hosp-venues-grid">
-            {VENUE_TYPES.map((venue, idx) => (
+            {VENUE_TYPES.map((venue) => (
               <article className="hosp-venue-card" key={venue.title}>
                 <span className="hosp-venue-card__idx">
-                  {String(idx + 1).padStart(2, "0")}
+                  <CardBadgeIcon name={venue.icon} size={17} />
                 </span>
                 <h3>{venue.title}</h3>
                 <p>{venue.text}</p>

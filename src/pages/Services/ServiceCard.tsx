@@ -3,19 +3,16 @@ import type { ServiceSummary } from "../../data/services";
 
 type ServiceCardProps = {
   service: ServiceSummary;
-  index: number;
+  index?: number;
 };
 
-export default function ServiceCard({ service, index }: ServiceCardProps) {
-  const num = String(index + 1).padStart(2, "0");
-
+export default function ServiceCard({ service }: ServiceCardProps) {
   return (
     <Link to={`/services/${service.slug}`} className="services-page__card">
       <div className="services-page__card-head">
         <div className="services-page__card-icon">
           <img src={service.icon} alt="" aria-hidden="true" width={30} height={30} />
         </div>
-        <span className="services-page__card-index">{num}</span>
       </div>
 
       <div className="services-page__card-body">

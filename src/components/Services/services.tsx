@@ -82,10 +82,9 @@ const Services = () => (
         </p>
       </div>
       <div className="services__grid">
-        {services.map((service, index) => (
+        {services.map((service) => (
           <article key={service.id} className="services__card">
             <div className="services__card-index">
-              <span>{String(index + 1).padStart(2, '0')}</span>
               <div className="services__card-icon">{service.icon}</div>
             </div>
             <div className="services__card-content">

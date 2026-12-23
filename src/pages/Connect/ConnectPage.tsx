@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, KeyboardEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
+import CardBadgeIcon from "../../components/common/CardBadgeIcon";
 import SeoHead from "../../components/SEO/SeoHead";
 import TrustAndResults from "../../components/TrustAndResults/TrustAndResults";
 import { useDemoPreview } from "../../context/DemoPreviewContext";
@@ -392,9 +393,6 @@ export default function ConnectPage() {
                   <div className="connect-build__body">
                     <div className="connect-build__card-top">
                       <h3>{example.title}</h3>
-                      <span className="connect-build__num" aria-hidden="true">
-                        0{idx + 1}
-                      </span>
                     </div>
                     <p>{example.description}</p>
                   </div>
@@ -640,10 +638,10 @@ export default function ConnectPage() {
                 </p>
 
                 <ul className="connect-product__features">
-                  {jervixOneFeatures.map((feature, index) => (
+                  {jervixOneFeatures.map((feature) => (
                     <li key={feature}>
                       <span className="connect-product__feature-num" aria-hidden="true">
-                        0{index + 1}
+                        <CardBadgeIcon name="check" size={14} />
                       </span>
                       <span>{feature}</span>
                     </li>

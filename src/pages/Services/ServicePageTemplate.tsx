@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import CardBadgeIcon from "../../components/common/CardBadgeIcon";
 import EditorialText from "../../components/EditorialHeading/EditorialText";
 import SeoHead from "../../components/SEO/SeoHead";
 import {
@@ -452,7 +453,7 @@ export default function ServicePageTemplate({ service }: ServicePageTemplateProp
                     onClick={() => setActiveBuildIndex(index)}
                   >
                     <span className="service-detail__build-num">
-                      {String(index + 1).padStart(2, "0")}
+                      <CardBadgeIcon name="layers" size={16} />
                     </span>
                     <span className="service-detail__build-text">
                       {deliverable.industry && (
@@ -739,9 +740,6 @@ export default function ServicePageTemplate({ service }: ServicePageTemplateProp
             {service.differentiators.map((item, index) => (
               <article className="service-detail__why-row" key={item.title}>
                 <div className="service-detail__why-row-head">
-                  <span className="service-detail__why-num">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
                   <span className="service-detail__info-icon">
                     <img src={whyIcons[index % whyIcons.length]} alt="" width={28} height={28} />
                   </span>
@@ -791,7 +789,7 @@ export default function ServicePageTemplate({ service }: ServicePageTemplateProp
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
                   >
                     <span className="service-detail__faq-num">
-                      {String(index + 1).padStart(2, "0")}
+                      <CardBadgeIcon name="help" size={16} />
                     </span>
                     <span className="service-detail__faq-q">{faq.question}</span>
                     <span className="service-detail__faq-toggle" aria-hidden="true" />

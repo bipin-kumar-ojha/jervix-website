@@ -96,11 +96,8 @@ const Featurex = () => {
           </aside>
 
           <div className="platform-features__list">
-          {features.map((feature, index) => (
+          {features.map((feature) => (
             <article key={feature.id} className="platform-features__item">
-              <span className="platform-features__item-number">
-                {String(index + 1).padStart(2, '0')}
-              </span>
               <div className="platform-features__item-icon">
                   <img src={feature.icon} alt="" />
               </div>

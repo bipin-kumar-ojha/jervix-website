@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+import CardBadgeIcon, { type CardIconName } from "../../components/common/CardBadgeIcon";
 import SeoHead from "../../components/SEO/SeoHead";
 import { siteUrl } from "../../data/services";
 import {
@@ -65,23 +66,31 @@ const PARTNERSHIP_MODELS: Array<{
   },
 ];
 
-const PARTNER_PILLARS = [
+const PARTNER_PILLARS: Array<{
+  icon: CardIconName;
+  title: string;
+  description: string;
+}> = [
   {
+    icon: "shield",
     title: "Your Clients Stay Yours",
     description:
       "Every white-label engagement is protected by a mutual NDA—we never bypass or solicit your client relationships.",
   },
   {
+    icon: "bolt",
     title: "Fast, Predictable Quotes",
     description:
       "Share a brief and receive clear scope, timeline, and partner pricing within 24 hours so you can pitch with confidence.",
   },
   {
+    icon: "cpu",
     title: "Senior Engineering Breadth",
     description:
       "One dependable partner for AI & RAG systems, React/Next.js web apps, iOS/Android mobile apps, and scalable SaaS.",
   },
   {
+    icon: "chat",
     title: "Easy Human Communication",
     description:
       "Direct WhatsApp, call, and email access to our engineering leads—no confusing ticket queues or communication delays.",
@@ -404,9 +413,11 @@ export default function PartnersPage() {
             </header>
 
             <div className="partners-why__pillars">
-              {PARTNER_PILLARS.map((pillar, index) => (
+              {PARTNER_PILLARS.map((pillar) => (
                 <article className="partner-pillar" key={pillar.title}>
-                  <span className="partner-pillar__num">0{index + 1}</span>
+                  <span className="partner-pillar__num">
+                    <CardBadgeIcon name={pillar.icon} size={17} />
+                  </span>
                   <div>
                     <h3>{pillar.title}</h3>
                     <p>{pillar.description}</p>
