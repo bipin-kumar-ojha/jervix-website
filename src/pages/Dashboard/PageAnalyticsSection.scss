@@ -114,6 +114,30 @@
     }
   }
 
+  &__foot {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: space-between;
+    margin-top: 0.38rem;
+
+    .analytics-kpi__meta {
+      margin-top: 0;
+    }
+  }
+
+  &__filtered-pill {
+    background: #f1f5f9;
+    border: 1px solid rgba(100, 116, 139, 0.22);
+    border-radius: 999px;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 750;
+    padding: 0.14rem 0.55rem;
+    white-space: nowrap;
+  }
+
   &__meta {
     color: #64748b;
     display: block;
@@ -704,4 +728,115 @@
   @media (max-width: 1040px) {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Bot Separation & IP Approx UI ---------- */
+.analytics-card__head--logs {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.2rem;
+  justify-content: space-between;
+}
+
+.analytics-logs-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.analytics-traffic-segmented {
+  background: #f1f5f9;
+  border: 1px solid rgba(10, 37, 64, 0.1);
+  border-radius: 12px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.24rem;
+}
+
+.analytics-traffic-tab {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  color: #475569;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 730;
+  gap: 0.42rem;
+  min-height: 33px;
+  padding: 0.3rem 0.78rem;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+
+  &:hover {
+    color: #0a2540;
+  }
+
+  &.is-active {
+    background: #ffffff;
+    box-shadow: 0 4px 12px -4px rgba(10, 37, 64, 0.2);
+    color: #0a2540;
+
+    .analytics-traffic-count {
+      background: #e8f1ff;
+      color: #1453a6;
+    }
+  }
+}
+
+.analytics-traffic-count {
+  background: rgba(10, 37, 64, 0.08);
+  border-radius: 999px;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.08rem 0.45rem;
+}
+
+.leads-bot-badge {
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid rgba(100, 116, 139, 0.24);
+  border-radius: 999px;
+  color: #475569;
+  display: inline-flex;
+  font-size: 0.73rem;
+  font-weight: 740;
+  padding: 0.22rem 0.62rem;
+  white-space: nowrap;
+}
+
+.analytics-table tbody tr.is-bot-row {
+  background: #f8fafc;
+  opacity: 0.7;
+
+  &:hover {
+    background: #f1f5f9;
+    opacity: 0.9;
+  }
+}
+
+.analytics-mcard.is-bot-row {
+  background: #f8fafc;
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.analytics-approx-tag {
+  background: #f8fafc;
+  border: 1px solid rgba(100, 116, 139, 0.22);
+  border-radius: 6px;
+  color: #64748b;
+  cursor: help;
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  padding: 0.06rem 0.36rem;
+  text-decoration: none;
+  vertical-align: middle;
 }

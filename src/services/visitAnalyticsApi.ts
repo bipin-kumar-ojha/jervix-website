@@ -62,6 +62,8 @@ export interface LocationVisitStats {
   lastVisitedAt: string;
 }
 
+export type VisitorTrafficType = "humans" | "bots" | "all";
+
 export interface RecentVisitEvent {
   _id: string;
   path: string;
@@ -72,6 +74,8 @@ export interface RecentVisitEvent {
   isPageRepeat: boolean;
   visitNumber: number;
   pageVisitNumber: number;
+  isBot: boolean;
+  botReason?: string;
   ipAddress: string;
   isp: string;
   browser: string;
@@ -104,14 +108,22 @@ export interface AnalyticsSummaryMetrics {
   uniqueVisitors: number;
   repeatVisits: number;
   repeatRate: number;
+  filteredBots: number;
   topPage: string;
   topLocation: string;
   topBrowser: string;
   topSystem: string;
 }
 
+export interface TrafficTypeCounts {
+  humans?: number;
+  bots?: number;
+  all?: number;
+}
+
 export interface AdminAnalyticsDashboardData {
   summary: AnalyticsSummaryMetrics;
+  counts?: TrafficTypeCounts;
   pages: PageVisitStats[];
   locations: LocationVisitStats[];
   browsers: BrowserVisitStats[];
@@ -663,7 +675,7 @@ function normalizeAdminDashboardPayload(
       const ipAddress = String(obj.ipAddress || obj.ip || obj.clientIp || "").trim();
 
       if (
-        isLocalhostHost(host) ||
+        (host && isLocalhostHost(host)) ||
         /^https?:\/\/(localhost|127\.0\.0\.1)\b/i.test(referrer) ||
         isLoopbackIp(ipAddress)
       ) {
@@ -691,6 +703,16 @@ function normalizeAdminDashboardPayload(
         [city, region, country].filter(Boolean).join(", ") ||
         String(obj.timezone || "Unknown Location");
 
+      const botReasonRaw = obj.botReason ?? obj.botCategory ?? obj.botType;
+      const botReason =
+        typeof botReasonRaw === "string" && botReasonRaw.trim()
+          ? botReasonRaw.trim()
+          : undefined;
+      const isBot =
+        Boolean(obj.isBot) ||
+        String(obj.visitorType || obj.trafficType || "").toLowerCase() === "bot" ||
+        Boolean(botReason);
+
       return {
         _id: String(obj._id || obj.id || `visit-${idx}`),
         path: String(obj.path || "/"),
@@ -701,6 +723,8 @@ function normalizeAdminDashboardPayload(
         isPageRepeat: Boolean(obj.isPageRepeat),
         visitNumber: Number(obj.visitNumber ?? (obj.isRepeat ? 2 : 1)),
         pageVisitNumber: Number(obj.pageVisitNumber ?? (obj.isPageRepeat ? 2 : 1)),
+        isBot,
+        botReason,
         ipAddress: ipAddress || "Pending backend IP",
         isp: String(obj.isp || ""),
         browser,
@@ -968,6 +992,70 @@ function normalizeAdminDashboardPayload(
       })
     : buildDailyTrendFromEvents(recentVisits);
 
+  const rawCounts =
+    (payload.counts && typeof payload.counts === "object"
+      ? (payload.counts as Record<string, unknown>)
+      : null) ||
+    (rawSummary.counts && typeof rawSummary.counts === "object"
+      ? (rawSummary.counts as Record<string, unknown>)
+      : null) ||
+    (payload.tabCounts && typeof payload.tabCounts === "object"
+      ? (payload.tabCounts as Record<string, unknown>)
+      : null);
+
+  const pickOptionalCount = (value: unknown): number | undefined => {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "string" && value.trim() && !Number.isNaN(Number(value))) {
+      return Number(value);
+    }
+    return undefined;
+  };
+
+  const botEventsCount = recentVisits.filter((ev) => ev.isBot).length;
+  const filteredBots =
+    pickOptionalCount(
+      rawSummary.filteredBots ??
+        rawSummary.filteredBotsCount ??
+        rawSummary.botVisits ??
+        rawSummary.botsCount ??
+        rawSummary.bots ??
+        rawCounts?.bots ??
+        payload.filteredBots ??
+        payload.filteredBotsCount ??
+        payload.botVisits
+    ) ?? botEventsCount;
+
+  const humansCount = pickOptionalCount(
+    rawCounts?.humans ??
+      rawCounts?.humanVisits ??
+      rawCounts?.realVisitors ??
+      rawSummary.humanVisits ??
+      rawSummary.humans
+  );
+  const botsCount = pickOptionalCount(
+    rawCounts?.bots ??
+      rawCounts?.botVisits ??
+      rawSummary.filteredBots ??
+      rawSummary.filteredBotsCount ??
+      rawSummary.botVisits ??
+      payload.filteredBots
+  );
+  const allCount =
+    pickOptionalCount(
+      rawCounts?.all ??
+        rawCounts?.total ??
+        rawSummary.allTraffic ??
+        rawSummary.allVisits
+    ) ??
+    (humansCount !== undefined && botsCount !== undefined
+      ? humansCount + botsCount
+      : undefined);
+
+  const counts: TrafficTypeCounts | undefined =
+    humansCount !== undefined || botsCount !== undefined || allCount !== undefined
+      ? { humans: humansCount, bots: botsCount, all: allCount }
+      : undefined;
+
   const totalVisits = Number(rawSummary.totalVisits ?? 0);
   const repeatVisits = Number(rawSummary.repeatVisits ?? 0);
 
@@ -979,11 +1067,13 @@ function normalizeAdminDashboardPayload(
       repeatRate: Number(
         rawSummary.repeatRate ?? (totalVisits > 0 ? Math.round((repeatVisits / totalVisits) * 100) : 0)
       ),
+      filteredBots,
       topPage: String(rawSummary.topPage || pages[0]?.path || "/"),
       topLocation: String(rawSummary.topLocation || locations[0]?.locationLabel || "—"),
       topBrowser: String(rawSummary.topBrowser || browsers[0]?.browserLabel || "—"),
       topSystem: String(rawSummary.topSystem || systems[0]?.systemName || "—"),
     },
+    counts,
     pages,
     locations,
     browsers,
@@ -999,12 +1089,14 @@ export async function getAdminAnalyticsDashboard(params?: {
   days?: string;
   path?: string;
   search?: string;
+  type?: VisitorTrafficType;
 }): Promise<AdminAnalyticsDashboardData> {
   const qs = new URLSearchParams();
+  qs.set("type", params?.type || "humans");
   if (params?.days && params.days !== "all") qs.set("days", params.days);
   if (params?.path) qs.set("path", params.path);
   if (params?.search?.trim()) qs.set("search", params.search.trim());
-  const suffix = `/dashboard${qs.toString() ? `?${qs.toString()}` : ""}`;
+  const suffix = `/dashboard?${qs.toString()}`;
 
   const orderedPrefixes = cachedAdminPrefix
     ? [cachedAdminPrefix, ...CANDIDATE_PREFIXES.filter((p) => p !== cachedAdminPrefix)]
@@ -1028,6 +1120,7 @@ export async function getAdminAnalyticsDashboard(params?: {
       uniqueVisitors: 0,
       repeatVisits: 0,
       repeatRate: 0,
+      filteredBots: 0,
       topPage: "—",
       topLocation: "—",
       topBrowser: "—",

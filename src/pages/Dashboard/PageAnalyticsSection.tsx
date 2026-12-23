@@ -2,20 +2,66 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type {
   AdminAnalyticsDashboardData,
+  AnalyticsSummaryMetrics,
   RecentVisitEvent,
+  TrafficTypeCounts,
+  VisitorTrafficType,
 } from "../../services/visitAnalyticsApi";
 import "./PageAnalyticsSection.scss";
 
+type AnalyticsTabId = "overview" | "logs" | "pages" | "geoSystems";
+
 interface PageAnalyticsSectionProps {
   analytics: AdminAnalyticsDashboardData;
+  humanSummary?: AnalyticsSummaryMetrics | null;
+  humanPageCount?: number;
+  humanLocationCount?: number;
+  trafficCounts?: TrafficTypeCounts;
+  trafficType: VisitorTrafficType;
+  subTab: AnalyticsTabId;
   days: string;
   loading: boolean;
   error: string | null;
+  onTrafficTypeChange: (nextType: VisitorTrafficType) => void;
+  onSubTabChange: (nextTab: AnalyticsTabId) => void;
   onDaysChange: (nextDays: string) => void;
   onRefresh: () => void;
 }
 
-type AnalyticsTabId = "overview" | "logs" | "pages" | "geoSystems";
+const TRAFFIC_TABS: Array<{ id: VisitorTrafficType; label: string }> = [
+  { id: "humans", label: "Real Visitors" },
+  { id: "bots", label: "Bots & Crawlers" },
+  { id: "all", label: "All Traffic" },
+];
+
+function formatBotBadge(botReason?: string): string {
+  const raw = (botReason || "").trim();
+  if (!raw) return "Bot · Automated";
+
+  const key = raw.toLowerCase().replace(/[\s-]+/g, "_");
+  if (key.includes("cloud") || key.includes("datacenter") || key.includes("hosting") || key.includes("isp")) {
+    return "Bot · Cloud ISP";
+  }
+  if (key.includes("preview") || key.includes("unfurl") || key.includes("social")) {
+    return "Bot · Link Preview";
+  }
+  if (key.includes("burst") || key.includes("rate") || key.includes("flood")) {
+    return "Bot · Burst Rate";
+  }
+  if (key.includes("crawl") || key.includes("spider") || key.includes("search")) {
+    return "Bot · Crawler";
+  }
+  if (key.includes("headless") || key.includes("automation") || key.includes("script")) {
+    return "Bot · Automation";
+  }
+
+  const formatted = raw
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  return formatted.toLowerCase().startsWith("bot")
+    ? formatted
+    : `Bot · ${formatted}`;
+}
 
 function formatDateTime(iso?: string): { date: string; time: string } {
   if (!iso) return { date: "—", time: "" };
@@ -36,13 +82,20 @@ function formatDateTime(iso?: string): { date: string; time: string } {
 
 export default function PageAnalyticsSection({
   analytics,
+  humanSummary,
+  humanPageCount,
+  humanLocationCount,
+  trafficCounts,
+  trafficType,
+  subTab,
   days,
   loading,
   error,
+  onTrafficTypeChange,
+  onSubTabChange,
   onDaysChange,
   onRefresh,
 }: PageAnalyticsSectionProps) {
-  const [subTab, setSubTab] = useState<AnalyticsTabId>("overview");
   const [search, setSearch] = useState("");
   const [selectedPath, setSelectedPath] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("");
@@ -53,6 +106,25 @@ export default function PageAnalyticsSection({
   const [hoveredDayIdx, setHoveredDayIdx] = useState<number | null>(null);
 
   const normalizedSearch = search.trim().toLowerCase();
+
+  const effectiveSummary = humanSummary ?? analytics.summary;
+  const effectivePageCount = humanPageCount ?? analytics.pages.length;
+  const effectiveLocationCount = humanLocationCount ?? analytics.locations.length;
+  const filteredBotsCount =
+    trafficCounts?.bots ??
+    humanSummary?.filteredBots ??
+    analytics.summary.filteredBots ??
+    0;
+
+  const getTrafficTabCount = (id: VisitorTrafficType): number | undefined => {
+    if (id === "humans") {
+      return trafficCounts?.humans ?? (humanSummary ? humanSummary.totalVisits : undefined);
+    }
+    if (id === "bots") {
+      return trafficCounts?.bots ?? (filteredBotsCount > 0 ? filteredBotsCount : undefined);
+    }
+    return trafficCounts?.all;
+  };
 
   const filteredPages = useMemo(() => {
     if (!normalizedSearch) return analytics.pages;
@@ -91,6 +163,8 @@ export default function PageAnalyticsSection({
 
   const filteredRecent = useMemo(() => {
     return analytics.recentVisits.filter((visit) => {
+      if (trafficType === "humans" && visit.isBot) return false;
+      if (trafficType === "bots" && !visit.isBot) return false;
       if (selectedPath && visit.path !== selectedPath) return false;
       if (selectedLocation && visit.locationLabel !== selectedLocation) return false;
       if (selectedSystem && visit.systemName !== selectedSystem) return false;
@@ -106,7 +180,8 @@ export default function PageAnalyticsSection({
         visit.locationLabel.toLowerCase().includes(normalizedSearch) ||
         visit.city.toLowerCase().includes(normalizedSearch) ||
         visit.isp.toLowerCase().includes(normalizedSearch) ||
-        visit.timezone.toLowerCase().includes(normalizedSearch)
+        visit.timezone.toLowerCase().includes(normalizedSearch) ||
+        (visit.botReason && visit.botReason.toLowerCase().includes(normalizedSearch))
       );
     });
   }, [
@@ -117,6 +192,7 @@ export default function PageAnalyticsSection({
     selectedLocation,
     selectedPath,
     selectedSystem,
+    trafficType,
   ]);
 
   const deviceBreakdown = useMemo(() => {
@@ -177,7 +253,7 @@ export default function PageAnalyticsSection({
     if (filter.location !== undefined) setSelectedLocation(filter.location);
     if (filter.system !== undefined) setSelectedSystem(filter.system);
     if (filter.ip !== undefined) setSelectedIp(filter.ip);
-    setSubTab("logs");
+    onSubTabChange("logs");
   };
 
   return (
@@ -206,35 +282,43 @@ export default function PageAnalyticsSection({
         </div>
       )}
 
-      {/* KPI SUMMARY */}
-      <section className="analytics-kpis" aria-label="Traffic overview">
+      {/* KPI SUMMARY (Always anchored on Real Human Visitors) */}
+      <section className="analytics-kpis" aria-label="Real visitor traffic overview">
         <article className="analytics-kpi analytics-kpi--navy">
-          <span className="analytics-kpi__label">Total Page Visits</span>
+          <span className="analytics-kpi__label">Total Visits</span>
           <strong className="analytics-kpi__value">
-            {analytics.summary.totalVisits.toLocaleString()}
+            {effectiveSummary.totalVisits.toLocaleString()}
           </strong>
-          <span className="analytics-kpi__meta">
-            Across {analytics.pages.length} tracked public pages
-          </span>
+          <div className="analytics-kpi__foot">
+            <span className="analytics-kpi__meta">
+              {effectivePageCount} tracked public pages
+            </span>
+            <span
+              className="analytics-kpi__filtered-pill"
+              title="Automated bots and crawlers excluded from human metrics"
+            >
+              Filtered Bots: {filteredBotsCount.toLocaleString()}
+            </span>
+          </div>
         </article>
 
         <article className="analytics-kpi analytics-kpi--blue">
           <span className="analytics-kpi__label">Unique Visitors</span>
           <strong className="analytics-kpi__value">
-            {analytics.summary.uniqueVisitors.toLocaleString()}
+            {effectiveSummary.uniqueVisitors.toLocaleString()}
           </strong>
           <span className="analytics-kpi__meta">
-            {analytics.locations.length} active locations detected
+            {effectiveLocationCount} locations detected (IP approx.)
           </span>
         </article>
 
         <article className="analytics-kpi analytics-kpi--gold">
-          <span className="analytics-kpi__label">Repeated Visits</span>
+          <span className="analytics-kpi__label">Repeated Pageviews</span>
           <strong className="analytics-kpi__value">
-            {analytics.summary.repeatVisits.toLocaleString()}
+            {effectiveSummary.repeatVisits.toLocaleString()}
           </strong>
           <span className="analytics-kpi__meta">
-            {analytics.summary.repeatRate}% returning traffic share
+            {effectiveSummary.repeatRate}% returning human share
           </span>
         </article>
 
@@ -242,15 +326,15 @@ export default function PageAnalyticsSection({
           <span className="analytics-kpi__label">Top System &amp; City</span>
           <strong
             className="analytics-kpi__value analytics-kpi__value--compact"
-            title={analytics.summary.topSystem}
+            title={effectiveSummary.topSystem}
           >
-            {analytics.summary.topSystem}
+            {effectiveSummary.topSystem}
           </strong>
           <span
             className="analytics-kpi__meta"
-            title={analytics.summary.topLocation}
+            title={`${effectiveSummary.topLocation} (Approximate IP geolocation)`}
           >
-            Top city: {analytics.summary.topLocation}
+            Top city (IP approx.): {effectiveSummary.topLocation}
           </span>
         </article>
       </section>
@@ -264,7 +348,7 @@ export default function PageAnalyticsSection({
               role="tab"
               aria-selected={subTab === "overview"}
               className={`analytics-subtab ${subTab === "overview" ? "is-active" : ""}`}
-              onClick={() => setSubTab("overview")}
+              onClick={() => onSubTabChange("overview")}
             >
               Overview &amp; Charts
             </button>
@@ -273,7 +357,7 @@ export default function PageAnalyticsSection({
               role="tab"
               aria-selected={subTab === "logs"}
               className={`analytics-subtab ${subTab === "logs" ? "is-active" : ""}`}
-              onClick={() => setSubTab("logs")}
+              onClick={() => onSubTabChange("logs")}
             >
               Visitor Logs (IP &amp; System)
               <span>{filteredRecent.length}</span>
@@ -283,7 +367,7 @@ export default function PageAnalyticsSection({
               role="tab"
               aria-selected={subTab === "pages"}
               className={`analytics-subtab ${subTab === "pages" ? "is-active" : ""}`}
-              onClick={() => setSubTab("pages")}
+              onClick={() => onSubTabChange("pages")}
             >
               Pages
               <span>{filteredPages.length}</span>
@@ -293,7 +377,7 @@ export default function PageAnalyticsSection({
               role="tab"
               aria-selected={subTab === "geoSystems"}
               className={`analytics-subtab ${subTab === "geoSystems" ? "is-active" : ""}`}
-              onClick={() => setSubTab("geoSystems")}
+              onClick={() => onSubTabChange("geoSystems")}
             >
               Cities &amp; Systems
               <span>{filteredLocations.length}</span>
@@ -642,7 +726,15 @@ export default function PageAnalyticsSection({
               <article className="analytics-card">
                 <div className="analytics-card__head">
                   <div>
-                    <h3>Top Visitor Cities</h3>
+                    <h3>
+                      Top Visitor Cities{" "}
+                      <abbr
+                        className="analytics-approx-tag"
+                        title="City and PIN estimates come from public IP routing; carrier networks can map nearby regions"
+                      >
+                        IP approx.
+                      </abbr>
+                    </h3>
                     <p>Click a city to filter matching IP addresses and systems in Visitor Logs</p>
                   </div>
                   <span className="leads-count-pill">
@@ -698,24 +790,61 @@ export default function PageAnalyticsSection({
             </div>
           )}
 
-          {/* TAB 2: VISITOR LOGS (IP, EXACT CITY, SYSTEM NAME) */}
+          {/* TAB 2: VISITOR LOGS (IP, APPROX CITY, SYSTEM NAME) */}
           {subTab === "logs" && (
             <div className="analytics-card">
-              <div className="analytics-card__head">
+              <div className="analytics-card__head analytics-card__head--logs">
                 <div>
                   <h3>Individual Visitor Logs</h3>
                   <p>
-                    Click any row to view full IP network details, city coordinates, and hardware profile
+                    Click any row to view full IP network details, approximate city coordinates, and hardware profile
                   </p>
                 </div>
-                <span className="leads-count-pill">
-                  {filteredRecent.length} visits
-                </span>
+
+                <div className="analytics-logs-controls">
+                  <div
+                    className="analytics-traffic-segmented"
+                    role="tablist"
+                    aria-label="Filter visitor logs by traffic type"
+                  >
+                    {TRAFFIC_TABS.map((tab) => {
+                      const count = getTrafficTabCount(tab.id);
+                      const isActive = trafficType === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          className={`analytics-traffic-tab${isActive ? " is-active" : ""}`}
+                          onClick={() => onTrafficTypeChange(tab.id)}
+                        >
+                          <span>{tab.label}</span>
+                          {count !== undefined && (
+                            <span className="analytics-traffic-count">
+                              {count.toLocaleString()}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <span className="leads-count-pill">
+                    {filteredRecent.length} visits
+                  </span>
+                </div>
               </div>
 
               {filteredRecent.length === 0 ? (
                 <div className="leads-empty">
-                  No visitor logs match your current filters.
+                  {hasActiveFilter || normalizedSearch
+                    ? "No visitor logs match your current filters."
+                    : trafficType === "bots"
+                      ? "No bot hits recorded in this range."
+                      : trafficType === "humans"
+                        ? "No real visitor sessions recorded in this range."
+                        : "No visitor traffic recorded in this range."}
                 </div>
               ) : (
                 <>
@@ -725,7 +854,7 @@ export default function PageAnalyticsSection({
                         <tr>
                           <th>Time</th>
                           <th>IP Address &amp; Network</th>
-                          <th>City &amp; Location</th>
+                          <th>City &amp; Location (IP Approx.)</th>
                           <th>System Name &amp; Browser</th>
                           <th>Visited Page</th>
                           <th>Visit Status</th>
@@ -734,9 +863,11 @@ export default function PageAnalyticsSection({
                       <tbody>
                         {filteredRecent.slice(0, 100).map((visit) => {
                           const dt = formatDateTime(visit.visitedAt);
+                          const isMutedBot = trafficType === "all" && visit.isBot;
                           return (
                             <tr
                               key={visit._id}
+                              className={isMutedBot ? "is-bot-row" : undefined}
                               onClick={() => setInspectedVisit(visit)}
                             >
                               <td>
@@ -755,7 +886,13 @@ export default function PageAnalyticsSection({
                                 <strong>{visit.locationLabel}</strong>
                                 <span className="analytics-sub">
                                   {visit.postalCode ? `PIN ${visit.postalCode} · ` : ""}
-                                  {visit.timezone || visit.locationSource}
+                                  <abbr
+                                    className="analytics-approx-tag"
+                                    title="Approximate city and PIN derived from IP routing; carrier networks may map to a nearby hub"
+                                  >
+                                    IP approx.
+                                  </abbr>
+                                  {visit.timezone ? ` · ${visit.timezone}` : ""}
                                 </span>
                               </td>
                               <td>
@@ -776,19 +913,28 @@ export default function PageAnalyticsSection({
                                 </span>
                               </td>
                               <td>
-                                <span
-                                  className={`leads-visit-badge ${
-                                    visit.isPageRepeat || visit.isRepeat
-                                      ? "is-repeat"
-                                      : "is-new"
-                                  }`}
-                                >
-                                  {visit.isPageRepeat
-                                    ? `Repeat Page · #${visit.pageVisitNumber}`
-                                    : visit.isRepeat
-                                      ? `Returning · #${visit.visitNumber}`
-                                      : "First Visit · #1"}
-                                </span>
+                                {visit.isBot ? (
+                                  <span
+                                    className="leads-bot-badge"
+                                    title={visit.botReason || "Automated crawler traffic"}
+                                  >
+                                    {formatBotBadge(visit.botReason)}
+                                  </span>
+                                ) : (
+                                  <span
+                                    className={`leads-visit-badge ${
+                                      visit.isPageRepeat || visit.isRepeat
+                                        ? "is-repeat"
+                                        : "is-new"
+                                    }`}
+                                  >
+                                    {visit.isPageRepeat
+                                      ? `Repeat Page · #${visit.pageVisitNumber}`
+                                      : visit.isRepeat
+                                        ? `Returning · #${visit.visitNumber}`
+                                        : "First Visit · #1"}
+                                  </span>
+                                )}
                               </td>
                             </tr>
                           );
@@ -801,27 +947,37 @@ export default function PageAnalyticsSection({
                   <div className="analytics-mobile-list" style={{ padding: "0.95rem" }}>
                     {filteredRecent.slice(0, 60).map((visit) => {
                       const dt = formatDateTime(visit.visitedAt);
+                      const isMutedBot = trafficType === "all" && visit.isBot;
                       return (
                         <article
                           key={visit._id}
-                          className="analytics-mcard"
+                          className={`analytics-mcard${isMutedBot ? " is-bot-row" : ""}`}
                           onClick={() => setInspectedVisit(visit)}
                         >
                           <div className="analytics-mcard__head">
                             <span className="analytics-route-pill">{visit.path}</span>
-                            <span
-                              className={`leads-visit-badge ${
-                                visit.isPageRepeat || visit.isRepeat
-                                  ? "is-repeat"
-                                  : "is-new"
-                              }`}
-                            >
-                              {visit.isPageRepeat
-                                ? `Repeat · #${visit.pageVisitNumber}`
-                                : visit.isRepeat
-                                  ? `Returning · #${visit.visitNumber}`
-                                  : "First Visit"}
-                            </span>
+                            {visit.isBot ? (
+                              <span
+                                className="leads-bot-badge"
+                                title={visit.botReason || "Automated crawler traffic"}
+                              >
+                                {formatBotBadge(visit.botReason)}
+                              </span>
+                            ) : (
+                              <span
+                                className={`leads-visit-badge ${
+                                  visit.isPageRepeat || visit.isRepeat
+                                    ? "is-repeat"
+                                    : "is-new"
+                                }`}
+                              >
+                                {visit.isPageRepeat
+                                  ? `Repeat · #${visit.pageVisitNumber}`
+                                  : visit.isRepeat
+                                    ? `Returning · #${visit.visitNumber}`
+                                    : "First Visit · #1"}
+                              </span>
+                            )}
                           </div>
 
                           <div className="analytics-mcard__grid">
@@ -830,8 +986,11 @@ export default function PageAnalyticsSection({
                               <strong>{visit.ipAddress}</strong>
                             </div>
                             <div className="analytics-mcard__cell">
-                              <span>City &amp; Location</span>
-                              <strong>{visit.locationLabel}</strong>
+                              <span>City &amp; Location (IP approx.)</span>
+                              <strong>
+                                {visit.locationLabel}
+                                {visit.postalCode ? ` · PIN ${visit.postalCode}` : ""}
+                              </strong>
                             </div>
                             <div className="analytics-mcard__cell">
                               <span>System Name</span>
@@ -969,7 +1128,15 @@ export default function PageAnalyticsSection({
               <article className="analytics-card">
                 <div className="analytics-card__head">
                   <div>
-                    <h3>Visitor Cities &amp; Regions</h3>
+                    <h3>
+                      Visitor Cities &amp; Regions{" "}
+                      <abbr
+                        className="analytics-approx-tag"
+                        title="City and PIN estimates come from public IP routing; carrier networks can map nearby regions"
+                      >
+                        IP approx.
+                      </abbr>
+                    </h3>
                     <p>Click any city to filter matching visits</p>
                   </div>
                   <span className="leads-count-pill">
@@ -1005,7 +1172,7 @@ export default function PageAnalyticsSection({
                                 <strong>{loc.locationLabel}</strong>
                                 <span className="analytics-sub">
                                   {loc.postalCode ? `PIN ${loc.postalCode} · ` : ""}
-                                  Repeats: {loc.repeatVisits}
+                                  IP approx. · Repeats: {loc.repeatVisits}
                                 </span>
                               </td>
                               <td>
@@ -1162,12 +1329,12 @@ export default function PageAnalyticsSection({
 
               <div className="leads-drawer__body">
                 <div className="leads-drawer__quick">
-                  <a
+                    <a
                     href="#filter-ip"
                     onClick={(e) => {
                       e.preventDefault();
                       setSelectedIp(inspectedVisit.ipAddress);
-                      setSubTab("logs");
+                      onSubTabChange("logs");
                       setInspectedVisit(null);
                     }}
                   >
@@ -1178,7 +1345,7 @@ export default function PageAnalyticsSection({
                     onClick={(e) => {
                       e.preventDefault();
                       setSelectedLocation(inspectedVisit.locationLabel);
-                      setSubTab("logs");
+                      onSubTabChange("logs");
                       setInspectedVisit(null);
                     }}
                   >
@@ -1189,7 +1356,7 @@ export default function PageAnalyticsSection({
                     onClick={(e) => {
                       e.preventDefault();
                       setSelectedSystem(inspectedVisit.systemName);
-                      setSubTab("logs");
+                      onSubTabChange("logs");
                       setInspectedVisit(null);
                     }}
                   >
@@ -1199,6 +1366,14 @@ export default function PageAnalyticsSection({
 
                 <dl className="leads-drawer__dl">
                   <div>
+                    <dt>Traffic Classification</dt>
+                    <dd>
+                      {inspectedVisit.isBot
+                        ? formatBotBadge(inspectedVisit.botReason)
+                        : "Real Human Visitor"}
+                    </dd>
+                  </div>
+                  <div>
                     <dt>IP Address</dt>
                     <dd>{inspectedVisit.ipAddress}</dd>
                   </div>
@@ -1207,13 +1382,13 @@ export default function PageAnalyticsSection({
                     <dd>{inspectedVisit.isp || "—"}</dd>
                   </div>
                   <div>
-                    <dt>City / Region / Country</dt>
+                    <dt>City / Region (IP Approx.)</dt>
                     <dd>{inspectedVisit.locationLabel}</dd>
                   </div>
                   <div>
-                    <dt>Postal Code &amp; Source</dt>
+                    <dt>Approx. PIN &amp; Source</dt>
                     <dd>
-                      {inspectedVisit.postalCode || "—"} ({inspectedVisit.locationSource})
+                      {inspectedVisit.postalCode || "—"} ({inspectedVisit.locationSource} · IP approx.)
                     </dd>
                   </div>
                   {inspectedVisit.latitude != null &&

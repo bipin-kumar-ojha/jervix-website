@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import SeoHead from "../../components/SEO/SeoHead";
 import { siteUrl } from "../../data/services";
 import {
@@ -41,8 +41,31 @@ import PageAnalyticsSection from "./PageAnalyticsSection";
 import {
   getAdminAnalyticsDashboard,
   type AdminAnalyticsDashboardData,
+  type AnalyticsSummaryMetrics,
+  type TrafficTypeCounts,
+  type VisitorTrafficType,
 } from "../../services/visitAnalyticsApi";
 import "./LeadsDashboardPage.scss";
+
+type DashboardSection =
+  | "leads"
+  | "productLeads"
+  | "demoRequests"
+  | "organizations"
+  | "analytics";
+
+type AnalyticsSubView = "overview" | "logs" | "pages" | "geoSystems";
+
+const VALID_SECTIONS: DashboardSection[] = [
+  "leads",
+  "productLeads",
+  "demoRequests",
+  "organizations",
+  "analytics",
+];
+
+const VALID_TRAFFIC_TYPES: VisitorTrafficType[] = ["humans", "bots", "all"];
+const VALID_ANALYTICS_VIEWS: AnalyticsSubView[] = ["overview", "logs", "pages", "geoSystems"];
 
 const STATUS_OPTIONS: Array<{ value: LeadStatus | ""; label: string }> = [
   { value: "", label: "All leads" },
@@ -112,10 +135,28 @@ function getLeadInitials(name: string): string {
 
 export default function LeadsDashboardPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const initialTrafficType = VALID_TRAFFIC_TYPES.includes(
+    searchParams.get("type") as VisitorTrafficType
+  )
+    ? (searchParams.get("type") as VisitorTrafficType)
+    : "humans";
+  const initialAnalyticsView = VALID_ANALYTICS_VIEWS.includes(
+    searchParams.get("view") as AnalyticsSubView
+  )
+    ? (searchParams.get("view") as AnalyticsSubView)
+    : "overview";
+  const rawTab = searchParams.get("tab") as DashboardSection | null;
+  const initialSection: DashboardSection =
+    rawTab && VALID_SECTIONS.includes(rawTab)
+      ? rawTab
+      : searchParams.has("type") || searchParams.has("view")
+        ? "analytics"
+        : "leads";
+
   const [session, setSession] = useState<AdminSession | null>(() => getAdminSession());
-  const [activeSection, setActiveSection] = useState<
-    "leads" | "productLeads" | "demoRequests" | "organizations" | "analytics"
-  >("leads");
+  const [activeSection, setActiveSection] = useState<DashboardSection>(initialSection);
 
   const [leads, setLeads] = useState<WebsiteLead[]>([]);
   const [totalLeads, setTotalLeads] = useState(0);
@@ -169,6 +210,7 @@ export default function LeadsDashboardPage() {
       uniqueVisitors: 0,
       repeatVisits: 0,
       repeatRate: 0,
+      filteredBots: 0,
       topPage: "/",
       topLocation: "—",
       topBrowser: "—",
@@ -184,6 +226,17 @@ export default function LeadsDashboardPage() {
     endpointUsed: null,
   });
   const [analyticsDays, setAnalyticsDays] = useState("all");
+  const [analyticsTrafficType, setAnalyticsTrafficType] =
+    useState<VisitorTrafficType>(initialTrafficType);
+  const [analyticsSubView, setAnalyticsSubView] =
+    useState<AnalyticsSubView>(initialAnalyticsView);
+  const [humanAnalyticsSnapshot, setHumanAnalyticsSnapshot] = useState<{
+    summary: AnalyticsSummaryMetrics;
+    pageCount: number;
+    locationCount: number;
+  } | null>(null);
+  const [trafficCounts, setTrafficCounts] = useState<TrafficTypeCounts | undefined>(undefined);
+  const humanSnapshotDaysRef = useRef<string | null>(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
@@ -302,8 +355,54 @@ export default function LeadsDashboardPage() {
     setAnalyticsLoading(true);
     setAnalyticsError(null);
     try {
-      const result = await getAdminAnalyticsDashboard({ days: analyticsDays });
+      const shouldFetchHumanBaseline =
+        analyticsTrafficType !== "humans" &&
+        humanSnapshotDaysRef.current !== analyticsDays;
+
+      const [result, humanBaseline] = await Promise.all([
+        getAdminAnalyticsDashboard({
+          days: analyticsDays,
+          type: analyticsTrafficType,
+        }),
+        shouldFetchHumanBaseline
+          ? getAdminAnalyticsDashboard({
+              days: analyticsDays,
+              type: "humans",
+            }).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+
       setAnalyticsData(result);
+      if (result.counts) {
+        setTrafficCounts((prev) => ({
+          humans: result.counts?.humans ?? prev?.humans,
+          bots: result.counts?.bots ?? prev?.bots,
+          all: result.counts?.all ?? prev?.all,
+        }));
+      }
+
+      if (analyticsTrafficType === "humans") {
+        humanSnapshotDaysRef.current = analyticsDays;
+        setHumanAnalyticsSnapshot({
+          summary: result.summary,
+          pageCount: result.pages.length,
+          locationCount: result.locations.length,
+        });
+      } else if (humanBaseline) {
+        humanSnapshotDaysRef.current = analyticsDays;
+        setHumanAnalyticsSnapshot({
+          summary: humanBaseline.summary,
+          pageCount: humanBaseline.pages.length,
+          locationCount: humanBaseline.locations.length,
+        });
+        if (humanBaseline.counts) {
+          setTrafficCounts((prev) => ({
+            humans: humanBaseline.counts?.humans ?? prev?.humans,
+            bots: humanBaseline.counts?.bots ?? prev?.bots,
+            all: humanBaseline.counts?.all ?? prev?.all,
+          }));
+        }
+      }
     } catch (err) {
       const nextSession = getAdminSession();
       if (!nextSession) {
@@ -315,11 +414,27 @@ export default function LeadsDashboardPage() {
     } finally {
       setAnalyticsLoading(false);
     }
-  }, [analyticsDays, navigate]);
+  }, [analyticsDays, analyticsTrafficType, navigate]);
 
   useEffect(() => {
     fetchAnalytics();
   }, [fetchAnalytics]);
+
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (activeSection === "analytics") {
+      next.set("tab", "analytics");
+      next.set("type", analyticsTrafficType);
+      next.set("view", analyticsSubView);
+    } else {
+      next.set("tab", activeSection);
+      next.delete("type");
+      next.delete("view");
+    }
+    if (next.toString() !== searchParams.toString()) {
+      setSearchParams(next, { replace: true });
+    }
+  }, [activeSection, analyticsSubView, analyticsTrafficType, searchParams, setSearchParams]);
 
   const fetchDemoRequests = useCallback(async () => {
     if (!getAdminSession()) return;
@@ -758,7 +873,9 @@ export default function LeadsDashboardPage() {
               onClick={() => setActiveSection("analytics")}
             >
               <span>Page Visits &amp; Locations</span>
-              <span className="leads-workspace-count">{analyticsData.summary.totalVisits}</span>
+              <span className="leads-workspace-count">
+                {(humanAnalyticsSnapshot?.summary.totalVisits ?? analyticsData.summary.totalVisits)}
+              </span>
             </button>
           </nav>
         </div>
@@ -768,9 +885,17 @@ export default function LeadsDashboardPage() {
         {activeSection === "analytics" ? (
           <PageAnalyticsSection
             analytics={analyticsData}
+            humanSummary={humanAnalyticsSnapshot?.summary ?? null}
+            humanPageCount={humanAnalyticsSnapshot?.pageCount}
+            humanLocationCount={humanAnalyticsSnapshot?.locationCount}
+            trafficCounts={trafficCounts ?? analyticsData.counts}
+            trafficType={analyticsTrafficType}
+            subTab={analyticsSubView}
             days={analyticsDays}
             loading={analyticsLoading}
             error={analyticsError}
+            onTrafficTypeChange={setAnalyticsTrafficType}
+            onSubTabChange={setAnalyticsSubView}
             onDaysChange={setAnalyticsDays}
             onRefresh={fetchAnalytics}
           />
