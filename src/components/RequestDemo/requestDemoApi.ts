@@ -146,25 +146,29 @@ export async function submitProductLead(form: HTMLFormElement) {
   const formData = new FormData(form);
   const phone = String(formData.get('phone') || '').trim();
   const productName = String(formData.get('productName') || 'JervixOne').trim();
+  const organizationName = String(formData.get('organizationName') || '').trim();
   const enquiryType = String(formData.get('enquiryType') || '').trim();
   const organizationSize = String(formData.get('organizationSize') || '').trim();
   const timeline = String(formData.get('timeline') || '').trim();
   const requirement = String(formData.get('requirement') || '').trim();
 
+  const detailLines = [
+    `Product: ${productName}`,
+    enquiryType ? `Enquiry type: ${enquiryType}` : 'Enquiry type: Quick Product Enquiry',
+    organizationSize ? `Organization size: ${organizationSize}` : '',
+    timeline ? `Timeline: ${timeline}` : '',
+    requirement ? `Requirement: ${requirement}` : '',
+  ].filter(Boolean);
+
   await postWebsiteLead({
     leadType: 'product',
     productName,
-    organizationName: String(formData.get('organizationName') || '').trim(),
+    enquiryType: enquiryType || 'Quick Product Enquiry',
+    organizationName,
     name: String(formData.get('name') || '').trim(),
     email: String(formData.get('email') || '').trim(),
     phone: phone.startsWith('+91') ? phone : `+91 ${phone}`,
-    serviceInterest: `${productName} - ${enquiryType}`,
-    projectBrief: [
-      `Product: ${productName}`,
-      `Enquiry type: ${enquiryType}`,
-      organizationSize ? `Organization size: ${organizationSize}` : '',
-      timeline ? `Timeline: ${timeline}` : '',
-      requirement ? `Requirement: ${requirement}` : '',
-    ].filter(Boolean).join('\n'),
+    serviceInterest: enquiryType ? `${productName} - ${enquiryType}` : productName,
+    projectBrief: detailLines.join('\n'),
   });
 }

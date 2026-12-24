@@ -135,6 +135,9 @@ export default function RequestDemo() {
     }
   };
 
+  const isCompactJervixMail =
+    enquiryMode === 'product' && selectedProduct === 'JervixMail';
+
   if (!isOpen) {
     return null;
   }
@@ -147,6 +150,7 @@ export default function RequestDemo() {
         aria-modal="true"
         aria-labelledby="request-demo-title"
         data-enquiry-mode={enquiryMode}
+        data-compact-product={isCompactJervixMail ? 'true' : undefined}
         tabIndex={-1}
         ref={dialogRef}
       >
@@ -156,7 +160,7 @@ export default function RequestDemo() {
           aria-label="Close request demo popup"
           onClick={closePopup}
         >
-          X
+          ×
         </button>
 
         <div className="request-demo__content">
@@ -164,23 +168,29 @@ export default function RequestDemo() {
             <span className="request-demo__eyebrow">
               {enquiryMode === 'career'
                 ? 'Candidate Application'
-                : enquiryMode === 'product'
-                  ? `${selectedProduct} Enquiry`
-                  : 'Service Consultation'}
+                : isCompactJervixMail
+                  ? 'JervixMail · Quick Enquiry'
+                  : enquiryMode === 'product'
+                    ? `${selectedProduct} Enquiry`
+                    : 'Service Consultation'}
             </span>
             <h2 id="request-demo-title">
               {enquiryMode === 'career'
                 ? 'Apply to grow your career with Jervix.'
-                : enquiryMode === 'product'
-                  ? `Tell us how ${selectedProduct} can support your team.`
-                : 'Tell us what you want to build or grow.'}
+                : isCompactJervixMail
+                  ? 'Get started with JervixMail.'
+                  : enquiryMode === 'product'
+                    ? `Tell us how ${selectedProduct} can support your team.`
+                    : 'Tell us what you want to build or grow.'}
             </h2>
             <p>
               {enquiryMode === 'career'
                 ? 'Share your preferred opportunity, skills, portfolio or resume link, and availability. Our team will review your application and contact you when there is a relevant next step.'
-                : enquiryMode === 'product'
-                  ? 'Use this form for JervixOne or JervixMail demos, pricing, feature-fit questions, implementation support, or product-related enquiries.'
-                : 'Share your requirement and our team will help you choose the right approach for AI, custom software, web applications, mobile apps, SaaS, JervixMail, or enterprise software.'}
+                : isCompactJervixMail
+                  ? 'Share your contact and business details below—our team will reach out with a tailored demo and workspace activation plan.'
+                  : enquiryMode === 'product'
+                    ? 'Use this form for JervixOne or JervixMail demos, pricing, feature-fit questions, implementation support, or product-related enquiries.'
+                    : 'Share your requirement and our team will help you choose the right approach for AI, custom software, web applications, mobile apps, SaaS, JervixMail, or enterprise software.'}
             </p>
 
             <div className="request-demo__highlights" aria-label="Demo highlights">
@@ -189,6 +199,12 @@ export default function RequestDemo() {
                   <span>Candidate application</span>
                   <span>Profile review</span>
                   <span>Next-step coordination</span>
+                </>
+              ) : isCompactJervixMail ? (
+                <>
+                  <span>Live product walkthrough</span>
+                  <span>Dynamic CSV campaigns</span>
+                  <span>Quick onboarding</span>
                 </>
               ) : enquiryMode === 'product' ? (
                 <>
@@ -284,6 +300,45 @@ export default function RequestDemo() {
                       rows={3}
                       required
                     />
+                  </label>
+                </>
+              ) : isCompactJervixMail ? (
+                <>
+                  <input type="hidden" name="productName" value="JervixMail" />
+
+                  <label>
+                    Your name
+                    <input type="text" name="name" placeholder="Your full name" required />
+                  </label>
+
+                  <label>
+                    Business name
+                    <input
+                      type="text"
+                      name="organizationName"
+                      placeholder="Your company or brand"
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Email address
+                    <input type="email" name="email" placeholder="you@company.com" required />
+                  </label>
+
+                  <label>
+                    Phone number
+                    <span className="request-demo__phone-field">
+                      <span className="request-demo__phone-prefix">+91</span>
+                      <input
+                        type="tel"
+                        name="phone"
+                        inputMode="numeric"
+                        placeholder="98765 43210"
+                        aria-label="Phone number"
+                        required
+                      />
+                    </span>
                   </label>
                 </>
               ) : enquiryMode === 'product' ? (
@@ -436,11 +491,19 @@ export default function RequestDemo() {
                   ? 'Submitting...'
                   : enquiryMode === 'career'
                     ? 'Submit Application'
-                    : enquiryMode === 'product'
-                      ? `Submit ${selectedProduct} Enquiry`
-                    : 'Request Consultation'}
+                    : isCompactJervixMail
+                      ? 'Submit JervixMail Enquiry'
+                      : enquiryMode === 'product'
+                        ? `Submit ${selectedProduct} Enquiry`
+                        : 'Request Consultation'}
               </button>
             </fieldset>
+
+            {isCompactJervixMail && !submitMessage ? (
+              <p className="request-demo__footnote">
+                No long forms · Our team responds promptly during business hours.
+              </p>
+            ) : null}
 
             {submitMessage ? (
               <p className={`request-demo__message request-demo__message--${submitStatus}`}>

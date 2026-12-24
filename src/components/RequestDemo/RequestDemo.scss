@@ -41,6 +41,77 @@
   width: min(100%, 860px);
 }
 
+.request-demo__dialog[data-compact-product="true"] {
+  border-radius: 16px;
+  max-width: 650px;
+  width: min(100%, 650px);
+
+  .request-demo__intro {
+    padding: clamp(1.35rem, 3.5vw, 1.85rem) clamp(1.35rem, 4vw, 2.2rem) 1.35rem;
+
+    h2 {
+      font-size: clamp(1.5rem, 2.7vw, 2rem);
+    }
+
+    p {
+      font-size: 0.94rem;
+      line-height: 1.62;
+      margin-top: 0.65rem;
+    }
+  }
+
+  .request-demo__highlights {
+    margin-top: 0.95rem;
+
+    span {
+      font-size: 0.82rem;
+      padding: 0.42rem 0.68rem;
+    }
+  }
+
+  .request-demo__form {
+    gap: 0.9rem;
+    padding: clamp(1.35rem, 3.5vw, 1.85rem) clamp(1.35rem, 4vw, 2.2rem) 1.65rem;
+
+    fieldset {
+      gap: 0.95rem 1rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    label:nth-last-of-type(2),
+    label:last-of-type {
+      grid-column: auto;
+    }
+
+    input {
+      border-radius: 10px;
+      min-height: 48px;
+    }
+  }
+
+  .request-demo__phone-field {
+    border-radius: 10px;
+    min-height: 48px;
+
+    input {
+      min-height: 46px;
+    }
+  }
+
+  .request-demo__submit {
+    margin-top: 0.3rem;
+    min-height: 50px;
+  }
+}
+
+.request-demo__footnote {
+  color: rgba(10, 37, 64, 0.64);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin: 0;
+  text-align: center;
+}
+
 .request-demo__close {
   align-items: center;
   background: rgba(255, 255, 255, 0.92);
@@ -310,6 +381,10 @@
   }
 
   .request-demo__form fieldset {
+    grid-template-columns: 1fr;
+  }
+
+  .request-demo__dialog[data-compact-product="true"] .request-demo__form fieldset {
     grid-template-columns: 1fr;
   }
 
