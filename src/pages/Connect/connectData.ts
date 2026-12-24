@@ -298,6 +298,13 @@ export const buildCategories: BuildCategory[] = [
   },
 ];
 
+export const jervixMailFeatures = [
+  "Reusable HTML template studio with dynamic merge tags",
+  "CSV bulk import, manual contacts, and targeted groups",
+  "Personalized receiver name & business in every email sent",
+  "Live delivery, open, click, and bounce analytics dashboard",
+];
+
 export const jervixOneFeatures = [
   "Team hierarchy and role-based access control",
   "Task, milestone, and project execution tracking",
@@ -708,6 +715,27 @@ export const connectSchemas = [
           },
         },
       ],
+    },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "JervixMail",
+    url: `${siteUrl}/products/jervixmail`,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    description:
+      "Personalized bulk email studio with reusable dynamic templates, contact group management, CSV import, and live delivery analytics.",
+    offers: {
+      "@type": "Offer",
+      price: "499",
+      priceCurrency: "INR",
+      priceValidUntil: "2026-12-31",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Jervix Technologies",
+      url: siteUrl,
     },
   },
   {

@@ -1199,6 +1199,29 @@
     border: 1px solid rgba(10, 37, 64, 0.12);
     border-radius: 24px;
     padding: 1.75rem 1.25rem;
+
+    &--jervixmail {
+      background:
+        radial-gradient(60% 70% at 95% 5%, rgba(13, 148, 136, 0.1), transparent 60%),
+        linear-gradient(180deg, #f8fcfb 0%, #f1f7f7 100%);
+      margin-bottom: 2rem;
+    }
+  }
+
+  &__offer-badge {
+    align-items: center;
+    background: #ecfdf5;
+    border: 1px solid rgba(13, 148, 136, 0.25);
+    border-radius: 999px;
+    color: #065f46;
+    display: inline-flex;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 0.3rem 0.78rem;
+  }
+
+  &__backdrop--teal {
+    background: linear-gradient(135deg, #071b30 0%, #0f4c5c 55%, #0d9488 100%);
   }
 
   &__grid {

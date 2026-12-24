@@ -23,6 +23,7 @@ import {
   contactTopics,
   getWhatsAppGreeting,
   hostingOptions,
+  jervixMailFeatures,
   jervixOneFeatures,
   packageModes,
   partnershipPoints,
@@ -233,7 +234,7 @@ export default function ConnectPage() {
               </div>
               <div className="connect-hero__proof">
                 <strong>Live</strong>
-                <span>Product: JervixOne</span>
+                <span>JervixOne &amp; JervixMail</span>
               </div>
             </div>
           </div>
@@ -604,10 +605,97 @@ export default function ConnectPage() {
         </div>
       </section>
 
-      {/* 5. JERVIXONE FEATURED PRODUCT (Editorial Bento Product Spotlight) */}
-      <section className="connect-section connect-product" aria-labelledby="connect-jervixone-heading">
+      {/* 5. FLAGSHIP PRODUCTS SPOTLIGHT (JervixMail & JervixOne Editorial Bento Showcase) */}
+      <section className="connect-section connect-product" aria-labelledby="connect-jervixmail-heading">
         <div className="connect-shell">
-          <div className="connect-product__box" data-reveal="up">
+          {/* JervixMail Superior Product Spotlight */}
+          <div className="connect-product__box connect-product__box--jervixmail" data-reveal="up">
+            <div className="connect-product__grid">
+              <div className="connect-product__info">
+                <div className="connect-product__brand">
+                  <span className="connect-product__pill">
+                    <span className="connect-product__live-dot" aria-hidden="true" />
+                    Flagship Email Product
+                  </span>
+                  <span className="connect-product__offer-badge">
+                    Year-End Offer · ₹499/mo till 31st Dec
+                  </span>
+                </div>
+
+                <h2 id="connect-jervixmail-heading">
+                  Jervix<span>Mail</span>
+                </h2>
+                <p className="connect-product__tagline">
+                  Personalized group email studio built for high-conversion outreach.
+                </p>
+                <p className="connect-product__desc">
+                  Create reusable dynamic email templates, import contact groups via CSV or manual
+                  entry, and send bulk campaigns where every email automatically includes the
+                  recipient&rsquo;s name and business—backed by real-time delivery analytics.
+                </p>
+
+                <ul className="connect-product__features">
+                  {jervixMailFeatures.map((feature) => (
+                    <li key={feature}>
+                      <span className="connect-product__feature-num" aria-hidden="true">
+                        <CardBadgeIcon name="check" size={14} />
+                      </span>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="connect-product__actions">
+                  <a
+                    href="#demo"
+                    className="connect-btn connect-btn--blue"
+                    data-product-enquiry="true"
+                    data-product-name="JervixMail"
+                  >
+                    Request JervixMail Demo
+                    <ActionIcon name="arrow" />
+                  </a>
+                  <Link to="/products/jervixmail" className="connect-btn connect-btn--outline">
+                    Explore JervixMail
+                  </Link>
+                </div>
+              </div>
+
+              <div className="connect-product__showcase" data-reveal="scale">
+                <div
+                  className="connect-product__backdrop connect-product__backdrop--teal"
+                  aria-hidden="true"
+                />
+                <div className="connect-product__frame">
+                  <img
+                    src="/assets/jervixMail.png"
+                    alt="JervixMail workspace showing template library, contact groups, and live delivery analytics"
+                    width={3456}
+                    height={1754}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className="connect-product__stats">
+                  <div>
+                    <strong>Dynamic</strong>
+                    <span>Personalized emails</span>
+                  </div>
+                  <div>
+                    <strong>CSV + Groups</strong>
+                    <span>Contact sync</span>
+                  </div>
+                  <div>
+                    <strong>₹499/mo</strong>
+                    <span>Till 31st Dec</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* JervixOne Spotlight */}
+          <div className="connect-product__box" data-reveal="up" aria-labelledby="connect-jervixone-heading">
             <div className="connect-product__grid">
               <div className="connect-product__info">
                 <div className="connect-product__brand">
@@ -696,7 +784,7 @@ export default function ConnectPage() {
 
           <p className="connect-product__note">
             <span className="connect-product__note-dot" aria-hidden="true" />
-            More products are in development.
+            Both JervixMail and JervixOne are live and ready for workspace onboarding.
           </p>
         </div>
       </section>
